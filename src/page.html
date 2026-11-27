@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mothership Command</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic fleet-command; dark, luminous, precise
+   IDEA: a war-room console laid over a live orbital battlefield
+   PICTURE: the rendered battle itself: lit planets, nebula, detailed fleets, behind title and HUD
+   COLOUR and TYPE: deep space black, world signal colours, ice-blue console accents; Saira Condensed titles, Chakra Petch UI
+   LAYOUT: full-bleed live hero, modes and hangar below; game is one 16:9 stage with glass HUD panels */
+:root{color-scheme:dark;--bg:#04060b;--panel:#0b1019;--line:#1b2636;--ink:#e6edf6;--mut:#8b9aae;--ice:#8fd3ff;--alien:#b6ff3b;--red:#ff5a4f;--gold:#ffd27f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Chakra Petch",system-ui,sans-serif;overflow-x:clip}
+.view[hidden]{display:none!important}
+.wrap{max-width:1320px;margin:0 auto;padding:14px max(2.4vw,14px) 32px}
+h1{font:800 clamp(44px,8vw,104px)/.92 "Saira Condensed","Chakra Petch",sans-serif;margin:0;letter-spacing:.01em}
+h2{font:600 clamp(24px,3vw,32px)/1.1 "Chakra Petch",sans-serif;margin:34px 0 14px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:6px 0}
+button{font:600 15px "Chakra Petch",sans-serif;color:var(--ink);background:linear-gradient(180deg,#18253a,#111b2b);border:1px solid #2a3b55;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+button:hover:not(:disabled){border-color:#4b6a92;box-shadow:0 0 14px rgba(143,211,255,.15)}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+button:disabled{opacity:.42;cursor:default}
+.go{background:linear-gradient(180deg,#b9e6ff,#7cc8f5);color:#03101c;border:0;box-shadow:0 0 22px rgba(143,211,255,.35)}.go:hover:not(:disabled){box-shadow:0 0 30px rgba(143,211,255,.6)}
+.back{margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button.on{background:#203450;border-color:var(--ice);box-shadow:inset 0 -3px 0 var(--ice)}
+/* home hero */
+.hero{position:relative;height:min(86vh,820px);min-height:520px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,6,11,.92) 0%,rgba(4,6,11,.7) 34%,rgba(4,6,11,0) 62%),linear-gradient(0deg,rgba(4,6,11,1) 0%,rgba(4,6,11,0) 28%);pointer-events:none}
+.htxt{position:absolute;left:0;right:0;bottom:12%;}
+.htxt .wrap{padding-bottom:0}
+.tag{display:inline-block;font:600 13px "Chakra Petch";color:var(--ice);border:1px solid rgba(143,211,255,.35);border-radius:20px;padding:2px 12px;margin-bottom:14px;background:rgba(8,14,24,.6)}
+.lead{font-size:17px;color:#c7d3e1;max-width:52ch;margin:16px 0 22px}
+.menu{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.live{position:absolute;right:max(2.4vw,14px);bottom:14px;font-size:13px;color:#9fb0c4;background:rgba(8,12,20,.65);padding:4px 10px;border-radius:6px;pointer-events:none}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.mode{background:linear-gradient(180deg,#0e1522,#0a0f18);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden}
+.mode::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--ice),transparent);opacity:.5}
+.mode p{color:#b9c6d5;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#cdd8e5;background:#111a27;border-radius:20px;padding:2px 10px 2px 6px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.stepper{display:flex;align-items:center;gap:10px}.stepper b{font-size:20px;min-width:1.5ch;text-align:center}.stepper button{width:44px;padding:0}
+.diff{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.hang{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.pick{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;min-height:0;background:#0b111b}
+.pick canvas{width:100%;aspect-ratio:16/10;display:block;background:#05080e}
+.pick span{padding:8px 12px 2px;font-size:16px}
+.pick small{padding:0 12px 10px;color:var(--mut);font-weight:400;font-size:13px;line-height:1.35}
+.pick.on{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice),0 0 24px rgba(143,211,255,.25)}
+/* docs */
+.doc{max-width:1020px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+.steps li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 56px;position:relative;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:#1d2b42;color:var(--ice);display:grid;place-items:center;font-weight:700}
+.steps li b{display:block;font-size:17px}.steps li p{color:#b6c3d2}
+kbd{font:600 13px "Chakra Petch",sans-serif;background:#1a2433;border:1px solid #2c3b52;border-radius:4px;padding:0 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.fcard svg{width:100%;height:90px;display:block;margin-bottom:6px}
+.fcard p{color:#b6c3d2;font-size:14px}
+.ucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:12px}
+.ucard{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ucard canvas{width:100%;aspect-ratio:16/9;display:block;background:#05080e}
+.ucard div{padding:8px 12px}.ucard small{color:var(--mut)}
+/* settings modal */
+#set{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(3,5,10,.75);padding:14px}
+#set[hidden]{display:none}
+#set .card{background:linear-gradient(180deg,#101828,#0b111c);border:1px solid #2a3a52;border-radius:12px;padding:22px;max-width:540px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.srow{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.srow label{color:#c2cedc}
+input[type=range]{width:100%;accent-color:var(--ice);height:28px}
+/* ===== game ===== */
+.gview{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+.stage{position:relative;width:min(100vw,calc(100vh*16/9));height:min(100vh,calc(100vw*9/16));container-type:inline-size;overflow:hidden;background:#04060c;font-size:clamp(11px,1.12cqw,16px);user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;background:linear-gradient(180deg,rgba(14,22,36,.86),rgba(6,10,17,.9));border:1px solid rgba(143,211,255,.2);border-radius:.6em;box-shadow:0 .6em 2em rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(6px)}
+.hud::before,.hud::after{content:"";position:absolute;width:.9em;height:.9em;border:2px solid rgba(143,211,255,.65);pointer-events:none}
+.hud::before{left:-1px;top:-1px;border-right:0;border-bottom:0;border-top-left-radius:.6em}
+.hud::after{right:-1px;bottom:-1px;border-left:0;border-top:0;border-bottom-right-radius:.6em}
+.hud button{font-size:1em;min-height:2.6em;padding:0 .7em;border-radius:.45em;background:linear-gradient(180deg,rgba(28,42,64,.9),rgba(16,25,40,.9));border-color:rgba(80,110,150,.45)}
+.tl{left:.8em;top:.8em;display:flex;gap:1.3em;padding:.5em 1.1em;align-items:center}
+.tl div{display:flex;flex-direction:column;line-height:1.15}.tl span{font-size:.78em;color:var(--mut);letter-spacing:.02em}.tl b{font-size:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 .6em rgba(143,211,255,.35)}
+.tl small{font-size:.78em;color:var(--alien)}
+.tr{right:.8em;top:.8em;padding:.5em;width:16.5em}
+.tr .btns{display:grid;grid-template-columns:1fr 1fr;gap:.35em}.tr .btns button{white-space:nowrap;font-size:.9em}
+.worlds{display:flex;flex-direction:column;gap:.25em;font-size:.85em;margin-top:.5em}
+.wrow{display:grid;grid-template-columns:.8em minmax(0,1fr) auto;gap:.5em;align-items:center}
+.wrow i{width:.8em;height:.8em;border-radius:50%;background:var(--c);box-shadow:0 0 .5em var(--c)}.wrow.dead{opacity:.4;text-decoration:line-through}.wrow small{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+#msg{position:absolute;left:.9em;top:4.8em;max-width:48%;pointer-events:none;font-size:1em;color:#ffe3a3;text-shadow:0 1px 3px #000}
+#callout{position:absolute;left:0;right:0;top:15%;text-align:center;pointer-events:none;font:800 3.6em/1 "Saira Condensed","Chakra Petch",sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 .35em rgba(143,211,255,.9),0 0 1.2em rgba(143,211,255,.5),0 2px 4px #000;opacity:0}
+#callout.show{animation:co 1.7s ease-out}
+@keyframes co{0%{opacity:0;transform:scale(1.3);letter-spacing:.3em}12%{opacity:1;transform:scale(1);letter-spacing:.06em}70%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#callout.show{animation:co2 1.6s}@keyframes co2{0%,80%{opacity:1}100%{opacity:0}}}
+.bc{left:50%;transform:translateX(-50%);bottom:.8em;width:min(46%,40em);padding:.55em}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35em}
+.tab{display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:left;line-height:1.15;padding:.3em .6em!important;min-height:3.1em!important}
+.tab small{color:var(--mut);font-weight:400;font-size:.8em}
+.tab.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice),0 0 1em rgba(143,211,255,.25)}
+.tab .mb{height:.3em;background:#1a2230;border-radius:.2em;margin-top:.25em;overflow:hidden}.tab .mb i{display:block;height:100%;background:#8ff0c4}
+.tab.broken{border-color:var(--red)!important}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) .5em repeat(4,minmax(0,1fr));gap:.35em;margin-top:.45em;align-items:stretch}
+.acts .sep{background:none;border:0}
+.act{position:relative;overflow:hidden;font-size:.9em!important;line-height:1.1;padding:.2em .3em!important;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.9em!important}
+.act kbd{font-size:.72em;padding:0 .3em;margin-bottom:.15em;background:#0e1520}
+.act.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice)}
+.act .cd{position:absolute;left:0;bottom:0;top:0;background:rgba(0,0,0,.6);pointer-events:none}
+.act.hold{border-color:var(--gold)!important;color:#ffe3a3;box-shadow:0 0 1em rgba(255,210,127,.35)}
+.status{font-size:.85em;color:#b6c3d2;margin-top:.4em;min-height:1.3em;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}
+.status b{color:var(--ink);font-weight:600}
+.br{right:.8em;bottom:.8em;width:min(26%,22em);padding:.55em}
+.br h4{margin:0;font-size:1em;display:flex;justify-content:space-between;align-items:center;gap:.5em}
+.br h4 small{color:var(--mut);font-weight:400}
+.tierb{width:100%;margin-top:.4em;position:relative;overflow:hidden;font-size:.9em!important}
+.tierb i{position:absolute;left:0;bottom:0;height:.25em;background:var(--gold)}
+.dep{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:.3em;align-items:center;margin-top:.45em;font-size:.85em;color:var(--mut)}
+.dep button{min-height:2.2em!important;font-size:.95em}
+.dep button.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice);color:var(--ink)}
+.units{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3em;margin-top:.45em}
+.ub{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.2em .1em!important;min-height:4.4em!important;line-height:1.1;position:relative}
+.ub canvas{width:2.8em;height:1.6em}
+.ub span{font-size:.72em;font-weight:500}.ub small{font-size:.7em;color:var(--ice);font-weight:400;white-space:nowrap}
+.ub .lock{position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,9,14,.78);font-size:.75em;color:var(--gold);border-radius:.45em}
+.queue{display:flex;flex-wrap:wrap;gap:.25em;margin-top:.45em;min-height:2.2em}
+.qc{min-height:2em!important;font-size:.75em!important;padding:0 .5em!important;position:relative;overflow:hidden}
+.qc i{position:absolute;left:0;bottom:0;height:.2em;background:var(--ice)}
+.qempty{font-size:.8em;color:var(--mut);align-self:center}
+#ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,5,10,.78);padding:1em;z-index:5}
+#ov[hidden]{display:none}
+#ov .card{background:linear-gradient(180deg,#111a2a,#0b111c);border:1px solid #2a3a52;border-radius:12px;padding:1.6em;max-width:34em;width:100%;font-size:1.05em;box-shadow:0 1em 3em rgba(0,0,0,.6)}
+#ov h2{margin:0 0 .4em;font:800 2.6em/1 "Saira Condensed",sans-serif;letter-spacing:.04em}#ov p{color:#c2cedc}#ov .row{display:flex;gap:.6em;flex-wrap:wrap;margin-top:.8em}
+#load{position:absolute;inset:0;display:grid;place-items:center;background:#04060c;color:var(--ice);font-size:1.2em;z-index:7}
+#load[hidden]{display:none}
+#rot{display:none}
+@media (orientation:portrait) and (max-width:760px){#rot{display:grid;position:absolute;inset:auto 0 0 0;place-items:center;padding:.6em;background:#16202f;color:#ffe3a3;font-size:13px;z-index:6}}
+@media(max-width:700px){.hero{height:78vh}.hero .shade{background:linear-gradient(0deg,rgba(4,6,11,1) 10%,rgba(4,6,11,.55) 60%,rgba(4,6,11,.2))}}
+
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:12px}
+.rec>div{background:linear-gradient(180deg,#0e1522,#0a0f18);border:1px solid var(--line);border-radius:12px;padding:16px}
+.rec span{color:var(--mut);font-size:13px;display:block;margin-bottom:4px}
+.recmain b{font:800 52px/1 "Saira Condensed",sans-serif;color:#fff;text-shadow:0 0 18px rgba(143,211,255,.45)}
+.recmain em{display:block;font-style:normal;font-size:20px;color:var(--ice);font-weight:600;margin:2px 0 8px}
+.rbar{height:8px;background:#1a2230;border-radius:4px;overflow:hidden}.rbar i{display:block;height:100%;background:linear-gradient(90deg,#5fb0e8,#bfe8ff)}
+.recmain small{color:var(--mut)}.recmain p{margin-top:10px;color:#c2cedc}
+.recbest div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:8px 0}.recbest b{flex-basis:100%;font-weight:600}
+.bg{display:inline;font-size:14px;color:var(--mut);margin:0}
+.rechist table{font-size:13px}
+@media(max-width:900px){.rec{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 4px;text-align:left!important}}
+.endc{max-width:40em!important}
+.endtop{display:flex;gap:1.2em;align-items:center}
+.grade{font:800 6.5em/1 "Saira Condensed",sans-serif;color:var(--g);text-shadow:0 0 .25em var(--g),0 0 .8em var(--g);min-width:1em;text-align:center}
+.cr{font-size:1.1em}.cr b{font-size:1.3em;color:#fff}
+.rk{color:var(--gold);font-weight:600}.rk.dn{color:#ff8a7a}
+.gbars{margin:.8em 0;display:grid;gap:.35em}
+.gb{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:.6em;align-items:center;font-size:.9em}
+.gb i{height:.55em;background:#1a2230;border-radius:.3em;overflow:hidden}.gb i b{display:block;height:100%;background:linear-gradient(90deg,#5fb0e8,#bfe8ff)}
+.gb small{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.gnote,.sm{font-size:.85em;color:var(--mut)!important}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME ================= -->
+<section id="home" class="view">
+  <div class="hero">
+    <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
+    <div class="htxt"><div class="wrap">
+      <span class="tag">Orbital line-of-battle strategy</span>
+      <h1>Mothership Command</h1>
+      <p class="lead">Rival worlds send their fleets into orbit. Build ships from your mothership, form your squads into battle lines, hold fire for the perfect volley, and destroy the enemy mothership before it destroys yours.</p>
+      <div class="menu"><button class="go" type="button" id="playbtn">Play</button><button type="button" data-go="tutorial">Tutorial</button><button type="button" data-go="about">About the game</button><button type="button" id="hangbtn">Hangar</button><button type="button" class="openset">Settings</button></div>
+    </div></div>
+    <span class="live">Live AI battle</span>
+  </div>
+  <div class="wrap">
+    <h2 id="modesH">Game mode</h2>
+    <div class="diff"><span>Difficulty</span><div class="seg" id="diffseg"></div></div>
+    <div class="modes">
+      <article class="mode"><h3>1v1</h3><p>Terra against one alien world. Three mining planets sit between you.</p><div class="chips"><span class="chip" style="--c:#8fd3ff"><i></i>Terra</span><span class="chip" style="--c:#b6ff3b"><i></i>Acidus</span></div><button class="go" type="button" data-mode="1v1">Launch 1v1</button></article>
+      <article class="mode"><h3>2v2</h3><p>Terra and Arida, flown by an AI ally, against Acidus and Gemma.</p><div class="chips"><span class="chip" style="--c:#8fd3ff"><i></i>Terra</span><span class="chip" style="--c:#7ff0c0"><i></i>Arida</span><span class="chip" style="--c:#b6ff3b"><i></i>Acidus</span><span class="chip" style="--c:#ff5ad1"><i></i>Gemma</span></div><button class="go" type="button" data-mode="2v2">Launch 2v2</button></article>
+      <article class="mode"><h3>All Worlds at War</h3><p>Free-for-all. Every world fights for itself; the last mothership standing wins. The map grows with the number of worlds.</p>
+        <div class="stepper"><button type="button" id="nm" aria-label="Fewer worlds">−</button><b id="nv">4</b><span>worlds</span><button type="button" id="np" aria-label="More worlds">+</button></div>
+        <button class="go" type="button" data-mode="ffa">Launch All Worlds at War</button></article>
+    </div>
+    <h2>Service record</h2>
+    <p style="color:var(--mut)">Win to raise your Command Rating and earn ranks. Harder opponents are worth more; losing or leaving a match lowers it. Victories are graded S, A, B or C.</p>
+    <div id="record"></div>
+    <h2 id="hangarH">Hangar</h2>
+    <p style="color:var(--mut)">Choose your fleet's skin and the sector you fight in. Your choice is remembered.</p>
+    <h3 style="margin-top:14px">Fleet skin</h3>
+    <div class="hang" id="skins"></div>
+    <h3 style="margin-top:18px">Sector</h3>
+    <div class="hang" id="sectors"></div>
+  </div>
+</section>
+
+<!-- ================= TUTORIAL ================= -->
+<section id="tutorial" class="view wrap doc" hidden>
+  <button type="button" class="back" data-go="home">← Main menu</button>
+  <h1 style="font-size:clamp(40px,6vw,64px)">Tutorial</h1>
+  <p class="lead">Learn these and you're ready for your first match.</p>
+  <ol class="steps">
+    <li><b>Win by destroying the enemy mothership</b><p>Each world has a home planet and a mothership. When a mothership falls, that world is out. After 8 minutes, sudden death begins and motherships take 50% more damage.</p></li>
+    <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 5 per second over the first six minutes, so you must expand. Supply limits fleet size (up to 200): claiming mines, building colonies and upgrading tiers raise your limit.</p></li>
+    <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed, and 4× again from a colony. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
+    <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Bombers, and Tier 3 for the Flagship.</p></li>
+    <li><b>Select</b><p>Click a ship, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> for squads and <kbd>M</kbd> for the mothership. Press a squad's number twice to jump the camera to it. <kbd>Tab</kbd> cycles through them.</p></li>
+    <li><b>Move and face: press, drag, release</b><p>With a squad selected, press in space where it should go, drag towards where it should face, and release. A quick click without dragging moves it and lets it turn to the nearest threat by itself. Right-click works the same way.</p></li>
+    <li><b>Hold fire, then volley</b><p>Press <kbd>Q</kbd> to hold fire. Cruisers and the flagship charge their broadsides. Press <kbd>Q</kbd> again to fire one volley for up to +80% damage (+100% in Line). Volleys also shake enemy morale.</p></li>
+    <li><b>Abilities</b><p><kbd>W</kbd> Rally restores morale and repairs the squad. <kbd>E</kbd> Burn gives a speed burst. <kbd>R</kbd> Brace halves damage taken but the squad can't move.</p></li>
+    <li><b>Morale</b><p>Squads lose morale when hit and when ships die. Below 30 they waver and deal less damage. At zero the line breaks and retreats to the mothership to regroup.</p></li>
+    <li><b>Formations: a counter cycle</b><p><kbd>Z</kbd> Line beats Spearhead, <kbd>X</kbd> Spearhead beats Pincer, <kbd>C</kbd> Pincer beats Line, and <kbd>V</kbd> Square halves damage from fighters and bombers. Bonuses only count while at least 70% of the squad is in position (cohesion), and changing formation takes 3 seconds to reform. Pincer and Square need at least 4 line ships.</p></li>
+    <li><b>Mining planets and colonies</b><p>Keep ships inside a mining planet's dashed ring to claim it (25 seconds by default). Click a mine you own and press <kbd>B</kbd> to build a colony (250 alloy, 20 s): it adds alloy and supply and gets an orbital defence turret. Enemies must destroy a colony before they can capture the mine, and whoever destroys it plunders 200 alloy (800 on Aurum). The AI builds colonies too.</p></li>
+  </ol>
+  <h2>Camera</h2>
+  <p>Scroll or pinch to zoom. Drag empty space with nothing selected, middle-drag, or use the arrow keys to pan. Move the mouse to the screen edge to scroll. Click the minimap to jump. <kbd>H</kbd> centres on your mothership, <kbd>Space</kbd> pauses, <kbd>Esc</kbd> deselects.</p>
+  <div class="menu" style="margin-top:14px"><button class="go" type="button" data-mode="1v1">Start a 1v1 match</button><button type="button" data-go="about">About the units</button></div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about" class="view wrap doc" hidden>
+  <button type="button" class="back" data-go="home">← Main menu</button>
+  <h1 style="font-size:clamp(40px,6vw,64px)">About the game</h1>
+  <p class="lead">Mothership Command takes the line battles of 18th-century navies into orbit. Ships carry their main guns along the hull, so a squad fights best as a line with its broadside towards the enemy, held until the moment to fire.</p>
+  <h2>Units</h2>
+  <div class="ucards" id="ucards"></div>
+  <div class="scroll"><table id="utable"></table></div>
+  <h2>Squad abilities</h2>
+  <div class="scroll"><table id="atable"></table></div>
+  <h2>Formations</h2>
+  <p>Formations form a counter cycle: <b>Line</b> beats <b>Spearhead</b> by crossing its T, <b>Spearhead</b> splits a <b>Pincer</b>'s thin centre, and a <b>Pincer</b> wraps around a <b>Line</b>'s flanks. <b>Square</b> is the answer to fighters and bombers but is outgunned by a Line. Bonuses and weaknesses only apply while at least 70% of a squad's line ships are in position. Changing formation takes 3 seconds, during which the squad deals 15% less damage and cannot charge a volley.</p>
+  <div class="grid2" id="fgrid"></div>
+  <h2>Mothership, tiers and supply</h2>
+  <div class="scroll"><table><tbody>
+    <tr><th>Production</th><td>Builds ships one at a time from a queue of up to six. New ships launch from bays around the ring.</td></tr>
+    <tr><th>Movement</th><td>Can move anywhere on the map. Slow, so plan ahead.</td></tr>
+    <tr><th>Repairs</th><td>Repairs its own ships within the green ring, at half rate while the mothership itself is under fire. Slowly repairs its own hull (2 per second) after 12 seconds without being hit, at half pace while enemies are within 800, and not at all after the 8-minute mark.</td></tr>
+    <tr><th>Colonies</th><td>Build on a mine you own (250 alloy, 20 s): +5 alloy/s, +8 supply and an orbital defence turret (Aurum: 500 alloy, ×4 output, double hull, faster turret). A colony must be destroyed before the mine can be captured, and destroying one plunders 200 alloy (800 on Aurum).</td></tr>
+    <tr><th>Missiles</th><td>Launches homing missiles at the nearest enemy within the red ring.</td></tr>
+    <tr><th>Tiers</th><td>Tier 2 (400 alloy, 20 s) unlocks Flak Frigate and Bomber. Tier 3 (700 alloy, 30 s) unlocks the Flagship. Each tier adds 30 supply.</td></tr>
+    <tr><th>Supply</th><td>60 to start, +12 per mine (+48 for Aurum), +8 per colony (+32 on Aurum), +30 per tier, up to 200.</td></tr>
+    <tr><th>Sudden death</th><td>From 8:00, motherships take 50% more damage.</td></tr>
+  </tbody></table></div>
+  <h2>Morale</h2>
+  <p>Each squad has morale from 0 to 100. Damage and losses lower it; volleys hit it hard. It recovers when the squad is out of fire, faster near its mothership or flagship. Below 30 the squad wavers (−30% damage). At 0 it breaks and retreats to its mothership for 8 seconds, then returns with 45 morale.</p>
+  <h2>Worlds</h2>
+  <p>Each world has its own planet, colour and fleet style. AI worlds have a personality shown in the Worlds list: <b>Rusher</b> attacks early, <b>Turtle</b> defends with flak, <b>Raider</b> goes after mines, <b>Expander</b> claims mines and upgrades fast. Every AI launches attack waves on a timer (faster on Hard, slower on Easy), picks targets such as Aurum, colonies, mines, weak squads or a damaged mothership, intercepts raiders near home, and regroups after a failed attack. Allies on Normal and Hard coordinate on the same target.</p>
+  <div class="scroll"><table id="wtable"></table></div>
+  <div class="menu" style="margin-top:20px"><button class="go" type="button" data-go="home">Choose a game mode</button></div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<div id="set" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card">
+  <h2 id="setT" style="margin-top:0">Settings</h2>
+  <div class="srow"><label for="vm">Music volume</label><input type="range" id="vm" min="0" max="100"></div>
+  <div class="srow"><label for="vs">Effects volume</label><input type="range" id="vs" min="0" max="100"></div>
+  <div class="srow"><label>Graphics quality</label><div class="seg" id="qualseg"></div></div>
+  <div class="srow"><label>Game speed</label><div class="seg" id="spdseg"></div></div>
+  <div class="srow"><label>Mine claim time</label><div class="seg" id="clmseg"></div></div>
+  <div class="srow"><label>Difficulty</label><div class="seg" id="diffseg2"></div></div>
+  <div class="srow"><label>Edge scrolling</label><div class="seg" id="edgeseg"></div></div>
+  <p style="color:var(--mut);font-size:14px">Difficulty, claim time and graphics quality apply from the next match.</p>
+  <div class="srow"><label>Service record</label><div><button type="button" id="resetrec">Reset rating and history</button></div></div>
+  <div class="menu" style="margin-top:12px"><button class="go" type="button" id="setclose">Done</button></div>
+</div></div>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="view gview" hidden>
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Orbital battlespace"></canvas>
+    <div class="hud tl">
+      <div><span>Alloy</span><b id="al">0</b><small id="rate"></small></div>
+      <div><span>Supply</span><b id="sup">0/60</b></div>
+      <div><span>Tier</span><b id="tierv">1</b></div>
+      <div><span>Mines</span><b id="mn">0</b></div>
+      <div><span>Time</span><b id="tm">0:00</b></div>
+    </div>
+    <div id="msg"></div>
+    <div id="callout"></div>
+    <div class="hud tr">
+      <div class="btns"><button type="button" id="pause">Pause</button><button type="button" class="openset">Settings</button><button type="button" id="fs">Full screen</button><button type="button" id="quit">Menu</button></div>
+      <div class="worlds" id="worlds"></div>
+    </div>
+    <div class="hud bc" id="cmd">
+      <div class="tabs" id="tabs"></div>
+      <div class="acts" id="acts"></div>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="hud br" id="bld">
+      <h4>Production <small id="qn"></small></h4>
+      <button type="button" class="tierb" id="tierb"></button>
+      <div class="dep" id="dep"></div>
+      <div class="units" id="units"></div>
+      <div class="queue" id="queue"></div>
+    </div>
+    <div id="ov" hidden></div>
+    <div id="load" hidden>Charting the sector…</div>
+    <div id="rot">Turn your device sideways for the best view.</div>
+  </div>
+</section>
+
+<script>
+{
+/*JS*/
+}
+</script>
+</body>
+</html>

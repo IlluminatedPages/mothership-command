@@ -1,0 +1,188 @@
+/* ================= VIEWS, SETTINGS, HANGAR ================= */
+const cv=$('cv'),hcv=$('hcv');
+function show(v){for(const id of['home','tutorial','about','game'])$(id).hidden=id!==v;if(v!=='game')scrollTo(0,0);if(v==='about')aboutArt();if(v==='home'){hangar();renderRecord()}}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{audio();sfx('click');show(b.dataset.go)}));
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{audio();startMatch(b.dataset.mode)}));
+$('playbtn').onclick=()=>{audio();$('modesH').scrollIntoView({behavior:RM?'auto':'smooth'})};$('hangbtn').onclick=()=>{audio();$('hangarH').scrollIntoView({behavior:RM?'auto':'smooth'})};
+$('nm').onclick=()=>{ffaN=Math.max(3,ffaN-1);$('nv').textContent=ffaN};$('np').onclick=()=>{ffaN=Math.min(8,ffaN+1);$('nv').textContent=ffaN};
+function segFill(id,opts,key,fmt){const el=$(id);el.innerHTML=opts.map(o=>`<button type="button" data-v="${o}" class="${SET[key]==o?'on':''}">${fmt?fmt(o):o}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;SET[key]=v;saveSet();sfx('click');refreshSet()}}
+function refreshSet(){segFill('diffseg',Object.keys(DIFF),'diff');segFill('diffseg2',Object.keys(DIFF),'diff');segFill('spdseg',[.75,1,1.25,1.5],'speed',v=>v+'×');segFill('qualseg',Object.keys(QUAL),'qual');
+  segFill('clmseg',[15,25,40,60],'claim',v=>v+' s');segFill('edgeseg',[true,false],'edge',v=>v?'On':'Off');$('vm').value=SET.music;$('vs').value=SET.sfx}
+$('vm').oninput=e=>{SET.music=+e.target.value;applyVol();saveSet()};$('vs').oninput=e=>{SET.sfx=+e.target.value;applyVol();saveSet()};
+let wasPaused=false;
+document.querySelectorAll('.openset').forEach(b=>b.addEventListener('click',()=>{audio();refreshSet();if(G&&!G.over&&!G.demo){wasPaused=G.paused;G.paused=true}$('set').hidden=false;$('setclose').focus()}));
+$('setclose').onclick=()=>{$('set').hidden=true;if(G&&!G.over&&!G.demo)G.paused=wasPaused};
+refreshSet();
+function shipShot(k,type,style,col,skin,x,y,size,ang,glowOn=true){const sp=shipSprite(type,style,col,skin),s=size/sp.w*1.25;const x2=k.getContext('2d');
+  if(glowOn){x2.globalCompositeOperation='lighter';const e=style===0?SKINS[skin].eng.join(','):rgb(col);x2.save();x2.translate(x-Math.cos(ang)*size*.5,y-Math.sin(ang)*size*.5);x2.rotate(ang);x2.scale(2,1);x2.globalAlpha=.8;const r=size*.18;x2.drawImage(glow(e),-r,-r,r*2,r*2);x2.restore();x2.globalCompositeOperation='source-over';x2.globalAlpha=1}
+  x2.save();x2.translate(x,y);x2.rotate(ang);x2.drawImage(sp.img,-sp.w*s/2,-sp.w*s/2,sp.w*s,sp.w*s);x2.restore()}
+function sceneBG(k,sector){const x=k.getContext('2d'),W=k.width,H=k.height;x.drawImage(nebula(sector),0,0,W,H);const t=starTiles()[1];x.globalAlpha=.8;x.drawImage(t,0,0,W,H*W/512>H?H:H);x.globalAlpha=1;
+  const s=SECTORS[sector];x.globalCompositeOperation='lighter';x.drawImage(glow(s.sun.join(',')),W*s.sx-W*.25,H*s.sy-W*.25,W*.5,W*.5);x.globalCompositeOperation='source-over';
+  const g=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.7);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,0,W,H)}
+let hangDone='';
+function hangar(){const key=SET.skin+SET.sector+SET.qual;if(hangDone===key)return;hangDone=key;
+  $('skins').innerHTML=Object.keys(SKINS).map(k=>`<button type="button" class="pick ${SET.skin===k?'on':''}" data-skin="${k}"><canvas width="400" height="250"></canvas><span>${k}</span><small>${SKINS[k].d}</small></button>`).join('');
+  $('sectors').innerHTML=Object.keys(SECTORS).map(k=>`<button type="button" class="pick ${SET.sector===k?'on':''}" data-sec="${k}"><canvas width="400" height="250"></canvas><span>${k}</span><small>${SECTORS[k].d}</small></button>`).join('');
+  setTimeout(()=>{for(const b of $('skins').children){const k=b.querySelector('canvas'),sk=b.dataset.skin;sceneBG(k,SET.sector);shipShot(k,'flag',0,'#8fd3ff',sk,215,130,150,-.35);shipShot(k,'cruiser',0,'#8fd3ff',sk,95,195,85,-.35);shipShot(k,'cruiser',0,'#8fd3ff',sk,320,55,80,-.35);shipShot(k,'fighter',0,'#8fd3ff',sk,330,205,34,-.35);shipShot(k,'fighter',0,'#8fd3ff',sk,362,180,34,-.35)}
+    for(const b of $('sectors').children){const k=b.querySelector('canvas');sceneBG(k,b.dataset.sec)}},20)}
+$('skins').onclick=e=>{const b=e.target.closest('[data-skin]');if(!b)return;SET.skin=b.dataset.skin;saveSet();sfx('click');hangDone='';hangar()};
+$('sectors').onclick=e=>{const b=e.target.closest('[data-sec]');if(!b)return;SET.sector=b.dataset.sec;saveSet();sfx('click');hangDone='';hangar()};
+let aboutOnce=false;
+function aboutArt(){if(aboutOnce)return;aboutOnce=true;
+  $('ucards').innerHTML=UORD.map(k=>`<div class="ucard"><canvas width="480" height="270" data-u="${k}"></canvas><div><b>${U[k].names[0]}</b> / ${U[k].names[1]}<br><small>${U[k].role} · Tier ${U[k].t}</small></div></div>`).join('');
+  setTimeout(()=>{for(const k of $('ucards').querySelectorAll('canvas')){const t=k.dataset.u,sz=t==='fighter'?120:t==='flag'?230:180;sceneBG(k,SET.sector);shipShot(k,t,0,'#8fd3ff',SET.skin,150,135,sz,-.3);shipShot(k,t,1,'#b6ff3b','Aegis',345,135,sz,PI-.3)}},20)}
+$('utable').innerHTML='<thead><tr><th>Unit (terran / alien)</th><th>Role</th><th class="n">Tier</th><th class="n">Cost</th><th class="n">Build</th><th class="n">Supply</th><th class="n">Hull</th><th class="n">Range</th><th>Strong against</th><th>Weak against</th></tr></thead><tbody>'+
+  UORD.map(k=>{const u=U[k];return`<tr><td><b>${u.names[0]}</b> / ${u.names[1]}<br><small style="color:var(--mut)">${u.d}</small></td><td>${u.role}</td><td class="n">${u.t}</td><td class="n">${u.cost}</td><td class="n">${u.time}s</td><td class="n">${u.sup}</td><td class="n">${u.hp}</td><td class="n">${u.range}</td><td>${u.good}</td><td>${u.bad}</td></tr>`}).join('')+'</tbody>';
+$('atable').innerHTML='<thead><tr><th>Key</th><th>Ability</th><th>Effect</th><th class="n">Cooldown</th></tr></thead><tbody>'+AK.map(k=>`<tr><td><kbd>${AB[k].k}</kbd></td><td>${AB[k].n}</td><td>${AB[k].d}</td><td class="n">${AB[k].cd?AB[k].cd+' s':'—'}</td></tr>`).join('')+'</tbody>';
+const FDOTS={line:[[-60,0],[-30,0],[0,0],[30,0],[60,0],[-90,12],[90,12]],spear:[[0,-28],[-26,-4],[26,-4],[-52,20],[52,20],[0,34]],pincer:[[0,10],[-28,-10],[28,-10],[-56,-30],[56,-30],[0,34]],square:[[-30,-30],[0,-30],[30,-30],[30,0],[30,30],[0,30],[-30,30],[-30,0],[0,0]]};
+$('fgrid').innerHTML=FK.map(k=>`<div class="fcard"><svg viewBox="-110 -50 220 100" aria-hidden="true"><path d="M0 -46 l-6 10 h12z" fill="#ff5a4f"/>${FDOTS[k].map(([x,y])=>`<rect x="${x-9}" y="${y-3}" width="18" height="6" rx="2" fill="#8fd3ff" stroke="#05080e"/>`).join('')}</svg><h3>${FORMS[k].n} <kbd>${FORMS[k].k}</kbd></h3><p>${FORMS[k].d}</p></div>`).join('');
+$('wtable').innerHTML='<thead><tr><th>World</th><th>Fleet</th><th>Planet</th></tr></thead><tbody>'+WP.map(w=>`<tr><td><span class="chip" style="--c:${w.col}"><i></i>${w.name}</span></td><td>${w.style?'Alien (organic hulls)':'Terran (armoured hulls)'}</td><td>${w.pdesc}</td></tr>`).join('')+'</tbody>';
+
+/* ================= HUD ================= */
+const flagTaken=w=>G.ships.some(s=>s.w===w.i&&s.type==='flag')||w.queue.some(q=>q.type==='flag');
+function canBuild(w,k){const u=U[k];if(!w.alive||!unlocked(w,k))return'locked';if(k==='flag'&&flagTaken(w))return'limit';if(w.queue.length>=6)return'queue';if(supUsed(w)+u.sup>supCap(w))return'supply';if(w.alloy<u.cost)return'alloy';return''}
+function build(k){const w=G&&G.worlds[0];if(!w||G.over)return;const why=canBuild(w,k);
+  if(why){if(why==='supply')note('Not enough supply. Claim mines or upgrade your tier.');else if(why==='locked')note(`Upgrade to Tier ${U[k].t} to unlock ${U[k].names[0]}.`);return}
+  w.alloy-=U[k].cost;w.queue.push({type:k,sq:w.deploy,t:0});sfx('click');ui(true)}
+function tierUp(){const w=G.worlds[0],nt=w.tier+1;if(!TIERS[nt]||w.res||w.alloy<TIERS[nt].cost)return;w.alloy-=TIERS[nt].cost;w.res={tier:nt,t:0};sfx('ability');note(`Researching Tier ${nt}…`);ui(true)}
+function select(v){if(!G||G.demo)return;G.sel=v;sfx('click');ui(true)}
+function setForm(f){if(typeof G.sel!=='number')return;if(setFormation(G.worlds[0],G.sel,f)){sfx('click');note(`${G.worlds[0].sq[G.sel].n}: reforming into ${FORMS[f].n}…`)}ui(true)}
+function ability(a){if(typeof G.sel!=='number'||G.over)return;useAb(G.worlds[0],G.sel,a);ui(true)}
+const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function ui(force){if(!G||G.demo)return;const w=G.worlds[0],sel=G.sel;
+  $('al').textContent=Math.floor(w.alloy);const own=G.mines.filter(m=>m.owner===0).length;$('rate').textContent=`+${(Math.round(incomeOf(w)*10)/10)}/s`;
+  const su=supUsed(w),sc=supCap(w);$('sup').textContent=`${su}/${sc}`;$('sup').style.color=su>=sc?'#ffd27f':'';$('tierv').textContent=w.tier+(w.res?' → '+w.res.tier:'');
+  $('mn').textContent=`${own}/${G.mines.length}`;$('tm').textContent=mmss(G.t);$('tm').style.color=G.t>ESC?'#ff8a7a':'';$('pause').textContent=G.paused?'Resume':'Pause';$('msg').textContent=G.msgT<6?G.msg:'';
+  const cnt=k=>G.ships.filter(s=>s.w===0&&s.sq===k).length;
+  const sC=JSON.stringify([sel,G.mines.map(m=>[m.owner,!!colOf(m),colDone(m)]),w.sq.map(q=>[q.form,q.brokenT>0,q.lockF]),SQN.map((_,k)=>cnt(k)+'/'+lineCount(w,k)),w.alive]);
+  if(force||sC!==sigC){sigC=sC;
+    $('tabs').innerHTML=SQN.map((n,k)=>`<button type="button" class="tab ${sel===k?'on':''} ${w.sq[k].brokenT>0?'broken':''}" data-s="${k}"><span>${k+1} · ${n}</span><small>${cnt(k)} ships · ${FORMS[w.sq[k].form].n}</small><span class="mb"><i data-mb="${k}"></i></span></button>`).join('')+
+      `<button type="button" class="tab ${sel==='ms'?'on':''}" data-s="ms"><span>M · Mothership</span><small>hull <span data-hp>${Math.ceil(w.ms.hp/w.ms.max*100)}</span>%</small><span class="mb"><i data-mb="ms"></i></span></button>`;
+    if(typeof sel==='number'){const q=w.sq[sel];$('acts').innerHTML=FK.map(f=>{const lock=FORMS[f].min>1&&lineCount(w,sel)<FORMS[f].min;return`<button type="button" class="act ${q.form===f?'on':''}" data-f="${f}" title="${FORMS[f].d}" ${lock?'style="opacity:.45"':''}><kbd>${FORMS[f].k}</kbd>${FORMS[f].n}</button>`}).join('')+'<span class="sep"></span>'+
+        AK.map(a=>`<button type="button" class="act" data-a="${a}" title="${AB[a].d}"><kbd>${AB[a].k}</kbd><span data-al="${a}">${AB[a].n}</span><i class="cd" data-cd="${a}"></i></button>`).join('')}
+    else if(String(sel).startsWith('mine')){const m=G.mines[+String(sel).slice(4)],cc=colOf(m),mine=m.owner===0;$('acts').innerHTML=`<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em"><b style="color:var(--ink)">${m.name}</b>${m.rich>1?' <span style="color:#ffd27f">(rich: ×4 alloy and supply)</span>':''} · ${m.owner==null?'Unclaimed. Keep ships inside its ring to claim it.':mine?(cc?(cc.bt<COL.time?'Colony under construction.':'Colony online: +'+COL.yield*m.rich+' alloy/s, +'+COL.sup*m.rich+' supply, orbital defence. Enemies must destroy it before they can capture the mine.'):'Your mine. Build a colony for more alloy, supply and an orbital defence turret.'):'Held by '+esc(G.worlds[m.owner].name)+(cc?'. Its colony must be destroyed before you can capture it.':'. Hold its ring to capture it.')}</p>${mine&&!cc?`<button type="button" class="act" data-col="${G.mines.indexOf(m)}" style="grid-column:1/5"><kbd>B</kbd>Build colony · ${colCost(m)} · ${COL.time}s</button>`:''}`}
+    else $('acts').innerHTML=sel==='ms'?'<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em">Click or press-drag in space to move the mothership. It repairs ships in the green ring and fires missiles inside the red ring. Repairs halve while it is under fire.</p>':
+      '<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em">Select a squad (1–3) or the mothership (M). Then press where it should go, drag to set its facing, and release.</p>'}
+  const hpEl=document.querySelector('[data-hp]');if(hpEl)hpEl.textContent=Math.ceil(w.ms.hp/w.ms.max*100);
+  for(const el of document.querySelectorAll('[data-mb]')){const k=el.dataset.mb,v=k==='ms'?w.ms.hp/w.ms.max*100:w.sq[k].morale;el.style.width=cl(v,0,100)+'%';el.style.background=v>50?'#8ff0c4':v>30?'#ffd27f':'#ff5a4f'}
+  if(typeof sel==='number'){const q=w.sq[sel];
+    for(const el of document.querySelectorAll('[data-cd]')){const a=el.dataset.cd;el.style.width=(AB[a].cd&&q.cd[a]>0?q.cd[a]/AB[a].cd*100:0)+'%'}
+    const vb=document.querySelector('[data-a="volley"]');if(vb){vb.classList.toggle('hold',q.hold);vb.querySelector('[data-al]').textContent=q.hold?`Fire ${Math.round(q.charge*100)}%`:'Hold fire'}
+    for(const a of['burn','brace','rally']){const b=document.querySelector(`[data-a="${a}"]`);if(b)b.classList.toggle('on',a==='burn'?q.burnT>0:a==='brace'?q.braceT>0:q.rallyT>0)}
+    $('status').innerHTML=`<span>Morale <b>${Math.round(q.morale)}</b>${q.morale<30&&q.brokenT<=0?' · wavering':''}${q.brokenT>0?` · <b style="color:#ff8a7a">broken, regrouping ${Math.ceil(q.brokenT)}s</b>`:''}</span><span>${q.reformT>0?`<b style="color:#ffd27f">Reforming ${Math.ceil(q.reformT)}s</b>`:`Cohesion <b style="color:${q.act?'#8ff0c4':'#ff8a7a'}">${Math.round(q.coh*100)}%</b>${q.act?'':' · no bonus'}`}</span><span>Facing <b>${q.lockF?'locked':'auto'}</b></span>`}
+  else if(sel==='ms')$('status').innerHTML=`<span>Hull <b>${Math.ceil(w.ms.hp)}</b> / ${w.ms.max}</span><span>${w.ms.moving?'Moving':'Holding position'}</span>`;else $('status').innerHTML='';
+  const nt=w.tier+1,tb=$('tierb');
+  if(w.res){tb.innerHTML=`Researching Tier ${w.res.tier}… ${Math.ceil(TIERS[w.res.tier].time-w.res.t)}s<i style="width:${w.res.t/TIERS[w.res.tier].time*100}%"></i>`;tb.disabled=true}
+  else if(TIERS[nt]){tb.innerHTML=`Upgrade to Tier ${nt} · ${TIERS[nt].cost} · ${TIERS[nt].time}s`;tb.disabled=w.alloy<TIERS[nt].cost||!w.alive}else{tb.textContent='Tier 3 · fully upgraded';tb.disabled=true}
+  const sB=JSON.stringify([w.deploy,w.queue.map(q=>q.type+q.sq),w.tier,SET.skin]);
+  if(force||sB!==sigB){sigB=sB;
+    $('dep').innerHTML='<span>Deploy to</span>'+SQN.map((n,i)=>`<button type="button" data-d="${i}" class="${w.deploy===i?'on':''}">${n}</button>`).join('');
+    $('units').innerHTML=UORD.map(k=>`<button type="button" class="ub" data-u="${k}" title="${U[k].names[0]} · ${U[k].sup} supply. ${U[k].d} Strong vs ${U[k].good}. Weak vs ${U[k].bad}."><canvas width="112" height="64" data-ic="${k}"></canvas><span>${U[k].short[0]}</span><small>${U[k].cost} · ${U[k].time}s</small>${unlocked(w,k)?'':`<span class="lock">Tier ${U[k].t}</span>`}</button>`).join('');
+    for(const k of $('units').querySelectorAll('canvas')){const t=k.dataset.ic;shipShot(k,t,0,w.col,skinName(w),56,32,t==='fighter'?44:t==='flag'?100:t==='cruiser'?84:66,0,false)}
+    $('queue').innerHTML=w.queue.length?w.queue.map((q,i)=>`<button type="button" class="qc" data-q="${i}" title="Cancel and refund">${U[q.type].short[0]} → ${SQN[q.sq][0]} ✕<i data-p="${i}"></i></button>`).join(''):'<span class="qempty">Queue empty</span>'}
+  for(const b of $('units').children){const why=canBuild(w,b.dataset.u);b.disabled=!!why&&why!=='locked'&&why!=='supply';b.style.opacity=why?'.55':''}
+  $('qn').textContent=`${w.queue.length}/6`;const p=$('queue').querySelector('[data-p="0"]');if(p&&w.queue[0])p.style.width=w.queue[0].t/U[w.queue[0].type].time*100+'%';
+  $('worlds').innerHTML=G.worlds.map(o=>`<div class="wrow ${o.alive?'':'dead'}" style="--c:${o.col}"><i></i><span>${esc(o.name)}${o.i===0?' (you)':!foe(o.i,0)?' (ally)':' · '+o.pers}</span><small>${o.alive?G.ships.filter(s=>s.w===o.i).length+' · '+Math.ceil(o.ms.hp/o.ms.max*100)+'%':'out'}</small></div>`).join('')}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=b.dataset.s==='ms'?'ms':+b.dataset.s;const again=G.sel===v;select(v);if(again)centerSel()});
+$('acts').addEventListener('click',e=>{const f=e.target.closest('[data-f]'),a=e.target.closest('[data-a]'),co=e.target.closest('[data-col]');if(f)setForm(f.dataset.f);else if(a)ability(a.dataset.a);else if(co)buildCol(+co.dataset.col)});
+function buildCol(i){const w=G.worlds[0],m=G.mines[i];if(!m)return;if(w.alloy<colCost(m)){note(`A colony here costs ${colCost(m)} alloy.`);return}if(colonise(w,m)){sfx('build');note(`Building a colony on ${m.name}…`);sigC='';ui(true)}}
+$('units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)build(b.dataset.u)});
+$('dep').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){G.worlds[0].deploy=+b.dataset.d;sfx('click');ui(true)}});
+$('queue').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const w=G.worlds[0],q=w.queue[+b.dataset.q];if(!q)return;w.alloy+=U[q.type].cost;w.queue.splice(+b.dataset.q,1);ui(true)});
+$('tierb').onclick=tierUp;
+$('pause').onclick=()=>{if(G&&!G.over){G.paused=!G.paused;ui(true)}};
+function toMenu(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});G=null;show('home')}
+let quitArm=0;
+$('quit').onclick=()=>{if(G&&!G.over&&!G.demo&&G.t>60){if(time-quitArm>3){quitArm=time;$('quit').textContent='Leave? Counts as defeat';setTimeout(()=>{if($('quit'))$('quit').textContent='Menu'},3000);return}
+    record(false,'Abandoned')}toMenu();$('quit').textContent='Menu'};
+$('fs').onclick=()=>{const el=$('game');try{if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen().catch(()=>note('Full screen is not available here.'))}catch(e){note('Full screen is not available here.')}};
+function centerSel(){const me=G.worlds[0];if(G.sel==='ms'){G.cam.x=me.ms.x;G.cam.y=me.ms.y}else if(typeof G.sel==='number'){const q=me.sq[G.sel],ms=G.ships.filter(s=>s.w===0&&s.sq===G.sel),c0=centroid(ms)||q;G.cam.x=c0.x;G.cam.y=c0.y}}
+function gradeOf(){const w=G.worlds[0],hp=sat(w.ms.hp/w.ms.max),eff=w.kills/Math.max(1,w.kills+w.lost),sp=sat((900-G.t)/540),mi=G.mines.filter(m=>m.owner===0).length/Math.max(1,G.mines.length),pv=Math.min(5,G.stats.perfect)/5;
+  const parts=[['Mothership hull',hp,30],['Fleet efficiency',eff,25],['Speed of victory',sp,20],['Mines held',mi,15],['Perfect volleys',pv,10]],dm={Easy:.85,Normal:1,Hard:1.1}[G.diffName]||1;
+  const score=Math.min(100,parts.reduce((a,[,v,m])=>a+v*m,0)*dm),g=score>=85?'S':score>=70?'A':score>=55?'B':'C';return{g,score,parts,dm}}
+function record(win,how){if(G.recorded)return null;G.recorded=true;const me=G.worlds[0],ar=AIR[G.diffName]||1300,opp=G.worlds.filter(o=>foe(o.i,0));
+  let sum=0;if(G.mode==='ffa'){for(const o of opp){const s=win?1:o.alive?0:1,e=1/(1+10**((ar-PROF.rating)/400));sum+=s-e}sum=sum/Math.max(1,opp.length)*1.6}
+  else{const e=1/(1+10**((ar-PROF.rating)/400));sum=(win?1:0)-e}
+  const K=PROF.games<10?40:24,delta=Math.round(K*sum),before=PROF.rating,rb=rankIdx(before);PROF.rating=Math.max(100,before+delta);PROF.games++;win?PROF.wins++:PROF.losses++;
+  const gr=win?gradeOf():null;if(gr){const k=G.mode+'|'+G.diffName,pb=PROF.best[k];if(!pb||GORD[gr.g]>GORD[pb])PROF.best[k]=gr.g}
+  PROF.hist.unshift({m:G.mode,n:G.worlds.length,d:G.diffName,r:win?'Victory':how||'Defeat',g:gr?gr.g:'–',dl:delta,t:Math.round(G.t),at:Date.now()});PROF.hist=PROF.hist.slice(0,12);saveProf();
+  return{delta,before,after:PROF.rating,rankUp:rankIdx(PROF.rating)>rb,rankDown:rankIdx(PROF.rating)<rb,gr}}
+const GCOL={S:'#ffd27f',A:'#8fd3ff',B:'#8ff0c4',C:'#b6c3d2'};
+function end(win){G.over=true;const w=G.worlds[0];sfx(win?'win':'lose');callout(win?'VICTORY':'DEFEAT');const R0=record(win)||{delta:0,before:PROF.rating,after:PROF.rating,gr:win?gradeOf():null};
+  const rk=RANKS[rankIdx(R0.after)][1],gr=R0.gr,sign=R0.delta>=0?'+':'';
+  const bars=gr?gr.parts.map(([n,v,m])=>`<div class="gb"><span>${n}</span><i><b style="width:${Math.round(v*100)}%"></b></i><small>${Math.round(v*m)}/${m}</small></div>`).join(''):'';
+  $('ov').innerHTML=`<div class="card endc"><div class="endtop">${gr?`<div class="grade" style="--g:${GCOL[gr.g]}">${gr.g}</div>`:''}<div><h2>${win?'VICTORY':'DEFEAT'}</h2><p>${win?'Every enemy mothership has been destroyed.':'Your mothership was destroyed.'}</p>
+    <p class="cr">Command Rating <b>${R0.after}</b> <span style="color:${R0.delta>=0?'#8ff0c4':'#ff8a7a'}">${sign}${R0.delta}</span> · ${rk}</p>${R0.rankUp?`<p class="rk">Promoted to ${rk}</p>`:R0.rankDown?`<p class="rk dn">Demoted to ${rk}</p>`:''}</div></div>
+  ${gr?`<div class="gbars">${bars}<p class="gnote">Score ${Math.round(gr.score)}/100${gr.dm!==1?` · ${G.diffName} difficulty ×${gr.dm}`:''} · S 85+ · A 70+ · B 55+ · C below</p></div>`:''}
+  <p class="sm">Time ${mmss(G.t)} · Ships built ${w.built} · Lost ${w.lost} · Enemy destroyed ${w.kills} · Perfect volleys ${G.stats.perfect} · ${G.diffName}</p>
+  <div class="row"><button class="go" type="button" id="again">Play again</button><button type="button" id="menu">Main menu</button></div></div>`;$('ov').hidden=false;
+  if(R0.rankUp)setTimeout(()=>callout('PROMOTED: '+rk.toUpperCase()),1800);
+  const mode=G.mode;$('again').onclick=()=>startMatch(mode);$('menu').onclick=toMenu;setTimeout(()=>$('again').focus(),30)}
+function renderRecord(){const r=PROF.rating,i=rankIdx(r),nx=RANKS[i+1],lo=RANKS[i][0],pct=nx?sat((r-lo)/(nx[0]-lo))*100:100;
+  const best=['1v1','2v2','ffa'].map(m=>{const gs=Object.keys(DIFF).map(d=>{const g=PROF.best[m+'|'+d];return`<span class="bg" ${g?`style="color:${GCOL[g]}"`:''} title="${d}">${d[0]}: ${g||'–'}</span>`}).join('');return`<div><b>${MODEN[m]}</b>${gs}</div>`}).join('');
+  const hist=PROF.hist.slice(0,6).map(h=>`<tr><td>${MODEN[h.m]}${h.m==='ffa'?' ('+h.n+')':''}</td><td>${h.d}</td><td>${h.r}</td><td class="n" ${GCOL[h.g]?`style="color:${GCOL[h.g]};font-weight:700"`:''}>${h.g}</td><td class="n" style="color:${h.dl>=0?'#8ff0c4':'#ff8a7a'}">${h.dl>=0?'+':''}${h.dl}</td><td class="n">${mmss(h.t)}</td></tr>`).join('');
+  $('record').innerHTML=`<div class="rec"><div class="recmain"><span>Command Rating</span><b>${r}</b><em>${RANKS[i][1]}</em><div class="rbar"><i style="width:${pct}%"></i></div><small>${nx?`${nx[0]-r} to ${nx[1]}`:'Highest rank reached'}</small>
+    <p>${PROF.games} matches · ${PROF.wins} won · ${PROF.losses} lost</p></div><div class="recbest"><span>Best grades</span>${best}</div>
+    <div class="rechist"><span>Recent matches</span>${hist?`<div class="scroll"><table class="stack"><thead><tr><th>Mode</th><th>Difficulty</th><th>Result</th><th class="n">Grade</th><th class="n">CR</th><th class="n">Time</th></tr></thead><tbody>${hist}</tbody></table></div>`:'<p style="color:var(--mut)">No matches yet. Your first result will appear here.</p>'}</div></div>`}
+let resetArm=0;$('resetrec').onclick=()=>{if(time-resetArm>3){resetArm=time;$('resetrec').textContent='Click again to erase your record';return}Object.assign(PROF,{rating:1000,games:0,wins:0,losses:0,best:{},hist:[]});saveProf();renderRecord();$('resetrec').textContent='Record reset'};
+/* ================= INPUT ================= */
+const toW=(sx,sy)=>({x:(sx-VW/2)/G.cam.z+G.cam.x,y:(sy-VH/2)/G.cam.z+G.cam.y});
+const ptrs=new Map();let pinch=null;
+function inMini(sx,sy){const{m,x0,y0}=mini();return sx>=x0&&sx<=x0+m&&sy>=y0&&sy<=y0+m}
+function miniJump(sx,sy){const{m,x0,y0,S}=mini();G.cam.x=(sx-x0-m/2)/S;G.cam.y=(sy-y0-m/2)/S}
+function hitOwn(w){const me=G.worlds[0];if(!me.alive)return null;if(hyp(me.ms.x-w.x,me.ms.y-w.y)<MS.r)return'ms';
+  if(typeof G.sel!=='number'&&G.sel!=='ms')for(let i=0;i<G.mines.length;i++){const m=G.mines[i];if(hyp(m.x-w.x,m.y-w.y)<m.r+20)return'mine'+i}
+  let hit=null,hd=1e9;query(w.x,w.y,120,s=>{if(s.w!==0)return;const d=hyp(s.x-w.x,s.y-w.y);if(d<Math.max(U[s.type].len*.7,16/G.cam.z)&&d<hd){hd=d;hit=s}});if(hit)return hit.sq;
+  for(let k=0;k<3;k++){const q=me.sq[k];if(hyp(q.x-w.x,q.y-w.y)<30)return k}return null}
+function commit(g){const me=G.worlds[0];if(!me.alive||G.over)return;const x=cl(g.wx,-G.B+100,G.B-100),y=cl(g.wy,-G.B+100,G.B-100);
+  if(G.sel==='ms'){me.ms.tx=x;me.ms.ty=y}else if(typeof G.sel==='number'){const q=me.sq[G.sel];if(q.brokenT>0){note(`${q.n} is broken and regrouping.`);return}
+    q.x=x;q.y=y;if(g.drag){q.f=g.f;q.lockF=true}else q.lockF=false}else return;G.ping={x,y,t:0};sfx('click');ui(true)}
+cv.addEventListener('pointerdown',e=>{if(!G||G.demo)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:hyp(a.x-b.x,a.y-b.y)||1,z:G.cam.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};gest=null;return}
+  const sx=e.offsetX,sy=e.offsetY;if(inMini(sx,sy)){gest={type:'mini'};miniJump(sx,sy);return}
+  const w=toW(sx,sy),hasSel=G.sel!=null&&!String(G.sel).startsWith('mine')&&G.worlds[0].alive;
+  if(e.button===1)gest={type:'pan'};else if(e.button===2)gest=hasSel?{type:'order',wx:w.x,wy:w.y,sx,sy}:{type:'pan'};
+  else{const hit=hitOwn(w);if(hit!=null)gest={type:'sel',hit,sx,sy};else if(hasSel)gest={type:'order',wx:w.x,wy:w.y,sx,sy};else gest={type:'pan'}}
+  gest.lx=sx;gest.ly=sy});
+cv.addEventListener('pointermove',e=>{mouse={x:e.offsetX,y:e.offsetY};const p=ptrs.get(e.pointerId);if(!p||!G)return;const nx=e.offsetX,ny=e.offsetY;
+  if(pinch&&ptrs.size===2){p.x=nx;p.y=ny;const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;G.cam.z=cl(pinch.z*hyp(a.x-b.x,a.y-b.y)/pinch.d,.1,2.5);G.cam.x-=(mx-pinch.mx)/G.cam.z;G.cam.y-=(my-pinch.my)/G.cam.z;pinch.mx=mx;pinch.my=my;return}
+  if(gest){if(gest.type==='mini')miniJump(nx,ny);else if(gest.type==='pan'){G.cam.x-=(nx-gest.lx)/G.cam.z;G.cam.y-=(ny-gest.ly)/G.cam.z}
+    else if(gest.type==='order'){if(hyp(nx-gest.sx,ny-gest.sy)>14){const w=toW(nx,ny);gest.drag=true;gest.f=Math.atan2(w.y-gest.wy,w.x-gest.wx)}}
+    else if(gest.type==='sel'&&hyp(nx-gest.sx,ny-gest.sy)>10){if(G.sel!=null){const w=toW(gest.sx,gest.sy);gest={type:'order',wx:w.x,wy:w.y,sx:gest.sx,sy:gest.sy}}else gest={type:'pan'}}
+    gest.lx=nx;gest.ly=ny}});
+const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!gest||ptrs.size)return;const g=gest;gest=null;if(e.type!=='pointerup')return;
+  if(g.type==='sel')select(g.hit);else if(g.type==='order')commit(g)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerleave',()=>{mouse=null});
+cv.addEventListener('wheel',e=>{if(!G||G.demo)return;e.preventDefault();const b=toW(e.offsetX,e.offsetY);G.cam.z=cl(G.cam.z*Math.exp(-e.deltaY*.0015),.1,2.5);const a=toW(e.offsetX,e.offsetY);G.cam.x+=b.x-a.x;G.cam.y+=b.y-a.y},{passive:false});
+const keys={};
+addEventListener('keydown',e=>{if(!G||G.demo||$('game').hidden||!$('set').hidden)return;if(e.target.closest&&e.target.closest('button')&&(e.key===' '||e.key==='Enter'))return;keys[e.key]=true;const k=e.key.toLowerCase();
+  if(e.key==='Tab'){e.preventDefault();const order=[0,1,2,'ms'],i=order.indexOf(G.sel);select(order[(i+1)%4]);return}
+  if(k>='1'&&k<='3'){const v=+k-1,again=lastKey.k===k&&time-lastKey.t<.4;select(v);if(again)centerSel();lastKey={k,t:time}}
+  else if(k==='4'||k==='m'){const again=G.sel==='ms';select('ms');if(again)centerSel()}
+  else if(k==='z')setForm('line');else if(k==='x')setForm('spear');else if(k==='c')setForm('pincer');else if(k==='v')setForm('square');
+  else if(k==='q')ability('volley');else if(k==='w')ability('rally');else if(k==='e')ability('burn');else if(k==='r')ability('brace');
+  else if(k===' '){e.preventDefault();$('pause').click()}else if(k==='escape'){G.sel=null;gest=null;ui(true)}else if(k==='+'||k==='='){G.cam.z=cl(G.cam.z*1.2,.1,2.5)}else if(k==='-'){G.cam.z=cl(G.cam.z/1.2,.1,2.5)}
+  else if(k==='b'&&String(G.sel).startsWith('mine'))buildCol(+String(G.sel).slice(4));
+  else if(k==='h'){const m=G.worlds[0].ms;G.cam.x=m.x;G.cam.y=m.y}else if(k==='f')$('fs').click();
+  if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{keys[e.key]=false});
+
+/* ================= LOOP ================= */
+let demoPending=false;
+let errN=0,errLast='',slowT=0,perfK=1;
+function reportErr(e){errN++;const m=(e&&e.message)||String(e);console.error(e);if(m!==errLast&&G&&!G.demo){errLast=m;try{note('Recovered from an error: '+m)}catch(_){}}}
+function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)/1000);last=now;try{frame(rdt)}catch(e){reportErr(e)}}
+function frame(rdt){time+=rdt;try{music()}catch(e){}
+  if(rdt>=.045&&G&&!G.demo&&!G.paused){slowT+=rdt;if(slowT>3&&perfK>.35){perfK*=.6;slowT=0;note('Heavy battle: effects reduced to keep the game smooth.')}}else slowT=Math.max(0,slowT-rdt*.5);
+  const gv=!$('game').hidden,hv=!$('home').hidden;
+  if(gv&&G&&!G.demo){target(cv);const ps=700/G.cam.z*rdt;if(keys.ArrowLeft)G.cam.x-=ps;if(keys.ArrowRight)G.cam.x+=ps;if(keys.ArrowUp)G.cam.y-=ps;if(keys.ArrowDown)G.cam.y+=ps;
+    if(SET.edge&&mouse&&!gest&&!G.paused){const e=18;if(mouse.x<e)G.cam.x-=ps;else if(mouse.x>VW-e)G.cam.x+=ps;if(mouse.y<e)G.cam.y-=ps;else if(mouse.y>VH-e)G.cam.y+=ps}
+    G.cam.x=cl(G.cam.x,-G.B,G.B);G.cam.y=cl(G.cam.y,-G.B,G.B);
+    const dt=rdt*SET.speed;if(dt>.034){update(dt/2);update(dt/2)}else update(dt);uiT+=rdt;if(uiT>.15){uiT=0;ui()}draw()}
+  else if(hv&&hcv.getBoundingClientRect().bottom>0){if(!G||!G.demo){if(!demoPending){demoPending=true;setTimeout(()=>{if(!$('home').hidden&&(!G||!G.demo))startDemo();demoPending=false},60)}}
+    else{target(hcv);update(rdt);G.focusT-=rdt;if(G.focusT<=0)pickFocus(false);const f=G.focus;if(f){G.cam.x+=(f.x-G.cam.x)*Math.min(1,rdt*.5);G.cam.y+=(f.y-G.cam.y)*Math.min(1,rdt*.5)}G.cam.z+=((G.zt||.6)-G.cam.z)*Math.min(1,rdt*.3);
+      draw();if(G.restart)startDemo()}}}
+hangar();renderRecord();
+requestAnimationFrame(loop);
