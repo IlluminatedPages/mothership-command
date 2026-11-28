@@ -54,6 +54,11 @@ button:disabled{opacity:.42;cursor:default}
 .pick canvas{width:100%;aspect-ratio:16/10;display:block;background:#05080e}
 .pick span{padding:8px 12px 2px;font-size:16px}
 .pick small{padding:0 12px 10px;color:var(--mut);font-weight:400;font-size:13px;line-height:1.35}
+.race span{display:flex;align-items:center;gap:.45em}.race .dot{width:.6em;height:.6em;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.races{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.keys{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:rgba(8,12,20,.94);border:1px solid var(--line);border-radius:10px;padding:14px 18px;min-width:min(520px,90%);font-size:14px}
+.keys dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:.6em 0 0}.keys dt{color:var(--ice);font-weight:600}.keys dd{margin:0;color:var(--mut)}
+.idle{box-shadow:0 0 0 2px #ffd27f,0 0 22px rgba(255,210,127,.45)!important;transition:box-shadow .3s}
 .pick.on{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice),0 0 24px rgba(143,211,255,.25)}
 /* docs */
 .doc{max-width:1020px}
@@ -111,9 +116,9 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .tab.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice),0 0 1em rgba(143,211,255,.25)}
 .tab .mb{height:.3em;background:#1a2230;border-radius:.2em;margin-top:.25em;overflow:hidden}.tab .mb i{display:block;height:100%;background:#8ff0c4}
 .tab.broken{border-color:var(--red)!important}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) .5em repeat(4,minmax(0,1fr));gap:.35em;margin-top:.45em;align-items:stretch}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) .5em repeat(4,minmax(0,1fr));gap:.35em;margin-top:.45em;align-items:stretch}
 .acts .sep{background:none;border:0}
-.act{position:relative;overflow:hidden;font-size:.9em!important;line-height:1.1;padding:.2em .3em!important;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.9em!important}
+.act{position:relative;overflow:hidden;font-size:.84em!important;letter-spacing:-.01em;line-height:1.1;padding:.2em .3em!important;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.9em!important}
 .act kbd{font-size:.72em;padding:0 .3em;margin-bottom:.15em;background:#0e1520}
 .act.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice)}
 .act .cd{position:absolute;left:0;bottom:0;top:0;background:rgba(0,0,0,.6);pointer-events:none}
@@ -178,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.1</span>
       <h1>Mothership Command</h1>
       <p class="lead">Rival worlds send their fleets into orbit. Build ships from your mothership, form your squads into battle lines, hold fire for the perfect volley, and destroy the enemy mothership before it destroys yours.</p>
       <div class="menu"><button class="go" type="button" id="playbtn">Play</button><button type="button" data-go="tutorial">Tutorial</button><button type="button" data-go="about">About the game</button><button type="button" id="hangbtn">Hangar</button><button type="button" class="openset">Settings</button></div>
@@ -186,11 +191,15 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
     <span class="live">Live AI battle</span>
   </div>
   <div class="wrap">
+    <h2 id="racesH">Choose your world</h2>
+    <p style="color:var(--mut)">Each world fields its own race, with its own hulls, mothership and effects. Rivals are drawn from the other seven worlds.</p>
+    <div class="hang races" id="races"></div>
+    <p id="racenote" style="color:var(--mut);margin-top:8px"></p>
     <h2 id="modesH">Game mode</h2>
     <div class="diff"><span>Difficulty</span><div class="seg" id="diffseg"></div></div>
     <div class="modes">
-      <article class="mode"><h3>1v1</h3><p>Terra against one alien world. Three mining planets sit between you.</p><div class="chips"><span class="chip" style="--c:#8fd3ff"><i></i>Terra</span><span class="chip" style="--c:#b6ff3b"><i></i>Acidus</span></div><button class="go" type="button" data-mode="1v1">Launch 1v1</button></article>
-      <article class="mode"><h3>2v2</h3><p>Terra and Arida, flown by an AI ally, against Acidus and Gemma.</p><div class="chips"><span class="chip" style="--c:#8fd3ff"><i></i>Terra</span><span class="chip" style="--c:#7ff0c0"><i></i>Arida</span><span class="chip" style="--c:#b6ff3b"><i></i>Acidus</span><span class="chip" style="--c:#ff5ad1"><i></i>Gemma</span></div><button class="go" type="button" data-mode="2v2">Launch 2v2</button></article>
+      <article class="mode"><h3>1v1</h3><p>Your world against one rival. Aurum and two mining planets sit between you.</p><div class="chips"><span data-me></span><span class="chip" style="--c:#8a97a8"><i></i>Random rival</span></div><button class="go" type="button" data-mode="1v1">Launch 1v1</button></article>
+      <article class="mode"><h3>2v2</h3><p>You and an AI ally against two rival worlds, all drawn at random.</p><div class="chips"><span data-me></span><span class="chip" style="--c:#8a97a8"><i></i>Ally</span><span class="chip" style="--c:#8a97a8"><i></i>2 rivals</span></div><button class="go" type="button" data-mode="2v2">Launch 2v2</button></article>
       <article class="mode"><h3>All Worlds at War</h3><p>Free-for-all. Every world fights for itself; the last mothership standing wins. The map grows with the number of worlds.</p>
         <div class="stepper"><button type="button" id="nm" aria-label="Fewer worlds">−</button><b id="nv">4</b><span>worlds</span><button type="button" id="np" aria-label="More worlds">+</button></div>
         <button class="go" type="button" data-mode="ffa">Launch All Worlds at War</button></article>
@@ -199,8 +208,8 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
     <p style="color:var(--mut)">Win to raise your Command Rating and earn ranks. Harder opponents are worth more; losing or leaving a match lowers it. Victories are graded S, A, B or C.</p>
     <div id="record"></div>
     <h2 id="hangarH">Hangar</h2>
-    <p style="color:var(--mut)">Choose your fleet's skin and the sector you fight in. Your choice is remembered.</p>
-    <h3 style="margin-top:14px">Fleet skin</h3>
+    <p style="color:var(--mut)">Choose the sector you fight in and, when you fly Terra, its paint scheme. Your choices are remembered.</p>
+    <h3 style="margin-top:14px">Terra paint scheme</h3>
     <div class="hang" id="skins"></div>
     <h3 style="margin-top:18px">Sector</h3>
     <div class="hang" id="sectors"></div>
@@ -215,14 +224,16 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <ol class="steps">
     <li><b>Win by destroying the enemy mothership</b><p>Each world has a home planet and a mothership. When a mothership falls, that world is out. After 8 minutes, sudden death begins and motherships take 50% more damage.</p></li>
     <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 5 per second over the first six minutes, so you must expand. Supply limits fleet size (up to 200): claiming mines, building colonies and upgrading tiers raise your limit.</p></li>
-    <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed, and 4× again from a colony. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
-    <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Bombers, and Tier 3 for the Flagship.</p></li>
+    <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed. A colony on Aurum adds 4× colony alloy and a flat +50 supply. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
+    <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Cannon Bombers, and Tier 3 for the Flagship. Each race has its own names and hulls for the same five roles.</p></li>
+    <li><b>Cannon bombers</b><p>Like field cannon in a line battle, a Cannon Bomber aims for a moment (watch for the dashed line), then fires a long shot down its line of sight. Every enemy ship on that line is destroyed outright; motherships and colonies only take damage. It reloads for 9 seconds and costs 260 alloy, so protect it with fighters. Meet it face-on with a Line: the shot crosses only one ship.</p></li>
+    <li><b>Fog of war</b><p>Turn it on in Settings. You then see only what your ships, mothership, mines and colonies can see; enemies outside that range are hidden on the map and minimap. The AI is not limited by fog.</p></li>
     <li><b>Select</b><p>Click a ship, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> for squads and <kbd>M</kbd> for the mothership. Press a squad's number twice to jump the camera to it. <kbd>Tab</kbd> cycles through them.</p></li>
     <li><b>Move and face: press, drag, release</b><p>With a squad selected, press in space where it should go, drag towards where it should face, and release. A quick click without dragging moves it and lets it turn to the nearest threat by itself. Right-click works the same way.</p></li>
     <li><b>Hold fire, then volley</b><p>Press <kbd>Q</kbd> to hold fire. Cruisers and the flagship charge their broadsides. Press <kbd>Q</kbd> again to fire one volley for up to +80% damage (+100% in Line). Volleys also shake enemy morale.</p></li>
     <li><b>Abilities</b><p><kbd>W</kbd> Rally restores morale and repairs the squad. <kbd>E</kbd> Burn gives a speed burst. <kbd>R</kbd> Brace halves damage taken but the squad can't move.</p></li>
     <li><b>Morale</b><p>Squads lose morale when hit and when ships die. Below 30 they waver and deal less damage. At zero the line breaks and retreats to the mothership to regroup.</p></li>
-    <li><b>Formations: a counter cycle</b><p><kbd>Z</kbd> Line beats Spearhead, <kbd>X</kbd> Spearhead beats Pincer, <kbd>C</kbd> Pincer beats Line, and <kbd>V</kbd> Square halves damage from fighters and bombers. Bonuses only count while at least 70% of the squad is in position (cohesion), and changing formation takes 3 seconds to reform. Pincer and Square need at least 4 line ships.</p></li>
+    <li><b>Formations: a counter cycle</b><p><kbd>Z</kbd> Line beats Spearhead, <kbd>X</kbd> Spearhead beats Pincer, <kbd>C</kbd> Pincer beats Line, <kbd>V</kbd> Square halves damage from fighters, and <kbd>T</kbd> Testudo packs the whole squad into a solid block that takes 40% less damage from guns and missiles but moves slowly and is shredded by cannon bombers. Bonuses only count while at least 70% of the squad is in position (cohesion), and changing formation takes 3 seconds to reform. Pincer and Square need at least 4 line ships; Testudo needs 6 ships of any type.</p></li>
     <li><b>Mining planets and colonies</b><p>Keep ships inside a mining planet's dashed ring to claim it (25 seconds by default). Click a mine you own and press <kbd>B</kbd> to build a colony (250 alloy, 20 s): it adds alloy and supply and gets an orbital defence turret. Enemies must destroy a colony before they can capture the mine, and whoever destroys it plunders 200 alloy (800 on Aurum). The AI builds colonies too.</p></li>
   </ol>
   <h2>Camera</h2>
@@ -241,7 +252,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <h2>Squad abilities</h2>
   <div class="scroll"><table id="atable"></table></div>
   <h2>Formations</h2>
-  <p>Formations form a counter cycle: <b>Line</b> beats <b>Spearhead</b> by crossing its T, <b>Spearhead</b> splits a <b>Pincer</b>'s thin centre, and a <b>Pincer</b> wraps around a <b>Line</b>'s flanks. <b>Square</b> is the answer to fighters and bombers but is outgunned by a Line. Bonuses and weaknesses only apply while at least 70% of a squad's line ships are in position. Changing formation takes 3 seconds, during which the squad deals 15% less damage and cannot charge a volley.</p>
+  <p>Formations form a counter cycle: <b>Line</b> beats <b>Spearhead</b> by crossing its T, <b>Spearhead</b> splits a <b>Pincer</b>'s thin centre, and a <b>Pincer</b> wraps around a <b>Line</b>'s flanks. <b>Square</b> is the answer to fighters but is outgunned by a Line. <b>Testudo</b> is a full block of rows and columns: the toughest formation against guns, fighters and missiles, but slow, and a cannon bomber's shot cuts through every rank. Bonuses and weaknesses only apply while at least 70% of a squad's line ships are in position. Changing formation takes 3 seconds, during which the squad deals 15% less damage and cannot charge a volley.</p>
   <div class="grid2" id="fgrid"></div>
   <h2>Mothership, tiers and supply</h2>
   <div class="scroll"><table><tbody>
@@ -250,14 +261,14 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
     <tr><th>Repairs</th><td>Repairs its own ships within the green ring, at half rate while the mothership itself is under fire. Slowly repairs its own hull (2 per second) after 12 seconds without being hit, at half pace while enemies are within 800, and not at all after the 8-minute mark.</td></tr>
     <tr><th>Colonies</th><td>Build on a mine you own (250 alloy, 20 s): +5 alloy/s, +8 supply and an orbital defence turret (Aurum: 500 alloy, ×4 output, double hull, faster turret). A colony must be destroyed before the mine can be captured, and destroying one plunders 200 alloy (800 on Aurum).</td></tr>
     <tr><th>Missiles</th><td>Launches homing missiles at the nearest enemy within the red ring.</td></tr>
-    <tr><th>Tiers</th><td>Tier 2 (400 alloy, 20 s) unlocks Flak Frigate and Bomber. Tier 3 (700 alloy, 30 s) unlocks the Flagship. Each tier adds 30 supply.</td></tr>
-    <tr><th>Supply</th><td>60 to start, +12 per mine (+48 for Aurum), +8 per colony (+32 on Aurum), +30 per tier, up to 200.</td></tr>
+    <tr><th>Tiers</th><td>Tier 2 (400 alloy, 20 s) unlocks Flak Frigate and Cannon Bomber. Tier 3 (700 alloy, 30 s) unlocks the Flagship. Each tier adds 40 supply.</td></tr>
+    <tr><th>Supply</th><td>60 to start, +15 per mine (+60 for Aurum), +8 per colony (+50 on Aurum), +40 per tier, up to 300. The cap is the same for every world, AI included.</td></tr>
     <tr><th>Sudden death</th><td>From 8:00, motherships take 50% more damage.</td></tr>
   </tbody></table></div>
   <h2>Morale</h2>
   <p>Each squad has morale from 0 to 100. Damage and losses lower it; volleys hit it hard. It recovers when the squad is out of fire, faster near its mothership or flagship. Below 30 the squad wavers (−30% damage). At 0 it breaks and retreats to its mothership for 8 seconds, then returns with 45 morale.</p>
   <h2>Worlds</h2>
-  <p>Each world has its own planet, colour and fleet style. AI worlds have a personality shown in the Worlds list: <b>Rusher</b> attacks early, <b>Turtle</b> defends with flak, <b>Raider</b> goes after mines, <b>Expander</b> claims mines and upgrades fast. Every AI launches attack waves on a timer (faster on Hard, slower on Easy), picks targets such as Aurum, colonies, mines, weak squads or a damaged mothership, intercepts raiders near home, and regroups after a failed attack. Allies on Normal and Hard coordinate on the same target.</p>
+  <p>Each world is its own race, with its own planet, colour, hulls and mothership. Choose yours on the home page. AI worlds have a personality shown in the Worlds list: <b>Rusher</b> attacks early, <b>Turtle</b> defends with flak, <b>Raider</b> goes after mines, <b>Expander</b> claims mines and upgrades fast. Every AI launches attack waves on a timer (faster on Hard, slower on Easy), picks targets such as Aurum, colonies, mines, weak squads or a damaged mothership, intercepts raiders near home, and regroups after a failed attack. Each wave also uses a tactic: a direct assault, a flanking sweep, a two-sided pincer, a feint at a far mine before the real strike, a siege behind cannon bombers, a fighter swarm, or a push for Aurum. It counter-builds against your fleet and avoids packing into a Testudo when cannon bombers are near. Allies on Normal and Hard coordinate on the same target.</p>
   <div class="scroll"><table id="wtable"></table></div>
   <div class="menu" style="margin-top:20px"><button class="go" type="button" data-go="home">Choose a game mode</button></div>
 </section>
@@ -272,6 +283,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <div class="srow"><label>Mine claim time</label><div class="seg" id="clmseg"></div></div>
   <div class="srow"><label>Difficulty</label><div class="seg" id="diffseg2"></div></div>
   <div class="srow"><label>Edge scrolling</label><div class="seg" id="edgeseg"></div></div>
+  <div class="srow"><label>Fog of war</label><div class="seg" id="fogseg"></div></div>
   <p style="color:var(--mut);font-size:14px">Difficulty, claim time and graphics quality apply from the next match.</p>
   <div class="srow"><label>Service record</label><div><button type="button" id="resetrec">Reset rating and history</button></div></div>
   <div class="menu" style="margin-top:12px"><button class="go" type="button" id="setclose">Done</button></div>
@@ -289,6 +301,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
       <div><span>Time</span><b id="tm">0:00</b></div>
     </div>
     <div id="msg"></div>
+    <div id="keys" class="keys" hidden><b>Controls</b> <small>(press ? to close)</small><dl><dt>1 2 3 · 4/M</dt><dd>Select squad / mothership (press twice to centre)</dd><dt>Right-click · drag</dt><dd>Move · move and face</dd><dt>Z X C V T</dt><dd>Line · Spear · Pincer · Square · Testudo</dd><dt>Q W E R</dt><dd>Volley · Rally · Burn · Brace</dd><dt>B</dt><dd>Build colony on selected mine</dd><dt>H · L</dt><dd>Jump to mothership · last alert</dd><dt>Tab</dt><dd>Cycle selection</dd><dt>Space · F</dt><dd>Pause · full screen</dd><dt>Arrows · wheel</dt><dd>Pan · zoom</dd></dl></div>
     <div id="callout"></div>
     <div class="hud tr">
       <div class="btns"><button type="button" id="pause">Pause</button><button type="button" class="openset">Settings</button><button type="button" id="fs">Full screen</button><button type="button" id="quit">Menu</button></div>

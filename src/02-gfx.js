@@ -95,13 +95,15 @@ function alien(x,type,A){const D=mixc(A,[4,4,6],.85);
     const g=x.createRadialGradient(12,0,0,12,0,11);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ff7a3a');g.addColorStop(.6,css(A,.7));g.addColorStop(1,css(A,0));x.fillStyle=g;x.beginPath();x.arc(12,0,11,0,TAU);x.fill()}}
 const SPR={};
 function skinOf(w){return w.i===0?SKINS[SET.skin]:SKINS[w.style===0?'Vanguard':'Aegis']}
+function engOf(race,col,skin){return race==='Terra'?SKINS[skin].eng.join(','):RACES[race]&&RACES[race].pal?RACES[race].pal.eng.join(','):rgb(col)}
 function shipSprite(type,style,col,skinName){const k=type+style+col+skinName+Q().sk;if(SPR[k])return SPR[k];const u=U[type],L=u.len,K=Q().sk,S=Math.ceil(L*K*1.25),c2=cnv(S,S),x=c2.getContext('2d');
-  x.translate(S/2,S/2);x.scale(K*L/100,K*L/100);x.lineJoin='round';const A=hx(col);if(style===0)terran(x,type,SKINS[skinName],A);else alien(x,type,A);
+  x.translate(S/2,S/2);x.scale(K*L/100,K*L/100);x.lineJoin='round';const A=hx(col);if(style==='Terra'||style===0)terran(x,type,SKINS[skinName],A);else if(style==='Acidus'||style===1)alien(x,type,A);else raceShip(x,type,style,A);
   return SPR[k]={img:c2,w:S/K}}
 /* ================= MOTHERSHIP SPRITES ================= */
 function msSprites(style,col,skinName){const k='ms'+style+col+skinName+Q().sk;if(SPR[k])return SPR[k];const K=Q().sk*.6,A=hx(col),P=SKINS[skinName],S=Math.ceil(230*K);
-  const core=cnv(S,S),ring=cnv(S,S),x=core.getContext('2d'),y=ring.getContext('2d');x.translate(S/2,S/2);x.scale(K,K);y.translate(S/2,S/2);y.scale(K,K);const rn=srng(style*99+13);
-  if(style===0){
+  const core=cnv(S,S),ring=cnv(S,S),x=core.getContext('2d'),y=ring.getContext('2d');x.translate(S/2,S/2);x.scale(K,K);y.translate(S/2,S/2);y.scale(K,K);const rn=srng(String(style).length*99+13);
+  if(style!=='Terra'&&style!=='Acidus'&&style!==0&&style!==1){raceMS(x,y,style,A)}
+  else if(style===0||style==='Terra'){
     for(let i=0;i<6;i++){const a=i*TAU/6;y.save();y.rotate(a);pth(y,[[52,-5],[80,-5],[80,5],[52,5]]);metal(y,P,5,.1);y.restore()}
     for(let i=0;i<6;i++){const a0=i*TAU/6+.13,a1=(i+1)*TAU/6-.13;y.beginPath();y.arc(0,0,98,a0,a1);y.arc(0,0,78,a1,a0,true);y.closePath();const g=y.createRadialGradient(0,0,78,0,0,98);g.addColorStop(0,css(P.dark));g.addColorStop(.35,css(P.light));g.addColorStop(.6,css(P.hull));g.addColorStop(1,css(P.dark));y.fillStyle=g;y.fill();y.strokeStyle='rgba(0,0,0,.7)';y.lineWidth=.8;y.stroke();
       y.strokeStyle='rgba(0,0,0,.35)';y.lineWidth=.5;y.beginPath();for(let a=a0+.08;a<a1;a+=.1){y.moveTo(Math.cos(a)*79,Math.sin(a)*79);y.lineTo(Math.cos(a)*97,Math.sin(a)*97)}y.stroke();
