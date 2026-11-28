@@ -6,17 +6,17 @@ const FONT='"Chakra Petch",sans-serif';
 const U={fighter:{t:1,cost:40,time:1,sup:1,hp:45,spd:190,len:16,range:150,dmg:4,rel:.45,arc:'fwd',chase:350,names:['Fighter Wing','Swarmer'],short:['Fighter','Swarmer'],role:'Interceptor',good:'Bombers, fighters',bad:'Flak',d:'Fast. Hunts enemies near its squad.'},
   cruiser:{t:1,cost:110,time:3,sup:2,hp:160,spd:75,len:42,range:280,dmg:14,rel:2.2,arc:'side',names:['Line Cruiser','Spine Cruiser'],short:['Cruiser','Spine'],role:'Line ship',good:'Flak, cruisers',bad:'Bombers',d:'Broadside batteries. Charges volleys.'},
   flak:{t:2,cost:90,time:3,sup:2,hp:130,spd:85,len:30,range:220,dmg:5,rel:.35,arc:'all',names:['Flak Frigate','Spore Frigate'],short:['Flak','Spore'],role:'Anti-air',good:'Fighters, bombers',bad:'Cruisers',d:'Turret fire in all directions.'},
-  bomber:{t:2,cost:260,time:7,sup:4,hp:150,spd:70,len:34,range:560,dmg:140,rel:9,arc:'fwd',cannon:true,names:['Cannon Bomber','Lancer'],short:['Bomber','Lancer'],role:'Line cannon',good:'Packed formations, cruisers, flagship',bad:'Fighters',d:'Fires a long cannon down its line of sight every 9 s. Destroys every enemy ship on that line; damages motherships and colonies.'},
-  flag:{t:3,cost:380,time:10,sup:6,hp:520,spd:52,len:74,range:330,dmg:28,rel:2.6,arc:'side',names:['Flagship','Hive Throne'],short:['Flagship','Throne'],role:'Command',good:'Everything at range',bad:'Bombers',d:'+25% squad damage and morale recovery. One per world.'}};
+  bomber:{t:2,cost:250,time:7,sup:4,hp:170,spd:70,len:34,range:560,dmg:140,rel:8.5,arc:'fwd',cannon:true,names:['Cannon Bomber','Lancer'],short:['Bomber','Lancer'],role:'Line cannon',good:'Packed formations, cruisers, flagship',bad:'Fighters',d:'Fires a long cannon down its line of sight every 8.5 s. Destroys every enemy ship on that line; damages motherships and colonies.'},
+  flag:{t:3,cost:360,time:10,sup:6,hp:820,spd:52,len:74,range:330,dmg:34,rel:2.4,arc:'side',names:['Flagship','Hive Throne'],short:['Flagship','Throne'],role:'Command',good:'Everything at range',bad:'Bombers',d:'+25% squad damage and morale recovery. One per world.'}};
 const UORD=['fighter','cruiser','flak','bomber','flag'];
-const MULT={fighter:{fighter:1,bomber:2.5,cruiser:.6,flak:.5,flag:.4,ms:.4},cruiser:{fighter:.5,bomber:.8,cruiser:1,flak:1.3,flag:1,ms:1},
+const MULT={fighter:{fighter:1,bomber:2.2,cruiser:.42,flak:.45,flag:.26,ms:.3},cruiser:{fighter:.62,bomber:.8,cruiser:1,flak:1.3,flag:1,ms:1},
   flak:{fighter:3,bomber:3,cruiser:.35,flak:.4,flag:.3,ms:.3},bomber:{fighter:1,bomber:1,cruiser:1,flak:1,flag:1,ms:1},
-  flag:{fighter:.6,bomber:.8,cruiser:1.1,flak:1.3,flag:1,ms:1},ms:{fighter:.8,bomber:1,cruiser:1,flak:1,flag:1,ms:1}};
+  flag:{fighter:.8,bomber:1,cruiser:1.15,flak:1.3,flag:1,ms:1},ms:{fighter:.8,bomber:1,cruiser:1,flak:1,flag:1,ms:1}};
 const FORMS={line:{n:'Line',k:'Z',spd:1,min:1,d:'Full broadside forward and the biggest volley. Takes +30% damage on its flanks. Beats Spearhead, loses to Pincer.'},
   spear:{n:'Spearhead',s:'Spear',k:'X',spd:1.35,min:1,d:'Fastest; cruisers fire bow guns; +30% damage for 5 s after contact. Takes +30% from a Line it faces. Beats Pincer, loses to Line.'},
   pincer:{n:'Pincer',k:'C',spd:1,min:4,d:'+25% damage to enemies caught between its wings. Thin centre takes +25% from the front. Beats Line, loses to Spearhead. Needs 4 line ships.'},
   square:{n:'Square',k:'V',spd:.7,min:4,d:'Halves damage from fighters, no weak side. 30% slower, volley capped at 50%. Needs 4 line ships.'},
-  testudo:{n:'Testudo',k:'T',spd:.55,min:6,d:'A solid block: every ship packed in full rows and columns. Takes 40% less damage from all guns and missiles, but 45% slower and volleys capped at 50%. A cannon bomber\'s shot cuts straight through it. Needs 6 ships.'}};
+  testudo:{n:'Testudo',k:'T',spd:.55,min:6,d:'A solid block of full rows and columns. Takes 20% less damage; only the outer ranks fire, so it deals 40% less. 45% slower, volley capped at 50%. Strong against a Spearhead charge; a cannon bomber\'s shot cuts through it. Needs 6 ships.'}};
 const COUNTER={line:'pincer',pincer:'spear',spear:'line',square:'line',testudo:'pincer'},REFORM=3,COH=.7;
 const FK=['line','spear','pincer','square','testudo'],SQN=['Alpha','Bravo','Charlie'];
 const AB={volley:{n:'Volley',k:'Q',cd:0,d:'Hold fire to charge broadsides, then fire one volley.'},rally:{n:'Rally',k:'W',cd:45,d:'Morale to 100 and repair 25% hull over 3 s.'},
@@ -26,14 +26,14 @@ const WP=[{name:'Terra',col:'#8fd3ff',style:0,ptype:'terran',pdesc:'Oceans, cont
   {name:'Acidus',col:'#b6ff3b',style:1,ptype:'toxic',pdesc:'Glowing acid seas under sulphur clouds'},{name:'Gemma',col:'#ff5ad1',style:1,ptype:'crystal',pdesc:'Crystal crust split by luminous fissures'},
   {name:'Electrum',col:'#ffa040',style:1,ptype:'gas',pdesc:'Amber gas giant with rings and storms'},{name:'Vulcania',col:'#ff6b5e',style:1,ptype:'lava',pdesc:'Black basalt crust over rivers of magma'},
   {name:'Procella',col:'#ffe14d',style:1,ptype:'gas2',pdesc:'Banded golden giant with a great storm'},{name:'Gelida',col:'#b9a0ff',style:1,ptype:'ice',pdesc:'Frozen violet world with deep blue rifts'}];
-const MS={hp:3600,r:95,spd:42,rep:320,heal:5,mr:500,mrel:1.6,mdmg:18};
+const MS={hp:3600,r:95,spd:42,rep:620,heal:9,mr:500,mrel:1.6,mdmg:18,cr:950,cdmg:34,crel:2.6,shR:700,shT:30,shCd:90,clR:700,clT:60,clCd:150};
 const TIERS=[null,null,{cost:400,time:20},{cost:700,time:30}];
 const PERS={Rusher:{atk:5,first:50,mix:{fighter:.4,cruiser:.45,bomber:.12},tierAt:[0,0,140,9e9],mines:1},
   Turtle:{atk:10,first:110,mix:{fighter:.15,cruiser:.5,flak:.25,bomber:.14},tierAt:[0,0,100,300],mines:1},
   Raider:{atk:6,first:70,mix:{fighter:.5,cruiser:.35,bomber:.1},tierAt:[0,0,120,9e9],mines:2,raid:1},
   Expander:{atk:8,first:85,mix:{fighter:.2,cruiser:.5,flak:.15,bomber:.12},tierAt:[0,0,60,200],mines:2}};
 const DIFF={Easy:{inc:.75,skill:0},Normal:{inc:1,skill:1},Hard:{inc:1.3,skill:2}};
-const HOME=10,HOMEMIN=5,DEPLETE=360,MINE=5,MR=280,SUPMAX=300,SUPBASE=60,SUPMINE=15,SUPTIER=40,AURUMCOL=50,BOUNTY=.3,PLUNDER=200,ESC=480,RICH=4,MNAMES=['Rho','Tau','Sigma','Kappa','Iota','Zeta','Theta','Lambda','Omicron'];
+const HOME=10,HOMEMIN=5,DEPLETE=360,MINE=5,MR=280,SUPMAX=300,SUPBASE=60,SUPMINE=15,SUPTIER=40,AURUMCOL=50,MRES=4500,ARES=14000,BOUNTY=.3,PLUNDER=200,ESC=480,RICH=4,MNAMES=['Rho','Tau','Sigma','Kappa','Iota','Zeta','Theta','Lambda','Omicron'];
 const SKINS={Aegis:{hull:[196,206,218],dark:[64,76,92],light:[246,249,252],trim:[44,62,86],eng:[150,225,255],d:'Polished white armour with deep-blue trim.'},
   Vanguard:{hull:[112,122,134],dark:[34,40,48],light:[180,190,201],trim:[196,69,47],eng:[255,176,112],d:'Gunmetal plating with crimson battle stripes.'},
   Obsidian:{hull:[48,53,62],dark:[12,14,19],light:[104,112,124],trim:[41,240,255],eng:[60,240,255],d:'Black stealth hull with neon-cyan lines.'},
@@ -45,7 +45,13 @@ const SECTORS={'Orion Drift':{neb:[[58,40,130],[30,95,170],[170,60,140]],dust:[1
   'Void Deep':{neb:[[22,30,60],[34,44,80],[44,26,60]],dust:[4,4,8],sun:[255,255,255],sx:.2,sy:.78,d:'Dark open space, far from any nebula.'}};
 const QUAL={High:{sk:5,pcap:2600,ps:300,phz:12,dust:90,glow:1},Medium:{sk:4,pcap:1500,ps:230,phz:8,dust:60,glow:1},Low:{sk:3,pcap:700,ps:160,phz:5,dust:25,glow:0}};
 const SET={music:45,sfx:65,speed:1,claim:25,diff:'Normal',edge:true,skin:'Aegis',sector:'Orion Drift',qual:'High',race:'Terra',fog:false};
-try{Object.assign(SET,JSON.parse(localStorage.getItem('lob-set')||'{}'))}catch(e){}
+// v1.2: stored data is validated key by key (no prototype keys, no unexpected types or values)
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function loadJSON(k){try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
+{const v=loadJSON('lob-set'),num=(k,lo,hi)=>{if(own(v,k)&&typeof v[k]==='number'&&isFinite(v[k]))SET[k]=Math.min(hi,Math.max(lo,v[k]))},str=(k,ok)=>{if(own(v,k)&&typeof v[k]==='string'&&ok.includes(v[k]))SET[k]=v[k]},bool=k=>{if(own(v,k)&&typeof v[k]==='boolean')SET[k]=v[k]};
+  num('music',0,100);num('sfx',0,100);num('speed',.5,2);num('claim',5,120);bool('edge');bool('fog');
+  str('diff',['Easy','Normal','Hard']);str('skin',['Aegis','Vanguard','Obsidian','Solar','Spectre']);str('sector',['Orion Drift','Crimson Rift','Verdant Veil','Void Deep']);str('qual',['High','Medium','Low']);
+  str('race',['Terra','Arida','Acidus','Gemma','Electrum','Vulcania','Procella','Gelida'])}
 if(!SKINS[SET.skin])SET.skin='Aegis';if(!SECTORS[SET.sector])SET.sector='Orion Drift';if(!QUAL[SET.qual])SET.qual='High';
 const saveSet=()=>{try{localStorage.setItem('lob-set',JSON.stringify(SET))}catch(e){}};
 let G=null,VW=1,VH=1,DPR=1,time=0,uiT=0,aiT=0,nid=1,last=performance.now(),ffaN=4,sigC='',sigB='',gest=null,mouse=null,lastKey={k:null,t:0};
@@ -57,7 +63,10 @@ const rankIdx=r=>{let i=0;RANKS.forEach(([t],k)=>{if(r>=t)i=k});return i};
 const AIR={Easy:1000,Normal:1300,Hard:1600};
 const MODEN={'1v1':'1v1','2v2':'2v2',ffa:'All Worlds at War'};
 const PROF={rating:1000,games:0,wins:0,losses:0,best:{},hist:[]};
-try{Object.assign(PROF,JSON.parse(localStorage.getItem('mc-profile')||'{}'))}catch(e){}
+{const v=loadJSON('mc-profile'),int=(x,lo,hi,d)=>typeof x==='number'&&isFinite(x)?Math.round(Math.min(hi,Math.max(lo,x))):d;
+  PROF.rating=int(v.rating,0,4000,1000);PROF.games=int(v.games,0,1e6,0);PROF.wins=int(v.wins,0,1e6,0);PROF.losses=int(v.losses,0,1e6,0);
+  if(v.best&&typeof v.best==='object')for(const m of['1v1','2v2','ffa'])for(const d of['Easy','Normal','Hard']){const g=v.best[m+'|'+d];if(['S','A','B','C'].includes(g))PROF.best[m+'|'+d]=g}
+  if(Array.isArray(v.hist))PROF.hist=v.hist.slice(0,20).filter(h=>h&&typeof h==='object').map(h=>({m:['1v1','2v2','ffa'].includes(h.m)?h.m:'1v1',n:int(h.n,2,8,4),d:['Easy','Normal','Hard'].includes(h.d)?h.d:'Normal',r:['Victory','Defeat','Abandoned'].includes(h.r)?h.r:'Defeat',g:['S','A','B','C','–'].includes(h.g)?h.g:'–',dl:int(h.dl,-500,500,0),t:int(h.t,0,1e5,0)}))}
 const saveProf=()=>{try{localStorage.setItem('mc-profile',JSON.stringify(PROF))}catch(e){}};
 const GORD={S:4,A:3,B:2,C:1};
 
@@ -74,4 +83,6 @@ const RACES={Terra:{t:'Terran Armada',d:'Armoured battleships in polished plate.
   Procella:{t:'Stormwing',d:'Storm-slate crescents striped with lightning chevrons.',ms:'Eye of the Storm: a turbine fortress in a spinning hurricane wall lit by lightning.',names:['Gale','Thunderhead','Squall','Bolt Cannon','Eye of the Storm'],pal:{hull:[124,138,156],dark:[30,36,50],light:[222,234,248],trim:[255,225,77],eng:[200,232,255]}},
   Gelida:{t:'Gelid Throne',d:'Jagged glacier ice around a violet frost core.',ms:'Winter Crown: a faceted ice citadel in a crown of spikes, trailing snow and frost.',names:['Frost Dart','Glacier','Hailguard','Icelance','Winter Crown'],pal:{hull:[196,228,250],dark:[34,64,112],light:[255,255,255],trim:[185,160,255],eng:[196,232,255]}}};
 if(!RACES[SET.race])SET.race='Terra';
+const RSHORT={"Terra": ["Fighter", "Cruiser", "Flak", "Bomber", "Flagship"], "Arida": ["Skiff", "Obelisk", "Sandscreen", "Sun Cannon", "Pharos"], "Acidus": ["Swarmer", "Spine", "Spore", "Lancer", "Throne"], "Gemma": ["Shard", "Prism", "Facet Ward", "Refractor", "Diadem"], "Electrum": ["Spark", "Dynamo", "Arc Screen", "Railcaster", "Tesla"], "Vulcania": ["Ember", "Magma Ram", "Cinder", "Eruptor", "Caldera"], "Procella": ["Gale", "Thunderhead", "Squall", "Bolt Cannon", "Storm Eye"], "Gelida": ["Frost Dart", "Glacier", "Hailguard", "Icelance", "Crown"]};
+const uShort=(w,k)=>RSHORT[w.race]?RSHORT[w.race][UORD.indexOf(k)]:U[k].short[0];
 const uName=(w,k)=>RACES[w.race]?RACES[w.race].names[UORD.indexOf(k)]:U[k].names[0];

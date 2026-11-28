@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#05080e">
 <title>Mothership Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,6 +62,23 @@ button:disabled{opacity:.42;cursor:default}
 .keys{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;background:rgba(8,12,20,.94);border:1px solid var(--line);border-radius:10px;padding:14px 18px;min-width:min(520px,90%);font-size:14px}
 .keys dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:.6em 0 0}.keys dt{color:var(--ice);font-weight:600}.keys dd{margin:0;color:var(--mut)}
 .idle{box-shadow:0 0 0 2px #ffd27f,0 0 22px rgba(255,210,127,.45)!important;transition:box-shadow .3s}
+.launch{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin:26px 0 18px;background:linear-gradient(180deg,rgba(14,22,36,.8),rgba(8,12,20,.8));border:1px solid var(--line);border-radius:14px;padding:18px}
+.launch h2{display:flex;align-items:center;gap:.5em;margin:0 0 .6em;font-size:1.15em}.launch h2 i{font-style:normal;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--ice);color:#06101c;font-size:.8em;font-weight:800}
+.rstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rstrip .race{padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden}
+.rstrip .race canvas{width:100%;aspect-ratio:16/10;height:auto;display:block}.rstrip .race span{padding:.35em .55em;font-weight:600;font-size:.92em}.rstrip .race small{display:none}
+.rnote{color:var(--mut);margin:.7em 0 0;min-height:2.6em;font-size:.92em}
+.seg.big{display:flex;flex-wrap:wrap}.seg.big button{flex:1 1 auto;padding:.7em .9em}
+.mdesc{color:var(--mut);font-size:.92em;min-height:3em;margin:.7em 0}
+.step.two .row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:14px}.step.two .diff{margin:0}
+.stepper[hidden]{display:none}
+.launchbtn{width:100%;font-size:1.1em;padding:.85em}
+.fold{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:rgba(8,12,20,.55)}
+.fold summary{cursor:pointer;padding:14px 16px;display:flex;gap:1em;align-items:baseline;list-style:none}.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:'▾';margin-left:auto;color:var(--mut)}.fold[open] summary::after{content:'▴'}.fold summary span{color:var(--mut);font-size:.9em}
+.fold>*:not(summary){margin-left:16px;margin-right:16px}.fold>*:last-child{margin-bottom:16px}
+@media (max-width:860px){.launch{grid-template-columns:1fr;padding:14px}.rstrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rstrip .race span{font-size:.8em;padding:.3em .4em}}
+@media (max-width:520px){.rstrip .race span{font-size:.72em}.rstrip .race .dot{display:none}}
 .pick.on{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice),0 0 24px rgba(143,211,255,.25)}
 /* docs */
 .doc{max-width:1020px}
@@ -110,7 +130,8 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 @keyframes co{0%{opacity:0;transform:scale(1.3);letter-spacing:.3em}12%{opacity:1;transform:scale(1);letter-spacing:.06em}70%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#callout.show{animation:co2 1.6s}@keyframes co2{0%,80%{opacity:1}100%{opacity:0}}}
 .bc{left:50%;transform:translateX(-50%);bottom:.8em;width:min(46%,40em);padding:.55em}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35em}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.4em,1fr));gap:.35em}
+.tabs .selbtn{min-width:0}
 .tab{display:flex;flex-direction:column;align-items:stretch;justify-content:center;text-align:left;line-height:1.15;padding:.3em .6em!important;min-height:3.1em!important}
 .tab small{color:var(--mut);font-weight:400;font-size:.8em}
 .tab.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice),0 0 1em rgba(143,211,255,.25)}
@@ -120,6 +141,15 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .acts .sep{background:none;border:0}
 .act{position:relative;overflow:hidden;font-size:.84em!important;letter-spacing:-.01em;line-height:1.1;padding:.2em .3em!important;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.9em!important}
 .act kbd{font-size:.72em;padding:0 .3em;margin-bottom:.15em;background:#0e1520}
+.tab.det{border-style:dashed}.selbtn{min-width:7em}.selbtn.on{border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice)}.act.join{font-size:.82em!important}
+.log{position:absolute;left:12px;top:86px;width:min(360px,46vw);z-index:6;font-size:13px;pointer-events:none}
+.log button{pointer-events:auto;display:flex;gap:.5em;align-items:center;background:rgba(8,12,20,.78);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:.3em .7em;font:inherit;cursor:pointer}
+.log button b{background:#ff5a4f;color:#fff;border-radius:9px;padding:0 .45em;font-size:.85em}.log button b:empty{display:none}.log button i{font-style:normal;color:var(--mut);transition:transform .2s}
+.log ol{list-style:none;margin:.35em 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.log li{background:rgba(6,10,16,.62);border-left:3px solid var(--c);padding:.25em .55em;border-radius:4px;color:#d5dee8;line-height:1.3;transition:opacity .6s}
+.log li time{color:var(--mut);margin-right:.45em;font-variant-numeric:tabular-nums}.log li.me{background:rgba(20,34,52,.75)}
+.log.open ol{max-height:min(42vh,340px);overflow:auto;pointer-events:auto;background:rgba(6,10,16,.82);border:1px solid var(--line);border-radius:8px;padding:6px}.log.open li{opacity:1!important}.log.open button i{transform:rotate(180deg)}
+.cdm{display:block;font-style:normal;font-size:.78em;color:var(--mut)}.act.dis{opacity:.55}
 .act.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice)}
 .act .cd{position:absolute;left:0;bottom:0;top:0;background:rgba(0,0,0,.6);pointer-events:none}
 .act.hold{border-color:var(--gold)!important;color:#ffe3a3;box-shadow:0 0 1em rgba(255,210,127,.35)}
@@ -149,8 +179,31 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 #load{position:absolute;inset:0;display:grid;place-items:center;background:#04060c;color:var(--ice);font-size:1.2em;z-index:7}
 #load[hidden]{display:none}
 #rot{display:none}
+.bldtog{display:none}
+/* ===== v1.2 compact HUD for phones and small windows ===== */
+.stage.compact{width:100vw;height:100vh;height:100dvh;font-size:12px}
+.compact .hud{backdrop-filter:none}
+.compact .tl{left:max(.4em,env(safe-area-inset-left));top:.4em;gap:.8em;padding:.3em .7em}.compact .tl span{font-size:.7em}.compact .tl b{font-size:1.05em}
+.compact .tr{right:max(.4em,env(safe-area-inset-right));top:.4em;width:auto;padding:.3em}.compact .tr .btns{grid-template-columns:repeat(4,auto)}.compact .tr .btns button{min-height:2.3em;padding:0 .55em;font-size:.85em}.compact .worlds{display:none}
+.compact .log{top:3.6em;left:.4em;font-size:11px;width:min(300px,60vw)}
+.compact #msg{top:auto;bottom:calc(100% - 100dvh + 13.5em);left:.6em;max-width:70%;font-size:.9em}
+.compact .bc{left:calc(var(--mm,120px) + 1em);right:max(6.2em,calc(env(safe-area-inset-right) + 6.2em));transform:none;width:auto;bottom:.4em;padding:.35em}
+.compact .tabs{display:flex;overflow-x:auto;scrollbar-width:none}.compact .tabs::-webkit-scrollbar{display:none}.compact .tab{flex:0 0 auto;min-width:6.6em;min-height:2.6em!important}
+.compact .acts{display:flex;overflow-x:auto;scrollbar-width:none;gap:.3em}.compact .acts::-webkit-scrollbar{display:none}.compact .act{flex:0 0 auto;min-width:3.7em;min-height:2.7em!important}.compact .acts p{flex:0 0 100%;font-size:.85em!important}.compact .acts .sep{flex:0 0 .3em}
+.compact .status{font-size:.78em;margin-top:.25em;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.compact .tl{align-items:flex-start}.compact .tl small{font-size:.65em}
+.compact .bldtog{display:block;position:absolute;right:max(.4em,env(safe-area-inset-right));bottom:.4em;z-index:4;min-height:3.4em;min-width:4.8em;border-radius:.6em;background:linear-gradient(180deg,#24406a,#182b47);border:1px solid var(--ice);color:var(--ink);font-weight:700}
+.compact .bldtog.idle{box-shadow:0 0 0 2px #ffd27f,0 0 18px rgba(255,210,127,.5)}
+.compact .br{display:none;right:max(.4em,env(safe-area-inset-right));bottom:4.4em;width:min(22em,92vw);max-height:calc(100% - 6em);overflow:auto;z-index:5}
+.compact .br.open{display:block}
+.compact #callout{font-size:2.2em}
+.compact.portrait .bc{left:.4em;right:5.8em}
+.compact.portrait .log{top:6.6em}
+.compact.portrait .tl{right:.4em;justify-content:space-between}
+.compact.portrait .tr{top:3.3em}
+@media (orientation:portrait) and (max-width:760px){#rot{display:none!important}}
+
 @media (orientation:portrait) and (max-width:760px){#rot{display:grid;position:absolute;inset:auto 0 0 0;place-items:center;padding:.6em;background:#16202f;color:#ffe3a3;font-size:13px;z-index:6}}
-@media(max-width:700px){.hero{height:78vh}.hero .shade{background:linear-gradient(0deg,rgba(4,6,11,1) 10%,rgba(4,6,11,.55) 60%,rgba(4,6,11,.2))}}
+@media(max-width:700px){.hero{height:58vh;min-height:420px}.hero .shade{background:linear-gradient(0deg,rgba(4,6,11,1) 10%,rgba(4,6,11,.55) 60%,rgba(4,6,11,.2))}}
 
 .rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:12px}
 .rec>div{background:linear-gradient(180deg,#0e1522,#0a0f18);border:1px solid var(--line);border-radius:12px;padding:16px}
@@ -183,36 +236,30 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.1</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.2</span>
       <h1>Mothership Command</h1>
-      <p class="lead">Rival worlds send their fleets into orbit. Build ships from your mothership, form your squads into battle lines, hold fire for the perfect volley, and destroy the enemy mothership before it destroys yours.</p>
-      <div class="menu"><button class="go" type="button" id="playbtn">Play</button><button type="button" data-go="tutorial">Tutorial</button><button type="button" data-go="about">About the game</button><button type="button" id="hangbtn">Hangar</button><button type="button" class="openset">Settings</button></div>
+      <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
+      <div class="menu"><button class="go" type="button" id="playbtn">Play</button><button type="button" data-go="tutorial">How to play</button><button type="button" data-go="about">Units &amp; worlds</button><button type="button" class="openset">Settings</button></div>
     </div></div>
     <span class="live">Live AI battle</span>
   </div>
   <div class="wrap">
-    <h2 id="racesH">Choose your world</h2>
-    <p style="color:var(--mut)">Each world fields its own race, with its own hulls, mothership and effects. Rivals are drawn from the other seven worlds.</p>
-    <div class="hang races" id="races"></div>
-    <p id="racenote" style="color:var(--mut);margin-top:8px"></p>
-    <h2 id="modesH">Game mode</h2>
-    <div class="diff"><span>Difficulty</span><div class="seg" id="diffseg"></div></div>
-    <div class="modes">
-      <article class="mode"><h3>1v1</h3><p>Your world against one rival. Aurum and two mining planets sit between you.</p><div class="chips"><span data-me></span><span class="chip" style="--c:#8a97a8"><i></i>Random rival</span></div><button class="go" type="button" data-mode="1v1">Launch 1v1</button></article>
-      <article class="mode"><h3>2v2</h3><p>You and an AI ally against two rival worlds, all drawn at random.</p><div class="chips"><span data-me></span><span class="chip" style="--c:#8a97a8"><i></i>Ally</span><span class="chip" style="--c:#8a97a8"><i></i>2 rivals</span></div><button class="go" type="button" data-mode="2v2">Launch 2v2</button></article>
-      <article class="mode"><h3>All Worlds at War</h3><p>Free-for-all. Every world fights for itself; the last mothership standing wins. The map grows with the number of worlds.</p>
-        <div class="stepper"><button type="button" id="nm" aria-label="Fewer worlds">−</button><b id="nv">4</b><span>worlds</span><button type="button" id="np" aria-label="More worlds">+</button></div>
-        <button class="go" type="button" data-mode="ffa">Launch All Worlds at War</button></article>
+    <div class="launch" id="launch">
+      <div class="step"><h2 id="racesH"><i>1</i>Choose your world</h2><div class="rstrip" id="races"></div><p id="racenote" class="rnote"></p></div>
+      <div class="step two"><h2 id="modesH"><i>2</i>Battle</h2>
+        <div class="seg big" id="modeseg" role="radiogroup" aria-label="Game mode"><button type="button" data-pm="1v1" role="radio">1v1</button><button type="button" data-pm="2v2" role="radio">2v2 with an ally</button><button type="button" data-pm="ffa" role="radio">All Worlds at War</button></div>
+        <p class="mdesc" id="mdesc"></p>
+        <div class="row"><div class="stepper" id="ffaRow"><span>Worlds</span><button type="button" id="nm" aria-label="Fewer worlds">−</button><b id="nv">4</b><button type="button" id="np" aria-label="More worlds">+</button></div>
+          <div class="diff"><span>Difficulty</span><div class="seg" id="diffseg"></div></div></div>
+        <button class="go launchbtn" type="button" id="launchbtn">Launch battle</button>
+      </div>
     </div>
-    <h2>Service record</h2>
-    <p style="color:var(--mut)">Win to raise your Command Rating and earn ranks. Harder opponents are worth more; losing or leaving a match lowers it. Victories are graded S, A, B or C.</p>
-    <div id="record"></div>
-    <h2 id="hangarH">Hangar</h2>
-    <p style="color:var(--mut)">Choose the sector you fight in and, when you fly Terra, its paint scheme. Your choices are remembered.</p>
-    <h3 style="margin-top:14px">Terra paint scheme</h3>
-    <div class="hang" id="skins"></div>
-    <h3 style="margin-top:18px">Sector</h3>
-    <div class="hang" id="sectors"></div>
+    <details class="fold" id="recordF"><summary><b>Service record</b><span id="recsum"></span></summary>
+      <p style="color:var(--mut)">Win to raise your Command Rating and earn ranks. Harder opponents are worth more; losing or leaving lowers it. Victories are graded S, A, B or C.</p>
+      <div id="record"></div></details>
+    <details class="fold" id="hangarF"><summary><b id="hangarH">Hangar</b><span>Sector and Terra paint scheme</span></summary>
+      <h3 style="margin-top:6px">Sector</h3><div class="hang" id="sectors"></div>
+      <h3 style="margin-top:18px">Terra paint scheme</h3><div class="hang" id="skins"></div></details>
   </div>
 </section>
 
@@ -223,17 +270,20 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <p class="lead">Learn these and you're ready for your first match.</p>
   <ol class="steps">
     <li><b>Win by destroying the enemy mothership</b><p>Each world has a home planet and a mothership. When a mothership falls, that world is out. After 8 minutes, sudden death begins and motherships take 50% more damage.</p></li>
-    <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 5 per second over the first six minutes, so you must expand. Supply limits fleet size (up to 200): claiming mines, building colonies and upgrading tiers raise your limit.</p></li>
+    <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 5 per second over the first six minutes, so you must expand. Supply limits fleet size (up to 300): claiming mines, building colonies and upgrading tiers raise your limit. Mines are not endless: each holds 4,500 alloy (Aurum 14,000), shown by the bar above it. A depleted mine still gives supply but no alloy.</p></li>
+    <li><b>Your mothership</b><p>It repairs every friendly ship within 620 and fires a long-range main gun (range 950) as well as missiles, so bring it into battle. Select it and press <kbd>Q</kbd> for <b>Shield</b>: for 30 s it and every ship within 700 take half damage (recharge 90 s). Press <kbd>W</kbd> for <b>Cloak</b>: for 60 s it and ships within 700 cannot be seen or targeted (recharge 150 s); a ship that fires reveals itself, and the mothership holds fire while cloaked. Holding still self-repairs its hull until the 12-minute mark.</p></li>
     <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed. A colony on Aurum adds 4× colony alloy and a flat +50 supply. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
     <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Cannon Bombers, and Tier 3 for the Flagship. Each race has its own names and hulls for the same five roles.</p></li>
-    <li><b>Cannon bombers</b><p>Like field cannon in a line battle, a Cannon Bomber aims for a moment (watch for the dashed line), then fires a long shot down its line of sight. Every enemy ship on that line is destroyed outright; motherships and colonies only take damage. It reloads for 9 seconds and costs 260 alloy, so protect it with fighters. Meet it face-on with a Line: the shot crosses only one ship.</p></li>
+    <li><b>Cannon bombers</b><p>Like field cannon in a line battle, a Cannon Bomber aims for a moment (watch for the dashed line), then fires a long shot down its line of sight. Every enemy ship on that line is destroyed outright; motherships and colonies only take damage. It reloads for about 8.5 seconds and costs 250 alloy, so protect it with fighters. Meet it face-on with a Line: the shot crosses only one ship.</p></li>
     <li><b>Fog of war</b><p>Turn it on in Settings. You then see only what your ships, mothership, mines and colonies can see; enemies outside that range are hidden on the map and minimap. The AI is not limited by fog.</p></li>
     <li><b>Select</b><p>Click a ship, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> for squads and <kbd>M</kbd> for the mothership. Press a squad's number twice to jump the camera to it. <kbd>Tab</kbd> cycles through them.</p></li>
+    <li><b>Pick individual ships</b><p>Shift-click ships, or Shift-drag a box (on a phone: tap <b>Select</b>, then drag). Send the picked ships somewhere and they leave their squad as a <b>detachment</b> (keys <kbd>5</kbd>–<kbd>9</kbd>), ideal for scouting or raids. Use <b>Join Alpha/Bravo/Charlie</b> to move picked ships or a whole detachment into any squad. The AI scouts and reshuffles its squads the same way.</p></li>
+    <li><b>Event log</b><p>The log under your resources lists claims, colonies, tier-ups, attack waves and destroyed motherships. Click it (or press <kbd>J</kbd>) to expand the full history.</p></li>
     <li><b>Move and face: press, drag, release</b><p>With a squad selected, press in space where it should go, drag towards where it should face, and release. A quick click without dragging moves it and lets it turn to the nearest threat by itself. Right-click works the same way.</p></li>
     <li><b>Hold fire, then volley</b><p>Press <kbd>Q</kbd> to hold fire. Cruisers and the flagship charge their broadsides. Press <kbd>Q</kbd> again to fire one volley for up to +80% damage (+100% in Line). Volleys also shake enemy morale.</p></li>
     <li><b>Abilities</b><p><kbd>W</kbd> Rally restores morale and repairs the squad. <kbd>E</kbd> Burn gives a speed burst. <kbd>R</kbd> Brace halves damage taken but the squad can't move.</p></li>
     <li><b>Morale</b><p>Squads lose morale when hit and when ships die. Below 30 they waver and deal less damage. At zero the line breaks and retreats to the mothership to regroup.</p></li>
-    <li><b>Formations: a counter cycle</b><p><kbd>Z</kbd> Line beats Spearhead, <kbd>X</kbd> Spearhead beats Pincer, <kbd>C</kbd> Pincer beats Line, <kbd>V</kbd> Square halves damage from fighters, and <kbd>T</kbd> Testudo packs the whole squad into a solid block that takes 40% less damage from guns and missiles but moves slowly and is shredded by cannon bombers. Bonuses only count while at least 70% of the squad is in position (cohesion), and changing formation takes 3 seconds to reform. Pincer and Square need at least 4 line ships; Testudo needs 6 ships of any type.</p></li>
+    <li><b>Formations: a counter cycle</b><p><kbd>Z</kbd> Line beats Spearhead, <kbd>X</kbd> Spearhead beats Pincer, <kbd>C</kbd> Pincer beats Line, <kbd>V</kbd> Square halves damage from fighters, and <kbd>T</kbd> Testudo packs the whole squad into a solid block that takes 20% less damage but only its outer ranks fire; it is slow, holds a Spearhead charge, and is shredded by cannon bombers. Bonuses only count while at least 70% of the squad is in position (cohesion), and changing formation takes 3 seconds to reform. Pincer and Square need at least 4 line ships; Testudo needs 6 ships of any type.</p></li>
     <li><b>Mining planets and colonies</b><p>Keep ships inside a mining planet's dashed ring to claim it (25 seconds by default). Click a mine you own and press <kbd>B</kbd> to build a colony (250 alloy, 20 s): it adds alloy and supply and gets an orbital defence turret. Enemies must destroy a colony before they can capture the mine, and whoever destroys it plunders 200 alloy (800 on Aurum). The AI builds colonies too.</p></li>
   </ol>
   <h2>Camera</h2>
@@ -252,7 +302,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <h2>Squad abilities</h2>
   <div class="scroll"><table id="atable"></table></div>
   <h2>Formations</h2>
-  <p>Formations form a counter cycle: <b>Line</b> beats <b>Spearhead</b> by crossing its T, <b>Spearhead</b> splits a <b>Pincer</b>'s thin centre, and a <b>Pincer</b> wraps around a <b>Line</b>'s flanks. <b>Square</b> is the answer to fighters but is outgunned by a Line. <b>Testudo</b> is a full block of rows and columns: the toughest formation against guns, fighters and missiles, but slow, and a cannon bomber's shot cuts through every rank. Bonuses and weaknesses only apply while at least 70% of a squad's line ships are in position. Changing formation takes 3 seconds, during which the squad deals 15% less damage and cannot charge a volley.</p>
+  <p>Formations form a counter cycle: <b>Line</b> beats <b>Spearhead</b> by crossing its T, <b>Spearhead</b> splits a <b>Pincer</b>'s thin centre, and a <b>Pincer</b> wraps around a <b>Line</b>'s flanks. <b>Square</b> is the answer to fighters but is outgunned by a Line. <b>Testudo</b> is a full block of rows and columns: hard to break and strong against a Spearhead charge, but slow, its inner ranks cannot fire, and a cannon bomber's shot cuts through every rank. Bonuses and weaknesses only apply while at least 70% of a squad's line ships are in position. Changing formation takes 3 seconds, during which the squad deals 15% less damage and cannot charge a volley.</p>
   <div class="grid2" id="fgrid"></div>
   <h2>Mothership, tiers and supply</h2>
   <div class="scroll"><table><tbody>
@@ -301,7 +351,8 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
       <div><span>Time</span><b id="tm">0:00</b></div>
     </div>
     <div id="msg"></div>
-    <div id="keys" class="keys" hidden><b>Controls</b> <small>(press ? to close)</small><dl><dt>1 2 3 · 4/M</dt><dd>Select squad / mothership (press twice to centre)</dd><dt>Right-click · drag</dt><dd>Move · move and face</dd><dt>Z X C V T</dt><dd>Line · Spear · Pincer · Square · Testudo</dd><dt>Q W E R</dt><dd>Volley · Rally · Burn · Brace</dd><dt>B</dt><dd>Build colony on selected mine</dd><dt>H · L</dt><dd>Jump to mothership · last alert</dd><dt>Tab</dt><dd>Cycle selection</dd><dt>Space · F</dt><dd>Pause · full screen</dd><dt>Arrows · wheel</dt><dd>Pan · zoom</dd></dl></div>
+    <div id="log" class="log"><button type="button" id="logbtn" aria-expanded="false" title="Show or hide the event log (key: J)"><span>Event log</span><b id="logn"></b><i>▴</i></button><ol id="logl" aria-live="polite"></ol></div>
+    <div id="keys" class="keys" hidden><b>Controls</b> <small>(press ? to close)</small><dl><dt>1 2 3 · 4/M</dt><dd>Select squad / mothership (press twice to centre)</dd><dt>Right-click · drag</dt><dd>Move · move and face</dd><dt>Z X C V T</dt><dd>Line · Spear · Pincer · Square · Testudo</dd><dt>Q W E R</dt><dd>Volley · Rally · Burn · Brace</dd><dt>Shift-click · Shift-drag · G</dt><dd>Pick ships (detach by ordering a move)</dd><dt>5–9</dt><dd>Detachments</dd><dt>M then Q · W</dt><dd>Mothership Shield · Cloak</dd><dt>J</dt><dd>Event log</dd><dt>Esc</dt><dd>Clear selection</dd><dt>B</dt><dd>Build colony on selected mine</dd><dt>H · L</dt><dd>Jump to mothership · last alert</dd><dt>Tab</dt><dd>Cycle selection</dd><dt>Space · F</dt><dd>Pause · full screen</dd><dt>Arrows · wheel</dt><dd>Pan · zoom</dd></dl></div>
     <div id="callout"></div>
     <div class="hud tr">
       <div class="btns"><button type="button" id="pause">Pause</button><button type="button" class="openset">Settings</button><button type="button" id="fs">Full screen</button><button type="button" id="quit">Menu</button></div>
@@ -312,6 +363,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
       <div class="acts" id="acts"></div>
       <div class="status" id="status"></div>
     </div>
+    <button type="button" class="bldtog" id="bldtog" aria-controls="bld" aria-expanded="false">Build</button>
     <div class="hud br" id="bld">
       <h4>Production <small id="qn"></small></h4>
       <button type="button" class="tierb" id="tierb"></button>

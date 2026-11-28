@@ -2,8 +2,11 @@
 const cv=$('cv'),hcv=$('hcv');
 function show(v){for(const id of['home','tutorial','about','game'])$(id).hidden=id!==v;if(v!=='game')scrollTo(0,0);if(v==='about')aboutArt();if(v==='home'){hangar();renderRecord()}}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{audio();sfx('click');show(b.dataset.go)}));
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{audio();startMatch(b.dataset.mode)}));
-$('playbtn').onclick=()=>{audio();$('racesH').scrollIntoView({behavior:RM?'auto':'smooth'})};$('hangbtn').onclick=()=>{audio();$('hangarH').scrollIntoView({behavior:RM?'auto':'smooth'})};
+let PM='1v1';const MDESC={'1v1':'Your world against one rival. Aurum, the rich planet, sits between you with two mining planets.','2v2':'You and an AI ally against two rival worlds, all drawn at random. Allies coordinate their attacks.','ffa':'Free-for-all: every world fights for itself, and the last mothership standing wins. The map grows with the number of worlds.'};
+function pickMode(m){PM=m;for(const b of document.querySelectorAll('[data-pm]')){const on=b.dataset.pm===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}$('mdesc').textContent=MDESC[m];$('ffaRow').hidden=m!=='ffa'}
+$('modeseg').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(b)pickMode(b.dataset.pm)});pickMode('1v1');
+$('launchbtn').onclick=()=>{audio();startMatch(PM)};
+$('playbtn').onclick=()=>{audio();$('launch').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
 $('nm').onclick=()=>{ffaN=Math.max(3,ffaN-1);$('nv').textContent=ffaN};$('np').onclick=()=>{ffaN=Math.min(8,ffaN+1);$('nv').textContent=ffaN};
 function segFill(id,opts,key,fmt){const el=$(id);el.innerHTML=opts.map(o=>`<button type="button" data-v="${o}" class="${SET[key]==o?'on':''}">${fmt?fmt(o):o}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;SET[key]=v;saveSet();sfx('click');refreshSet()}}
@@ -24,8 +27,8 @@ function msShot(k,race,col,skin,x,y,size,rot){const sp=msSprites(race,col,skin),
   x2.save();x2.translate(x,y);x2.rotate(rot);x2.drawImage(sp.ring,-sp.w*s/2,-sp.w*s/2,sp.w*s,sp.w*s);x2.rotate(-rot*1.3);x2.drawImage(sp.core,-sp.w*s/2,-sp.w*s/2,sp.w*s,sp.w*s);x2.restore()}
 let raceDone='';
 function races(){const key=SET.race+SET.sector+SET.qual+SET.skin;if(raceDone===key)return;raceDone=key;
-  $('races').innerHTML=WP.map(p=>`<button type="button" class="pick race ${SET.race===p.name?'on':''}" data-race="${p.name}" style="--c:${p.col}"><canvas width="400" height="250"></canvas><span><i class="dot"></i>${p.name} · ${RACES[p.name].t}</span><small>${RACES[p.name].d}</small></button>`).join('');
-  $('racenote').textContent=`${SET.race}: ${RACES[SET.race].ms}`;
+  $('races').innerHTML=WP.map(p=>`<button type="button" class="pick race ${SET.race===p.name?'on':''}" data-race="${p.name}" style="--c:${p.col}" aria-pressed="${SET.race===p.name}" title="${RACES[p.name].t}"><canvas width="400" height="250"></canvas><span><i class="dot"></i>${p.name}</span><small>${RACES[p.name].d}</small></button>`).join('');
+  $('racenote').innerHTML=`<b style="color:var(--ink)">${RACES[SET.race].t}.</b> ${RACES[SET.race].d} Mothership: ${RACES[SET.race].ms}`;
   setTimeout(()=>{for(const b of $('races').children){const k=b.querySelector('canvas'),r=b.dataset.race,p=WP.find(o=>o.name===r),sk=r==='Terra'?SET.skin:'Aegis';sceneBG(k,SET.sector);msShot(k,r,p.col,sk,120,125,170,.4);
     shipShot(k,'flag',r,p.col,sk,290,95,110,-.4);shipShot(k,'cruiser',r,p.col,sk,250,190,70,-.4);shipShot(k,'bomber',r,p.col,sk,345,170,48,-.4);shipShot(k,'fighter',r,p.col,sk,355,60,30,-.4);shipShot(k,'fighter',r,p.col,sk,375,85,30,-.4)}},20)}
 $('races').onclick=e=>{const b=e.target.closest('[data-race]');if(!b)return;SET.race=b.dataset.race;saveSet();raceDone='';races();modeText()};
@@ -58,22 +61,26 @@ function build(k){const w=G&&G.worlds[0];if(!w||G.over)return;const why=canBuild
 function tierUp(){const w=G.worlds[0],nt=w.tier+1;if(!TIERS[nt]||w.res||w.alloy<TIERS[nt].cost)return;w.alloy-=TIERS[nt].cost;w.res={tier:nt,t:0};sfx('uihi');note(`Researching Tier ${nt}…`);ui(true)}
 function select(v){if(!G||G.demo)return;G.sel=v;sfx(v==='ms'?'ms':'click');ui(true)}
 function setForm(f){if(typeof G.sel!=='number')return;if(setFormation(G.worlds[0],G.sel,f)){sfx('form');note(`${G.worlds[0].sq[G.sel].n}: reforming into ${FORMS[f].n}…`)}ui(true)}
-function ability(a){if(typeof G.sel!=='number'||G.over)return;useAb(G.worlds[0],G.sel,a);ui(true)}
+function ability(a){if(G.over)return;if(G.sel==='ms'){const k=a==='volley'||a==='shield'?'shield':a==='rally'||a==='cloak'?'cloak':null;if(k){const m=G.worlds[0].ms;if(!msAbility(G.worlds[0],k)){sfx('deny');note(k==='shield'?(m.shieldT>0?'Shield is already up.':`Shield recharging: ${Math.ceil(m.shieldCd)} s.`):(m.cloakT>0?'Cloak is already active.':`Cloak recharging: ${Math.ceil(m.cloakCd)} s.`))}else callout(k==='shield'?'FLEET SHIELD UP':'CLOAK ENGAGED')}ui(true);return}if(typeof G.sel!=='number')return;useAb(G.worlds[0],G.sel,a);ui(true)}
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 function ui(force){if(!G||G.demo)return;const w=G.worlds[0],sel=G.sel;
   $('al').textContent=Math.floor(w.alloy);const own=G.mines.filter(m=>m.owner===0).length;if(G.warnT&&G.t-G.warnT<.6){G.warnT=0;callout('ENEMY ATTACK WAVE INBOUND')}$('rate').textContent=`+${(Math.round(incomeOf(w)*10)/10)}/s`;
   const su=supUsed(w),sc=supCap(w);$('sup').textContent=`${su}/${sc}`;$('sup').style.color=su>=sc?'#ffd27f':'';$('tierv').textContent=w.tier+(w.res?' → '+w.res.tier:'');
-  $('mn').textContent=`${own}/${G.mines.length}`;$('tm').textContent=mmss(G.t);$('tm').style.color=G.t>ESC?'#ff8a7a':'';$('pause').textContent=G.paused?'Resume':'Pause';$('msg').textContent=G.msgT<6?G.msg:'';
+  renderLog();  $('mn').textContent=`${own}/${G.mines.length}`;$('tm').textContent=mmss(G.t);$('tm').style.color=G.t>ESC?'#ff8a7a':'';$('pause').textContent=COMPACT?(G.paused?'▶':'❚❚'):G.paused?'Resume':'Pause';$('bldtog').classList.toggle('idle',!!G.idlePulse&&G.t-G.idlePulse<4);$('msg').textContent=G.msgT<6?G.msg:'';
   const cnt=k=>G.ships.filter(s=>s.w===0&&s.sq===k).length;
-  const sC=JSON.stringify([sel,G.mines.map(m=>[m.owner,!!colOf(m),colDone(m)]),w.sq.map(q=>[q.form,q.brokenT>0,q.lockF]),SQN.map((_,k)=>cnt(k)+'/'+lineCount(w,k)),w.alive]);
+  if(sel==='units'){G.selU=(G.selU||[]).filter(s=>s.hp>0);if(!G.selU.length){G.sel=null;sel=null}}
+  const sC=JSON.stringify([sel,G.mines.map(m=>[m.owner,!!colOf(m),colDone(m)]),w.sq.map(q=>[q.form,q.brokenT>0,q.lockF,!!q.dead]),w.sq.map((_,k)=>cnt(k)+'/'+lineCount(w,k)),w.alive,G.selU?G.selU.length:0,G.boxMode]);
   if(force||sC!==sigC){sigC=sC;
-    $('tabs').innerHTML=SQN.map((n,k)=>`<button type="button" class="tab ${sel===k?'on':''} ${w.sq[k].brokenT>0?'broken':''}" data-s="${k}"><span>${k+1} · ${n}</span><small>${cnt(k)} ships · ${FORMS[w.sq[k].form].n}</small><span class="mb"><i data-mb="${k}"></i></span></button>`).join('')+
-      `<button type="button" class="tab ${sel==='ms'?'on':''}" data-s="ms"><span>M · Mothership</span><small>hull <span data-hp>${Math.ceil(w.ms.hp/w.ms.max*100)}</span>%<span data-rep></span></small><span class="mb"><i data-mb="ms"></i></span></button>`;
+    $('tabs').innerHTML=w.sq.map((q0,k)=>q0.dead?'':`<button type="button" class="tab ${q0.det?'det':''} ${sel===k?'on':''} ${q0.brokenT>0?'broken':''}" data-s="${k}"><span>${k<3?k+1:k+2} · ${q0.det?'Det. '+q0.dn:q0.n}</span><small>${cnt(k)} ships · ${FORMS[q0.form].n}</small><span class="mb"><i data-mb="${k}"></i></span></button>`).join('')+
+      `<button type="button" class="tab ${sel==='ms'?'on':''}" data-s="ms"><span>M · Mothership</span><small>hull <span data-hp>${Math.ceil(w.ms.hp/w.ms.max*100)}</span>%<span data-rep></span></small><span class="mb"><i data-mb="ms"></i></span></button>`+`<button type="button" class="tab selbtn ${G.boxMode?'on':''}" data-box="1" title="Pick individual ships: drag a box (or Shift-drag / Shift-click on desktop)"><span>◻ Select</span><small>${G.boxMode?'drag a box':'G · ships'}</small></button>`;
+    const joinH=(skip)=>[0,1,2].filter(k=>k!==skip).map(k=>`<button type="button" class="act join" data-join="${k}">Join ${SQN[k]}</button>`).join('');
     if(typeof sel==='number'){const q=w.sq[sel];$('acts').innerHTML=FK.map(f=>{const lock=f==='testudo'?cnt(sel)<FORMS[f].min:FORMS[f].min>1&&lineCount(w,sel)<FORMS[f].min;return`<button type="button" class="act ${q.form===f?'on':''}" data-f="${f}" title="${FORMS[f].d}" ${lock?'style="opacity:.45"':''}><kbd>${FORMS[f].k}</kbd>${FORMS[f].s||FORMS[f].n}</button>`}).join('')+'<span class="sep"></span>'+
-        AK.map(a=>`<button type="button" class="act" data-a="${a}" title="${AB[a].d}"><kbd>${AB[a].k}</kbd><span data-al="${a}">${AB[a].n}</span><i class="cd" data-cd="${a}"></i></button>`).join('')}
-    else if(String(sel).startsWith('mine')){const m=G.mines[+String(sel).slice(4)],cc=colOf(m),mine=m.owner===0;$('acts').innerHTML=`<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em"><b style="color:var(--ink)">${m.name}</b>${m.rich>1?' <span style="color:#ffd27f">(rich: ×4 alloy and supply)</span>':''} · ${m.owner==null?'Unclaimed. Keep ships inside its ring to claim it.':mine?(cc?(cc.bt<COL.time?'Colony under construction.':'Colony online: +'+COL.yield*m.rich+' alloy/s, +'+(m.rich>1?AURUMCOL:COL.sup)+' supply, orbital defence. Enemies must destroy it before they can capture the mine.'):'Your mine. Build a colony for more alloy, supply and an orbital defence turret.'):'Held by '+esc(G.worlds[m.owner].name)+(cc?'. Its colony must be destroyed before you can capture it.':'. Hold its ring to capture it.')}</p>${mine&&!cc?`<button type="button" class="act" data-col="${G.mines.indexOf(m)}" style="grid-column:1/5"><kbd>B</kbd>Build colony · ${colCost(m)} · ${COL.time}s</button>`:''}`}
-    else $('acts').innerHTML=sel==='ms'?'<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em">Click or press-drag in space to move the mothership. It repairs ships in the green ring and fires missiles inside the red ring. While it holds still, its own hull self-repairs 8 s after the last hit (half rate with enemies within 800). Moving stops self-repair.</p>':
+        AK.map(a=>`<button type="button" class="act" data-a="${a}" title="${AB[a].d}"><kbd>${AB[a].k}</kbd><span data-al="${a}">${AB[a].n}</span><i class="cd" data-cd="${a}"></i></button>`).join('')+(sel>=3?'<span class="sep"></span>'+joinH(-1):'')}
+    else if(sel==='units'){const n=G.selU.length;$('acts').innerHTML=`<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em"><b style="color:var(--ink)">${n} ship${n>1?'s':''} selected.</b> Click or drag in space to send them as a new detachment, or move them into a squad.</p>`+joinH(-1)+`<button type="button" class="act join" data-newdet="1">New detachment</button>`}
+    else if(String(sel).startsWith('mine')){const m=G.mines[+String(sel).slice(4)],cc=colOf(m),mine=m.owner===0;$('acts').innerHTML=`<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em"><b style="color:var(--ink)">${m.name}</b>${m.rich>1?' <span style="color:#ffd27f">(rich: ×4 alloy and supply)</span>':''} · reserve <b>${Math.round(m.res)}</b> / ${m.res0} alloy${m.res<=0?' (depleted: supply only)':''} · ${m.owner==null?'Unclaimed. Keep ships inside its ring to claim it.':mine?(cc?(cc.bt<COL.time?'Colony under construction.':'Colony online: +'+COL.yield*m.rich+' alloy/s, +'+(m.rich>1?AURUMCOL:COL.sup)+' supply, orbital defence. Enemies must destroy it before they can capture the mine.'):'Your mine. Build a colony for more alloy, supply and an orbital defence turret.'):'Held by '+esc(G.worlds[m.owner].name)+(cc?'. Its colony must be destroyed before you can capture it.':'. Hold its ring to capture it.')}</p>${mine&&!cc?`<button type="button" class="act" data-col="${G.mines.indexOf(m)}" style="grid-column:1/5"><kbd>B</kbd>Build colony · ${colCost(m)} · ${COL.time}s</button>`:''}`}
+    else $('acts').innerHTML=sel==='ms'?`<button type="button" class="act" data-a="shield" title="For ${MS.shT} s, your mothership and every ship within ${MS.shR} of it take half damage. Recharge ${MS.shCd} s."><kbd>Q</kbd><span>Shield</span><i class="cdm" data-cd="shield"></i></button><button type="button" class="act" data-a="cloak" title="For ${MS.clT} s, your mothership and ships within ${MS.clR} of it vanish: enemies cannot see or target them. A ship that fires reveals itself; the mothership holds fire while cloaked. Recharge ${MS.clCd} s."><kbd>W</kbd><span>Cloak</span><i class="cdm" data-cd="cloak"></i></button><p style="grid-column:3/-1;margin:.2em 0;color:#b6c3d2;font-size:.85em">Move: click or drag in space. Repairs ships in the green ring; main gun reaches ${MS.cr}. Holding still self-repairs the hull.</p>`:
       '<p style="grid-column:1/-1;margin:.2em 0;color:#b6c3d2;font-size:.9em">Select a squad (1–3) or the mothership (M). Then press where it should go, drag to set its facing, and release.</p>'}
+  if(sel==='ms'){const m=w.ms;for(const[k,t,cd,T]of[['shield',m.shieldT,m.shieldCd,MS.shT],['cloak',m.cloakT,m.cloakCd,MS.clT]]){const b=document.querySelector(`[data-a="${k}"]`);if(!b)continue;const on=t>0,rd=!(cd>0);b.classList.toggle('on',on);b.classList.toggle('dis',!on&&!rd);const i=b.querySelector('[data-cd]');if(i)i.textContent=on?Math.ceil(t)+'s':rd?'ready':Math.ceil(cd)+'s'}}
   const hpEl=document.querySelector('[data-hp]');if(hpEl)hpEl.textContent=Math.ceil(w.ms.hp/w.ms.max*100);const rp=document.querySelector('[data-rep]');if(rp)rp.textContent=w.ms.repairing?' · repairing':'';$('bld').classList.toggle('idle',!!G.idlePulse&&G.t-G.idlePulse<4);
   for(const el of document.querySelectorAll('[data-mb]')){const k=el.dataset.mb,v=k==='ms'?w.ms.hp/w.ms.max*100:w.sq[k].morale;el.style.width=cl(v,0,100)+'%';el.style.background=v>50?'#8ff0c4':v>30?'#ffd27f':'#ff5a4f'}
   if(typeof sel==='number'){const q=w.sq[sel];
@@ -88,14 +95,14 @@ function ui(force){if(!G||G.demo)return;const w=G.worlds[0],sel=G.sel;
   const sB=JSON.stringify([w.deploy,w.queue.map(q=>q.type+q.sq),w.tier,SET.skin]);
   if(force||sB!==sigB){sigB=sB;
     $('dep').innerHTML='<span>Deploy to</span>'+SQN.map((n,i)=>`<button type="button" data-d="${i}" class="${w.deploy===i?'on':''}">${n}</button>`).join('');
-    $('units').innerHTML=UORD.map(k=>`<button type="button" class="ub" data-u="${k}" title="${uName(w,k)} (${U[k].names[0]}) · ${U[k].sup} supply. ${U[k].d} Strong vs ${U[k].good}. Weak vs ${U[k].bad}."><canvas width="112" height="64" data-ic="${k}"></canvas><span>${uName(w,k).split(' ').slice(-1)[0]}</span><small>${U[k].cost} · ${U[k].time}s</small>${unlocked(w,k)?'':`<span class="lock">Tier ${U[k].t}</span>`}</button>`).join('');
+    $('units').innerHTML=UORD.map(k=>`<button type="button" class="ub" data-u="${k}" title="${uName(w,k)} (${U[k].names[0]}) · ${U[k].sup} supply. ${U[k].d} Strong vs ${U[k].good}. Weak vs ${U[k].bad}."><canvas width="112" height="64" data-ic="${k}"></canvas><span>${uShort(w,k)}</span><small>${U[k].cost} · ${U[k].time}s</small>${unlocked(w,k)?'':`<span class="lock">Tier ${U[k].t}</span>`}</button>`).join('');
     for(const k of $('units').querySelectorAll('canvas')){const t=k.dataset.ic;shipShot(k,t,w.race,w.col,skinName(w),56,32,t==='fighter'?44:t==='flag'?100:t==='cruiser'?84:66,0,false)}
-    $('queue').innerHTML=w.queue.length?w.queue.map((q,i)=>`<button type="button" class="qc" data-q="${i}" title="Cancel and refund">${U[q.type].short[0]} → ${SQN[q.sq][0]} ✕<i data-p="${i}"></i></button>`).join(''):'<span class="qempty">Queue empty</span>'}
+    $('queue').innerHTML=w.queue.length?w.queue.map((q,i)=>`<button type="button" class="qc" data-q="${i}" title="Cancel and refund">${uShort(w,q.type)} → ${SQN[q.sq][0]} ✕<i data-p="${i}"></i></button>`).join(''):'<span class="qempty">Queue empty</span>'}
   for(const b of $('units').children){const why=canBuild(w,b.dataset.u);b.disabled=!!why&&why!=='locked'&&why!=='supply';b.style.opacity=why?'.55':''}
   $('qn').textContent=`${w.queue.length}/6`;const p=$('queue').querySelector('[data-p="0"]');if(p&&w.queue[0])p.style.width=w.queue[0].t/U[w.queue[0].type].time*100+'%';
   $('worlds').innerHTML=G.worlds.map(o=>`<div class="wrow ${o.alive?'':'dead'}" style="--c:${o.col}"><i></i><span>${esc(o.name)}${o.i===0?' (you)':!foe(o.i,0)?' (ally)':' · '+o.pers}</span><small>${o.alive?G.ships.filter(s=>s.w===o.i).length+' · '+Math.ceil(o.ms.hp/o.ms.max*100)+'%':'out'}</small></div>`).join('')}
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=b.dataset.s==='ms'?'ms':+b.dataset.s;const again=G.sel===v;select(v);if(again)centerSel()});
-$('acts').addEventListener('click',e=>{const f=e.target.closest('[data-f]'),a=e.target.closest('[data-a]'),co=e.target.closest('[data-col]');if(f)setForm(f.dataset.f);else if(a)ability(a.dataset.a);else if(co)buildCol(+co.dataset.col)});
+$('tabs').addEventListener('click',e=>{if(e.target.closest('[data-box]')){G.boxMode=!G.boxMode;ui(true);return}const b=e.target.closest('[data-s]');if(!b)return;const v=b.dataset.s==='ms'?'ms':+b.dataset.s;const again=G.sel===v;select(v);if(again)centerSel()});
+$('acts').addEventListener('click',e=>{const j=e.target.closest('[data-join]'),nd=e.target.closest('[data-newdet]');if(j||nd){joinSel(j?+j.dataset.join:-1);return}const f=e.target.closest('[data-f]'),a=e.target.closest('[data-a]'),co=e.target.closest('[data-col]');if(f)setForm(f.dataset.f);else if(a)ability(a.dataset.a);else if(co)buildCol(+co.dataset.col)});
 function buildCol(i){const w=G.worlds[0],m=G.mines[i];if(!m)return;if(w.alloy<colCost(m)){note(`A colony here costs ${colCost(m)} alloy.`);return}if(colonise(w,m)){sfx('build');note(`Building a colony on ${m.name}…`);sigC='';ui(true)}}
 $('units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)build(b.dataset.u)});
 $('dep').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){G.worlds[0].deploy=+b.dataset.d;sfx('click');ui(true)}});
@@ -107,7 +114,7 @@ let quitArm=0;
 $('quit').onclick=()=>{if(G&&!G.over&&!G.demo&&G.t>60){if(time-quitArm>3){quitArm=time;$('quit').textContent='Leave? Counts as defeat';setTimeout(()=>{if($('quit'))$('quit').textContent='Menu'},3000);return}
     record(false,'Abandoned')}toMenu();$('quit').textContent='Menu'};
 $('fs').onclick=()=>{const el=$('game');try{if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen().catch(()=>note('Full screen is not available here.'))}catch(e){note('Full screen is not available here.')}};
-function centerSel(){const me=G.worlds[0];if(G.sel==='ms'){G.cam.x=me.ms.x;G.cam.y=me.ms.y}else if(typeof G.sel==='number'){const q=me.sq[G.sel],ms=G.ships.filter(s=>s.w===0&&s.sq===G.sel),c0=centroid(ms)||q;G.cam.x=c0.x;G.cam.y=c0.y}}
+function centerSel(){const me=G.worlds[0];if(G.sel==='ms'){G.cam.x=me.ms.x;G.cam.y=me.ms.y}else if(G.sel==='units'&&G.selU&&G.selU.length){const c0=centroid(G.selU);G.cam.x=c0.x;G.cam.y=c0.y}else if(typeof G.sel==='number'){const q=me.sq[G.sel],ms=G.ships.filter(s=>s.w===0&&s.sq===G.sel),c0=centroid(ms)||q;G.cam.x=c0.x;G.cam.y=c0.y}}
 function gradeOf(){const w=G.worlds[0],hp=sat(w.ms.hp/w.ms.max),eff=w.kills/Math.max(1,w.kills+w.lost),sp=sat((900-G.t)/540),mi=G.mines.filter(m=>m.owner===0).length/Math.max(1,G.mines.length),pv=Math.min(5,G.stats.perfect)/5;
   const parts=[['Mothership hull',hp,30],['Fleet efficiency',eff,25],['Speed of victory',sp,20],['Mines held',mi,15],['Perfect volleys',pv,10]],dm={Easy:.85,Normal:1,Hard:1.1}[G.diffName]||1;
   const score=Math.min(100,parts.reduce((a,[,v,m])=>a+v*m,0)*dm),g=score>=85?'S':score>=70?'A':score>=55?'B':'C';return{g,score,parts,dm}}
@@ -132,6 +139,7 @@ function end(win){G.over=true;const w=G.worlds[0];sfx(win?'win':'lose');callout(
 function renderRecord(){const r=PROF.rating,i=rankIdx(r),nx=RANKS[i+1],lo=RANKS[i][0],pct=nx?sat((r-lo)/(nx[0]-lo))*100:100;
   const best=['1v1','2v2','ffa'].map(m=>{const gs=Object.keys(DIFF).map(d=>{const g=PROF.best[m+'|'+d];return`<span class="bg" ${g?`style="color:${GCOL[g]}"`:''} title="${d}">${d[0]}: ${g||'–'}</span>`}).join('');return`<div><b>${MODEN[m]}</b>${gs}</div>`}).join('');
   const hist=PROF.hist.slice(0,6).map(h=>`<tr><td>${MODEN[h.m]}${h.m==='ffa'?' ('+h.n+')':''}</td><td>${h.d}</td><td>${h.r}</td><td class="n" ${GCOL[h.g]?`style="color:${GCOL[h.g]};font-weight:700"`:''}>${h.g}</td><td class="n" style="color:${h.dl>=0?'#8ff0c4':'#ff8a7a'}">${h.dl>=0?'+':''}${h.dl}</td><td class="n">${mmss(h.t)}</td></tr>`).join('');
+  if($('recsum'))$('recsum').textContent=`${RANKS[i][1]} · Command Rating ${r} · ${PROF.wins} wins`;
   $('record').innerHTML=`<div class="rec"><div class="recmain"><span>Command Rating</span><b>${r}</b><em>${RANKS[i][1]}</em><div class="rbar"><i style="width:${pct}%"></i></div><small>${nx?`${nx[0]-r} to ${nx[1]}`:'Highest rank reached'}</small>
     <p>${PROF.games} matches · ${PROF.wins} won · ${PROF.losses} lost</p></div><div class="recbest"><span>Best grades</span>${best}</div>
     <div class="rechist"><span>Recent matches</span>${hist?`<div class="scroll"><table class="stack"><thead><tr><th>Mode</th><th>Difficulty</th><th>Result</th><th class="n">Grade</th><th class="n">CR</th><th class="n">Time</th></tr></thead><tbody>${hist}</tbody></table></div>`:'<p style="color:var(--mut)">No matches yet. Your first result will appear here.</p>'}</div></div>`}
@@ -142,26 +150,50 @@ const ptrs=new Map();let pinch=null;
 function inMini(sx,sy){const{m,x0,y0}=mini();return sx>=x0&&sx<=x0+m&&sy>=y0&&sy<=y0+m}
 function miniJump(sx,sy){const{m,x0,y0,S}=mini();G.cam.x=(sx-x0-m/2)/S;G.cam.y=(sy-y0-m/2)/S}
 function hitOwn(w){const me=G.worlds[0];if(!me.alive)return null;if(hyp(me.ms.x-w.x,me.ms.y-w.y)<MS.r)return'ms';
-  if(typeof G.sel!=='number'&&G.sel!=='ms')for(let i=0;i<G.mines.length;i++){const m=G.mines[i];if(hyp(m.x-w.x,m.y-w.y)<m.r+20)return'mine'+i}
+  if(typeof G.sel!=='number'&&G.sel!=='ms'&&G.sel!=='units')for(let i=0;i<G.mines.length;i++){const m=G.mines[i];if(hyp(m.x-w.x,m.y-w.y)<m.r+20)return'mine'+i}
   let hit=null,hd=1e9;query(w.x,w.y,120,s=>{if(s.w!==0)return;const d=hyp(s.x-w.x,s.y-w.y);if(d<Math.max(U[s.type].len*.7,16/G.cam.z)&&d<hd){hd=d;hit=s}});if(hit)return hit.sq;
-  for(let k=0;k<3;k++){const q=me.sq[k];if(hyp(q.x-w.x,q.y-w.y)<30)return k}return null}
+  for(let k=0;k<me.sq.length;k++){const q=me.sq[k];if(!q.dead&&hyp(q.x-w.x,q.y-w.y)<30)return k}return null}
+let logShown=-1,logOpen=false;
+function renderLog(force){if(!G||G.demo)return;const L=G.log||[],ol=$('logl');if(!ol)return;
+  if(force||L.length!==logShown){logShown=L.length;const items=logOpen?L.slice(-80):L.slice(-4);ol.innerHTML=items.map(e=>`<li class="${e.me?'me':''}" style="--c:${/^#[0-9a-f]{3,8}$/i.test(e.c)?e.c:'#8a97a8'}" data-t="${e.t}"><time>${mmss(e.t)}</time>${esc(e.m)}</li>`).join('');if(logOpen)ol.scrollTop=ol.scrollHeight}
+  if(!logOpen)for(const li of ol.children){const age=G.t-(+li.dataset.t);li.style.opacity=age>10?0:age>7?(10-age)/3:1}
+  $('logn').textContent=!logOpen&&G.logNew?G.logNew:''}
+function toggleLog(){logOpen=!logOpen;$('log').classList.toggle('open',logOpen);$('logbtn').setAttribute('aria-expanded',logOpen);if(logOpen&&G)G.logNew=0;renderLog(true)}
+$('logbtn').onclick=toggleLog;
+let COMPACT=false;
+function layoutHUD(){const st=$('stage');if(!st)return;const sm=innerHeight<=560||innerWidth<=820||(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<700);
+  if(sm!==COMPACT){COMPACT=sm;st.classList.toggle('compact',sm);const L=sm?{pause:'❚❚',fs:'⤢',quit:'☰'}:{pause:G&&G.paused?'Resume':'Pause',fs:'Full screen',quit:'Menu'};for(const k in L){const b=$(k);if(b){b.textContent=L[k];b.title={pause:'Pause',fs:'Full screen',quit:'Menu'}[k]}}const os=document.querySelector('.tr .openset');if(os){os.textContent=sm?'⚙':'Settings';os.title='Settings'}}
+  st.classList.toggle('portrait',sm&&innerHeight>innerWidth);requestAnimationFrame(()=>{if(G)st.style.setProperty('--mm',mini().m+'px')})}
+addEventListener('resize',layoutHUD);addEventListener('orientationchange',layoutHUD);
+$('bldtog').onclick=()=>{const o=$('bld').classList.toggle('open');$('bldtog').setAttribute('aria-expanded',o);$('bldtog').textContent=o?'Close':'Build'};
+function joinSel(k){const me=G.worlds[0];let ships=[];if(G.sel==='units')ships=G.selU||[];else if(typeof G.sel==='number'&&G.sel>=3)ships=G.ships.filter(s=>s.w===0&&s.sq===G.sel);if(!ships.length)return;
+  if(k<0){const d=detach(me,ships);if(d<0){note(`You can have up to ${MAXDET} detachments.`);sfx('deny');return}G.selU=null;select(d);note(`${ships.length} ships formed ${me.sq[d].n}.`);return}
+  assignShips(me,ships,k);G.selU=null;note(`${ships.length} ship${ships.length>1?'s':''} joined ${SQN[k]}.`);select(k)}
+function boxSelect(g,add){const a=toW(Math.min(g.sx,g.ex),Math.min(g.sy,g.ey)),b=toW(Math.max(g.sx,g.ex),Math.max(g.sy,g.ey));let pick=G.ships.filter(s=>s.w===0&&s.x>=a.x&&s.x<=b.x&&s.y>=a.y&&s.y<=b.y);
+  if(hyp(g.ex-g.sx,g.ey-g.sy)<8){const w=toW(g.sx,g.sy);let hit=null,hd=1e9;query(w.x,w.y,120,s=>{if(s.w!==0)return;const d=hyp(s.x-w.x,s.y-w.y);if(d<Math.max(U[s.type].len*.7,16/G.cam.z)&&d<hd){hd=d;hit=s}});pick=hit?[hit]:[]}
+  let cur=add&&G.sel==='units'?(G.selU||[]):[];for(const s of pick){const i=cur.indexOf(s);if(i>=0&&pick.length===1)cur.splice(i,1);else if(i<0)cur.push(s)}
+  if(cur.length){G.selU=cur;G.sel='units';sfx('click')}else if(!add){G.selU=null}ui(true)}
 function commit(g){const me=G.worlds[0];if(!me.alive||G.over)return;const x=cl(g.wx,-G.B+100,G.B-100),y=cl(g.wy,-G.B+100,G.B-100);
-  if(G.sel==='ms'){me.ms.tx=x;me.ms.ty=y}else if(typeof G.sel==='number'){const q=me.sq[G.sel];if(q.brokenT>0){note(`${q.n} is broken and regrouping.`);return}
+  if(G.sel==='units'){const sh=(G.selU||[]).filter(s=>s.hp>0);if(!sh.length)return;const c=centroid(sh),k=detach(me,sh,x,y,g.drag?g.f:Math.atan2(y-c.y,x-c.x));if(k<0){note(`You can have up to ${MAXDET} detachments.`);sfx('deny');return}me.sq[k].lockF=!!g.drag;G.selU=null;G.sel=k;note(`${sh.length} ship${sh.length>1?'s':''} detached as ${me.sq[k].n}.`)}
+  else if(G.sel==='ms'){me.ms.tx=x;me.ms.ty=y}else if(typeof G.sel==='number'){const q=me.sq[G.sel];if(q.brokenT>0){note(`${q.n} is broken and regrouping.`);return}
     q.x=x;q.y=y;if(g.drag){q.f=g.f;q.lockF=true}else q.lockF=false}else return;G.ping={x,y,t:0};sfx('click');ui(true)}
 cv.addEventListener('pointerdown',e=>{if(!G||G.demo)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:hyp(a.x-b.x,a.y-b.y)||1,z:G.cam.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};gest=null;return}
   const sx=e.offsetX,sy=e.offsetY;if(inMini(sx,sy)){gest={type:'mini'};miniJump(sx,sy);return}
   const w=toW(sx,sy),hasSel=G.sel!=null&&!String(G.sel).startsWith('mine')&&G.worlds[0].alive;
+  if(e.button===0&&(e.shiftKey||G.boxMode)){gest={type:'box',sx,sy,ex:sx,ey:sy,add:e.shiftKey};G.box=gest;gest.lx=sx;gest.ly=sy;return}
   if(e.button===1)gest={type:'pan'};else if(e.button===2)gest=hasSel?{type:'order',wx:w.x,wy:w.y,sx,sy}:{type:'pan'};
   else{const hit=hitOwn(w);if(hit!=null)gest={type:'sel',hit,sx,sy};else if(hasSel)gest={type:'order',wx:w.x,wy:w.y,sx,sy};else gest={type:'pan'}}
   gest.lx=sx;gest.ly=sy});
 cv.addEventListener('pointermove',e=>{mouse={x:e.offsetX,y:e.offsetY};const p=ptrs.get(e.pointerId);if(!p||!G)return;const nx=e.offsetX,ny=e.offsetY;
   if(pinch&&ptrs.size===2){p.x=nx;p.y=ny;const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;G.cam.z=cl(pinch.z*hyp(a.x-b.x,a.y-b.y)/pinch.d,.1,2.5);G.cam.x-=(mx-pinch.mx)/G.cam.z;G.cam.y-=(my-pinch.my)/G.cam.z;pinch.mx=mx;pinch.my=my;return}
+  if(gest&&gest.type==='box'){gest.ex=nx;gest.ey=ny;return}
   if(gest){if(gest.type==='mini')miniJump(nx,ny);else if(gest.type==='pan'){G.cam.x-=(nx-gest.lx)/G.cam.z;G.cam.y-=(ny-gest.ly)/G.cam.z}
     else if(gest.type==='order'){if(hyp(nx-gest.sx,ny-gest.sy)>14){const w=toW(nx,ny);gest.drag=true;gest.f=Math.atan2(w.y-gest.wy,w.x-gest.wx)}}
     else if(gest.type==='sel'&&hyp(nx-gest.sx,ny-gest.sy)>10){if(G.sel!=null){const w=toW(gest.sx,gest.sy);gest={type:'order',wx:w.x,wy:w.y,sx:gest.sx,sy:gest.sy}}else gest={type:'pan'}}
     gest.lx=nx;gest.ly=ny}});
 const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!gest||ptrs.size)return;const g=gest;gest=null;if(e.type!=='pointerup')return;
+  G.box=null;if(g.type==='box'){boxSelect(g,g.add);if(G.boxMode&&G.sel==='units'&&matchMedia('(pointer:coarse)').matches)G.boxMode=false;return}
   if(g.type==='sel')select(g.hit);else if(g.type==='order')commit(g)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerleave',()=>{mouse=null});
@@ -171,6 +203,10 @@ addEventListener('keydown',e=>{if(!G||G.demo||$('game').hidden||!$('set').hidden
   if(e.key==='Tab'){e.preventDefault();const order=[0,1,2,'ms'],i=order.indexOf(G.sel);select(order[(i+1)%4]);return}
   if(k>='1'&&k<='3'){const v=+k-1,again=lastKey.k===k&&time-lastKey.t<.4;select(v);if(again)centerSel();lastKey={k,t:time}}
   else if(k==='4'||k==='m'){const again=G.sel==='ms';select('ms');if(again)centerSel()}
+  else if(k>='5'&&k<='9'){const v=+k-2,q=G.worlds[0].sq[v];if(q&&!q.dead){const again=G.sel===v;select(v);if(again)centerSel()}}
+  else if(e.key==='Escape'){G.selU=null;G.boxMode=false;select(null)}
+  else if(k==='g'){G.boxMode=!G.boxMode;ui(true)}
+  else if(k==='j')toggleLog()
   else if(k==='z')setForm('line');else if(k==='x')setForm('spear');else if(k==='c')setForm('pincer');else if(k==='v')setForm('square');else if(k==='t')setForm('testudo');
   else if(k==='q')ability('volley');else if(k==='w')ability('rally');else if(k==='e')ability('burn');else if(k==='r')ability('brace');
   else if(k===' '){e.preventDefault();$('pause').click()}else if(k==='escape'){G.sel=null;gest=null;ui(true)}else if(k==='+'||k==='='){G.cam.z=cl(G.cam.z*1.2,.1,2.5)}else if(k==='-'){G.cam.z=cl(G.cam.z/1.2,.1,2.5)}
@@ -196,5 +232,5 @@ function frame(rdt){time+=rdt;try{music()}catch(e){}
     else{target(hcv);update(rdt);G.focusT-=rdt;if(G.focusT<=0)pickFocus(false);const f=G.focus;if(f){G.cam.x+=(f.x-G.cam.x)*Math.min(1,rdt*.5);G.cam.y+=(f.y-G.cam.y)*Math.min(1,rdt*.5)}G.cam.z+=((G.zt||.6)-G.cam.z)*Math.min(1,rdt*.3);
       draw();if(G.restart)startDemo()}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.demo&&!G.over&&!G.paused&&!$('game').hidden){G.paused=true;G.autoPaused=true;note('Paused while the tab was hidden. Press Space to resume.')}});
-hangar();renderRecord();
+layoutHUD();hangar();renderRecord();
 requestAnimationFrame(loop);

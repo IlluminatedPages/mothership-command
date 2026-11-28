@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.1**
+**Version 1.2**
 
 ## Play
 
@@ -13,6 +13,18 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **2v2**: you and an AI ally against two AI worlds.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
+
+## What's new in 1.2
+
+- **Mothership abilities:** a fleet **Shield** (30 s, half damage nearby) and a **Cloak** (60 s, unseen and untargetable). A long-range main gun and a wider repair aura reward bringing the mothership into battle, and the AI brings its own.
+- **Pick individual ships:** shift-click or box-select ships (the Select button on phones). Picked ships leave their squad as detachments and can join any squad later. The AI scouts and reshuffles its squads the same way.
+- **Finite resources:** each mine holds 4,500 alloy and Aurum holds 14,000. A depleted mine keeps its supply.
+- **Event log:** an expandable feed of claims, colonies, waves and destroyed motherships.
+- **Balance pass:** unit stats and counters tuned with cost-equal simulations. Testudo is now a defensive block whose outer ranks fire.
+- **Look:** more detailed hulls and motherships, realistic planet lighting (relief, cloud shadows, twilight band), and a dimmer, subtler background.
+- **Simpler home page** and a **phone layout** with a build drawer.
+- **Audio:** a wider stereo score, clearer reverb, music that dips under big explosions, and muffled distant combat.
+- **Security:** validated saved data, a Content Security Policy, and hardened response headers.
 
 ## What's new in 1.1
 
@@ -40,6 +52,12 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 | Move | Right-click |
 | Move and face a direction | Right-click and drag |
 | Formations | `Z` Line, `X` Spearhead, `C` Pincer, `V` Square, `T` Testudo |
+| Pick ships | Shift-click or Shift-drag (phone: Select, then drag); `G` toggles select mode |
+| Detachments | `5`–`9` |
+| Mothership Shield / Cloak | Select mothership, then `Q` / `W` |
+| Event log | `J` |
+| Jump to last alert | `L` |
+| Controls overlay | `?` |
 | Abilities | `Q` Volley, `W` Rally, `E` Burn, `R` Brace |
 | Build a colony on a selected mine | `B` |
 | Pan / zoom | Arrow keys, middle-drag or screen edge / mouse wheel |
