@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.4.1**
+**Version 1.4.2**
 
 ## Play
 
@@ -13,6 +13,16 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.4.2
+
+- **Tier 4: the Ascended Mothership** (1,500 alloy, 45 s): +50% hull, a gold crown and a race superweapon (`R`, then click a target; range 2,600; recharge 90 s):
+  - Terra **Orbital Bombardment**, Arida **Drone Swarm**, Acidus **Corrosion Cloud**, Gemma **Prism Beam**, Electrum **EMP Pulse**, Vulcania **Meteor Strike**, Procella **Hurricane**, Gelida **Freeze Field**.
+  - Bombardments and meteors show a warning circle first. AI worlds ascend and fire their superweapons too.
+- **Research tree** (Production panel → Research): nine steps, one at a time, in order. Rows with Attack / Defense / Speed +5% are a choice of one. Other steps: mothership hull +5% (×2), unit cost −10%, Tier 1 range +10%, Tier 2 range +10%, Tier 3 attack +10%.
+- **Mothership self-repair you can see:** 12 hull per second, moving or not, whenever it hasn't been hit for 4 s. It stops for good when reactor strain begins at 15 minutes.
+- **Mothership escort** (`E` with the mothership selected): assign it to a squad and it follows 300 behind that squad's line. Press again to cycle squads or release it; a direct move order also releases it.
+- **Every flagship joins its squad's formation.** The first leads the centre of the line; the rest stand in the line with the cruisers. Before, only the first one took a place in formation.
 
 ## What's new in 1.4.1
 

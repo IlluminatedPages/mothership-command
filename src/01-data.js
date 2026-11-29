@@ -70,7 +70,7 @@ const PROF={rating:1000,games:0,wins:0,losses:0,best:{},hist:[]};
 const saveProf=()=>{try{localStorage.setItem('mc-profile',JSON.stringify(PROF))}catch(e){}};
 const GORD={S:4,A:3,B:2,C:1};
 
-const COL={cost:250,time:20,hp:900,yield:5,sup:15,range:300,dmg:5,rel:.8,r:60,regen:3},MSREGEN=4.5,MSREGENDELAY=8,CALM=800;
+const COL={cost:250,time:20,hp:900,yield:5,sup:15,range:300,dmg:5,rel:.8,r:60,regen:3},MSREGEN=12,MSREGENDELAY=4,CALM=800;
 
 const WAVE={Rusher:55,Raider:65,Expander:80,Turtle:100},WAVEDIFF={Easy:1.5,Normal:1,Hard:.7};
 
@@ -103,7 +103,7 @@ U.drone={t:1,cost:0,time:0,sup:0,hp:28,spd:200,len:13,range:120,dmg:2.6,rel:.5,a
 for(const k of[...Object.keys(UQ),'drone']){const b=U[k].mt;MULT[k]={...MULT[b]};for(const r in MULT)if(MULT[r][k]==null)MULT[r][k]=MULT[r][b]}
 const RUNIQ={};for(const k in UQ)RUNIQ[UQ[k].race]=k;
 const unitsFor=w=>[...UORD,RUNIQ[w.race]];
-const costOf=(w,k)=>U[k].cost;
+const costOf=(w,k)=>w&&w.rb&&w.rb.cost?Math.round(U[k].cost*.9):U[k].cost;
 const KP={fighter:1,drone:1,flak:2,cruiser:3,bomber:3,flag:6};const kpOf=t=>KP[t]||5;
 const RANKS_V=[0,3,8,15,25,40],CALLS=['Resolute','Halcyon','Vigil','Tempest','Corsair','Lodestar','Valiant','Nightjar','Aurora','Bastion','Sable','Kestrel','Meridian','Ardent','Paragon','Rook'];
 const RTRAIT={Terra:'Hulls take 30% less damage (about +43% hull).',Acidus:'Hits leave acid: 2.2 damage/s for 4 s.',Gemma:'Reflects 12% of damage taken back at the attacker.',Electrum:'20% of hits chain to a nearby enemy for half damage.',Vulcania:'Ships burst on death, damaging enemies within 90 (12% of their hull); a mothership burst deals 300 within 250. Allies are never hurt.',Procella:'Ships are 15% faster.',Gelida:'Hits slow the target by 22% for 2 s.',Arida:'Shipyards build 60% faster. Drones never affect morale.'};
