@@ -9,7 +9,7 @@
 <title>Mothership Command</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Saira+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Saira+Condensed:wght@600;800&family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cinematic fleet-command; dark, luminous, precise
    IDEA: a war-room console laid over a live orbital battlefield
@@ -63,6 +63,10 @@ button:disabled{opacity:.42;cursor:default}
 .keys dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:.6em 0 0}.keys dt{color:var(--ice);font-weight:600}.keys dd{margin:0;color:var(--mut)}
 .idle{box-shadow:0 0 0 2px #ffd27f,0 0 22px rgba(255,210,127,.45)!important;transition:box-shadow .3s}
 .launch{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin:26px 0 18px;background:linear-gradient(180deg,rgba(14,22,36,.8),rgba(8,12,20,.8));border:1px solid var(--line);border-radius:14px;padding:18px}
+.custom{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}.crow{display:grid;grid-template-columns:4.2em minmax(0,1fr) minmax(0,1fr) 2em;gap:6px;align-items:center}
+.crow .who{display:flex;align-items:center;gap:.4em;font-weight:600;font-size:.9em}.crow .who i{width:.6em;height:.6em;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.crow select,.crow .me{background:rgba(8,12,20,.85);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:.45em .5em;font:inherit;font-size:.9em;min-height:2.4em}.crow .me{display:flex;align-items:center}
+.crm{background:none;border:1px solid var(--line);color:var(--mut);border-radius:7px;min-height:2.4em;cursor:pointer}.cfoot{display:flex;gap:10px;align-items:center;margin-top:4px}.cfoot button{background:none;border:1px dashed var(--line);color:var(--ink);border-radius:7px;padding:.45em .8em;cursor:pointer;font:inherit}.cwarn{color:#ffb38a;font-size:.88em}
 .launch h2{display:flex;align-items:center;gap:.5em;margin:0 0 .6em;font-size:1.15em}.launch h2 i{font-style:normal;display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--ice);color:#06101c;font-size:.8em;font-weight:800}
 .rstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .rstrip .race{padding:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;overflow:hidden}
@@ -79,6 +83,11 @@ button:disabled{opacity:.42;cursor:default}
 .fold>*:not(summary){margin-left:16px;margin-right:16px}.fold>*:last-child{margin-bottom:16px}
 @media (max-width:860px){.launch{grid-template-columns:1fr;padding:14px}.rstrip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rstrip .race span{font-size:.8em;padding:.3em .4em}}
 @media (max-width:520px){.rstrip .race span{font-size:.72em}.rstrip .race .dot{display:none}}
+.lore{max-width:78ch;color:#c9d6e3;line-height:1.65}.lore p{margin:.6em 0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin:14px 0 26px}
+.lcard{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:10px;padding:12px 14px;background:rgba(8,12,20,.6)}
+.lcard h3{margin:0 0 .15em;display:flex;align-items:center;gap:.5em}.lcard h3 i{width:.65em;height:.65em;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.lcard .t{color:var(--mut);font-size:.88em;margin-bottom:.5em}.lcard p{margin:.35em 0;color:#c9d6e3;font-size:.94em;line-height:1.55}.lcard .why{color:var(--ink)}
 .pick.on{border-color:var(--ice);box-shadow:0 0 0 1px var(--ice),0 0 24px rgba(143,211,255,.25)}
 /* docs */
 .doc{max-width:1020px}
@@ -137,7 +146,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .tab.on{background:linear-gradient(180deg,#24406a,#182b47)!important;border-color:var(--ice)!important;box-shadow:inset 0 -.2em 0 var(--ice),0 0 1em rgba(143,211,255,.25)}
 .tab .mb{height:.3em;background:#1a2230;border-radius:.2em;margin-top:.25em;overflow:hidden}.tab .mb i{display:block;height:100%;background:#8ff0c4}
 .tab.broken{border-color:var(--red)!important}
-.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) .5em repeat(4,minmax(0,1fr));gap:.35em;margin-top:.45em;align-items:stretch}
+.acts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) .5em repeat(5,minmax(0,1fr));gap:.35em;margin-top:.45em;align-items:stretch}
 .acts .sep{background:none;border:0}
 .act{position:relative;overflow:hidden;font-size:.84em!important;letter-spacing:-.01em;line-height:1.1;padding:.2em .3em!important;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:2.9em!important}
 .act kbd{font-size:.72em;padding:0 .3em;margin-bottom:.15em;background:#0e1520}
@@ -227,6 +236,22 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .gb i{height:.55em;background:#1a2230;border-radius:.3em;overflow:hidden}.gb i b{display:block;height:100%;background:linear-gradient(90deg,#5fb0e8,#bfe8ff)}
 .gb small{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
 .gnote,.sm{font-size:.85em;color:var(--mut)!important}
+
+/* ===== v1.4.1 premium layer: gilded hairlines, ivory-gold titles, softer depth ===== */
+:root{--gild:linear-gradient(180deg,#fff4d6 0%,#f3cf86 38%,#c9963f 62%,#fbe3a6 100%);--hair:rgba(232,196,120,.28)}
+h1{font-family:Cinzel,"Saira Condensed",serif;font-weight:900;letter-spacing:.06em;background:var(--gild);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(255,200,110,.22)) drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+h2,h3{font-family:Cinzel,"Chakra Petch",serif;letter-spacing:.05em}
+h2{color:#f4ddb0}
+.tag{border-color:var(--hair);color:#f1d79e;background:linear-gradient(180deg,rgba(40,30,14,.55),rgba(10,12,20,.7));letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+button{border-radius:10px;border-color:rgba(120,140,170,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 10px rgba(0,0,0,.35)}
+button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255,240,210,.12),0 0 18px rgba(240,200,120,.16)}
+.mode,.launch,.fold,.rec>div,#set .card,#ov .card,.fcard,.ucard,.steps li,.lcard{border-color:var(--hair);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,236,200,.07),0 18px 50px rgba(0,0,0,.45)}
+.mode::before,.launch::before{content:"";position:absolute;inset:0 18% auto 18%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,220,150,.75),transparent);pointer-events:none}
+.launch{position:relative}
+.mode.on,.mode[aria-pressed=true]{border-color:rgba(245,206,130,.75);box-shadow:0 0 0 1px rgba(245,206,130,.35),0 0 34px rgba(240,190,100,.18),inset 0 1px 0 rgba(255,240,210,.12)}
+.hud{border-color:rgba(232,196,120,.22);border-radius:.9em;box-shadow:0 .8em 2.4em rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,200,.08)}
+.hud button{border-radius:.6em}
+.go{background:linear-gradient(180deg,#fff1cc 0%,#f2cd84 45%,#cf9a45 100%);color:#1a1206;border:1px solid rgba(255,236,190,.8);box-shadow:0 0 24px rgba(240,196,110,.32),inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.04em}.go:hover:not(:disabled){box-shadow:0 0 34px rgba(245,205,120,.55),inset 0 1px 0 rgba(255,255,255,.7)}
 </style>
 </head>
 <body>
@@ -236,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.2</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.4.1</span>
       <h1>Mothership Command</h1>
       <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
       <div class="menu"><button class="go" type="button" id="playbtn">Play</button><button type="button" data-go="tutorial">How to play</button><button type="button" data-go="about">Units &amp; worlds</button><button type="button" class="openset">Settings</button></div>
@@ -247,8 +272,9 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
     <div class="launch" id="launch">
       <div class="step"><h2 id="racesH"><i>1</i>Choose your world</h2><div class="rstrip" id="races"></div><p id="racenote" class="rnote"></p></div>
       <div class="step two"><h2 id="modesH"><i>2</i>Battle</h2>
-        <div class="seg big" id="modeseg" role="radiogroup" aria-label="Game mode"><button type="button" data-pm="1v1" role="radio">1v1</button><button type="button" data-pm="2v2" role="radio">2v2 with an ally</button><button type="button" data-pm="ffa" role="radio">All Worlds at War</button></div>
+        <div class="seg big" id="modeseg" role="radiogroup" aria-label="Game mode"><button type="button" data-pm="1v1" role="radio">1v1</button><button type="button" data-pm="ffa" role="radio">All Worlds at War</button><button type="button" data-pm="custom" role="radio">Custom</button></div>
         <p class="mdesc" id="mdesc"></p>
+        <div class="custom" id="customBox" hidden></div>
         <div class="row"><div class="stepper" id="ffaRow"><span>Worlds</span><button type="button" id="nm" aria-label="Fewer worlds">−</button><b id="nv">4</b><button type="button" id="np" aria-label="More worlds">+</button></div>
           <div class="diff"><span>Difficulty</span><div class="seg" id="diffseg"></div></div></div>
         <button class="go launchbtn" type="button" id="launchbtn">Launch battle</button>
@@ -269,12 +295,16 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <h1 style="font-size:clamp(40px,6vw,64px)">Tutorial</h1>
   <p class="lead">Learn these and you're ready for your first match.</p>
   <ol class="steps">
-    <li><b>Win by destroying the enemy mothership</b><p>Each world has a home planet and a mothership. When a mothership falls, that world is out. After 8 minutes, sudden death begins and motherships take 50% more damage.</p></li>
-    <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 5 per second over the first six minutes, so you must expand. Supply limits fleet size (up to 300): claiming mines, building colonies and upgrading tiers raise your limit. Mines are not endless: each holds 4,500 alloy (Aurum 14,000), shown by the bar above it. A depleted mine still gives supply but no alloy.</p></li>
+    <li><b>Win by destroying the enemy mothership</b><p>Each world has a home planet and a mothership. When a mothership falls, that world is out. After 8 minutes, sudden death begins and motherships take 50% more damage. From 15 minutes, reactor strain drains every mothership's hull faster and faster, so every war ends.</p></li>
+    <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 5 per second over the first six minutes, so you must expand. Supply limits fleet size (up to 500): claiming mines, building colonies and upgrading tiers raise your limit. Mines are not endless: each holds 4,500 alloy (Aurum 14,000), shown by the bar above it. A depleted mine still gives supply but no alloy.</p></li>
     <li><b>Your mothership</b><p>It repairs every friendly ship within 620 and fires a long-range main gun (range 950) as well as missiles, so bring it into battle. Select it and press <kbd>Q</kbd> for <b>Shield</b>: for 30 s it and every ship within 700 take half damage (recharge 90 s). Press <kbd>W</kbd> for <b>Cloak</b>: for 60 s it and ships within 700 cannot be seen or targeted (recharge 150 s); a ship that fires reveals itself, and the mothership holds fire while cloaked. Holding still self-repairs its hull until the 12-minute mark.</p></li>
-    <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed. A colony on Aurum adds 4× colony alloy and a flat +50 supply. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
-    <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Cannon Bombers, and Tier 3 for the Flagship. Each race has its own names and hulls for the same five roles.</p></li>
+    <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed. A colony on Aurum adds 4× colony alloy and a flat +80 supply. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
+    <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Cannon Bombers, and Tier 3 (800 alloy) for the Flagship, your race's unique unit and +15% range. Each race has its own names and hulls for the same five roles.</p></li>
+    <li><b>Races and unique units</b><p>Every world plays differently. Each race has a trait (for example Terra's tougher hulls or Procella's faster ships) and a unique Tier 3 unit, such as Terra's healing Bulwark, Gemma's gamma-beam Prism Lance or Arida's Drone Mother. Build as many as your supply allows; their healing, gas and lava effects don't stack on the same ship. Your race's trait and unit are shown when you choose your world; the full list is under Units &amp; worlds.</p></li>
+    <li><b>Tier 3 and veterans</b><p>Reaching Tier 3 gives your ships 15% more range (not cannon bombers or unique units). Ships also earn rank from kills: points are 1 for a fighter or drone, 2 for flak, 3 for a cruiser or bomber, 5 for a unique unit and 6 for a flagship. Ranks come at 3, 8, 15, 25 and 40 points, each adding 20% damage (double at rank 5, an Ace). Ranked ships show chevrons and earn a name at rank 3. Destroying a veteran pays a bigger bounty.</p></li>
     <li><b>Cannon bombers</b><p>Like field cannon in a line battle, a Cannon Bomber aims for a moment (watch for the dashed line), then fires a long shot down its line of sight. Every enemy ship on that line is destroyed outright; motherships and colonies only take damage. It reloads for about 8.5 seconds and costs 250 alloy, so protect it with fighters. Meet it face-on with a Line: the shot crosses only one ship.</p></li>
+    <li><b>Automatic volleys</b><p>Press <kbd>A</kbd> (or the Auto button) to put a squad on automatic volleys: it holds fire as enemies approach and fires a volley at 50% charge whenever most of its broadsides are in range, again and again. A hand-timed volley at full charge still hits harder. The AI uses automatic volleys too.</p></li>
+    <li><b>Galactic events</b><p>Choose Off, Calm or Chaos in Settings. <b>Black holes</b> come in a linked pair: ships that fly into one come out of the other, scattered and slowed for 3 s, and each ship must wait 20 s to jump again. Motherships cannot use them. The pair moves every 3 minutes, with a 20 s warning ring where they will appear. <b>Solar flares</b> are announced 15 s ahead and disable every shield and Brace for 20 s. <b>Comet storms</b> draw a red warning line 5 s before a comet crosses the map: ships on its path are destroyed, and motherships and colonies take heavy damage. The AI dodges comets and uses black holes as shortcuts.</p></li>
     <li><b>Fog of war</b><p>Turn it on in Settings. You then see only what your ships, mothership, mines and colonies can see; enemies outside that range are hidden on the map and minimap. The AI is not limited by fog.</p></li>
     <li><b>Select</b><p>Click a ship, or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> for squads and <kbd>M</kbd> for the mothership. Press a squad's number twice to jump the camera to it. <kbd>Tab</kbd> cycles through them.</p></li>
     <li><b>Pick individual ships</b><p>Shift-click ships, or Shift-drag a box (on a phone: tap <b>Select</b>, then drag). Send the picked ships somewhere and they leave their squad as a <b>detachment</b> (keys <kbd>5</kbd>–<kbd>9</kbd>), ideal for scouting or raids. Use <b>Join Alpha/Bravo/Charlie</b> to move picked ships or a whole detachment into any squad. The AI scouts and reshuffles its squads the same way.</p></li>
@@ -296,6 +326,13 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <button type="button" class="back" data-go="home">← Main menu</button>
   <h1 style="font-size:clamp(40px,6vw,64px)">About the game</h1>
   <p class="lead">Mothership Command takes the line battles of 18th-century navies into orbit. Ships carry their main guns along the hull, so a squad fights best as a line with its broadside towards the enemy, held until the moment to fire.</p>
+  <h2>The war for Aurum</h2>
+  <div class="lore">
+    <p>For three centuries the eight worlds of the Meridian Expanse kept the peace under the <b>Accord of Eight</b>. At the centre of the Expanse turns Aurum, a gold-veined world whose deep ore, <i>aurite</i>, is the only fuel that can drive a mothership between stars. The Accord shared it out by treaty: so many tonnes a year to each world, mined under neutral watch.</p>
+    <p>Then the survey of 2611 brought the news every world had feared. Aurum's veins were running thin. Within a generation there would not be enough aurite for eight fleets, and a world without aurite would be cut off from the stars forever. The treaty quotas were broken within a year. The neutral wardens withdrew. Each world revived the oldest doctrine it knew, the line of battle, and sent its mothership to take what remained.</p>
+    <p>No one is fighting for glory. Each of the eight believes that whoever holds Aurum last will be the only world left with a future.</p>
+  </div>
+  <div class="lgrid" id="lore"></div>
   <h2>Units</h2>
   <div class="ucards" id="ucards"></div>
   <div class="scroll"><table id="utable"></table></div>
@@ -306,13 +343,13 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <div class="grid2" id="fgrid"></div>
   <h2>Mothership, tiers and supply</h2>
   <div class="scroll"><table><tbody>
-    <tr><th>Production</th><td>Builds ships one at a time from a queue of up to six. New ships launch from bays around the ring.</td></tr>
+    <tr><th>Production</th><td>Builds several ships at once (2 bays at Tier 1, up to 5) from a queue of up to ten. New ships launch from bays around the ring.</td></tr>
     <tr><th>Movement</th><td>Can move anywhere on the map. Slow, so plan ahead.</td></tr>
     <tr><th>Repairs</th><td>Repairs its own ships within the green ring, at half rate while the mothership itself is under fire. Slowly repairs its own hull (2 per second) after 12 seconds without being hit, at half pace while enemies are within 800, and not at all after the 8-minute mark.</td></tr>
-    <tr><th>Colonies</th><td>Build on a mine you own (250 alloy, 20 s): +5 alloy/s, +8 supply and an orbital defence turret (Aurum: 500 alloy, ×4 output, double hull, faster turret). A colony must be destroyed before the mine can be captured, and destroying one plunders 200 alloy (800 on Aurum).</td></tr>
+    <tr><th>Colonies</th><td>Build on a mine you own (250 alloy, 20 s): +5 alloy/s, +15 supply and an orbital defence turret (Aurum: 500 alloy, ×4 output, double hull, faster turret). A colony must be destroyed before the mine can be captured, and destroying one plunders 200 alloy (800 on Aurum).</td></tr>
     <tr><th>Missiles</th><td>Launches homing missiles at the nearest enemy within the red ring.</td></tr>
-    <tr><th>Tiers</th><td>Tier 2 (400 alloy, 20 s) unlocks Flak Frigate and Cannon Bomber. Tier 3 (700 alloy, 30 s) unlocks the Flagship. Each tier adds 40 supply.</td></tr>
-    <tr><th>Supply</th><td>60 to start, +15 per mine (+60 for Aurum), +8 per colony (+50 on Aurum), +40 per tier, up to 300. The cap is the same for every world, AI included.</td></tr>
+    <tr><th>Tiers</th><td>Tier 2 (400 alloy, 20 s) unlocks Flak Frigate and Cannon Bomber. Tier 3 (800 alloy, 30 s) unlocks the Flagship and your race's unique unit (no limit on either), and gives +15% range to all ships except cannon bombers and unique units. Each tier adds 70 supply and a shipyard bay: you build 2 ships at once at Tier 1, 3 at Tier 2 and 4 at Tier 3, plus 1 more with a colony on Aurum. The queue holds 10.</td></tr>
+    <tr><th>Supply</th><td>80 to start, +25 per mine (+100 for Aurum), +15 per colony (+80 on Aurum), +70 per tier, up to 500. The cap is the same for every world, AI included; with more than four worlds, all worlds share a total of 2,400.</td></tr>
     <tr><th>Sudden death</th><td>From 8:00, motherships take 50% more damage.</td></tr>
   </tbody></table></div>
   <h2>Morale</h2>
@@ -334,6 +371,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
   <div class="srow"><label>Difficulty</label><div class="seg" id="diffseg2"></div></div>
   <div class="srow"><label>Edge scrolling</label><div class="seg" id="edgeseg"></div></div>
   <div class="srow"><label>Fog of war</label><div class="seg" id="fogseg"></div></div>
+  <div class="srow"><label>Galactic events</label><div class="seg" id="evseg"></div></div>
   <p style="color:var(--mut);font-size:14px">Difficulty, claim time and graphics quality apply from the next match.</p>
   <div class="srow"><label>Service record</label><div><button type="button" id="resetrec">Reset rating and history</button></div></div>
   <div class="menu" style="margin-top:12px"><button class="go" type="button" id="setclose">Done</button></div>
@@ -352,7 +390,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
     </div>
     <div id="msg"></div>
     <div id="log" class="log"><button type="button" id="logbtn" aria-expanded="false" title="Show or hide the event log (key: J)"><span>Event log</span><b id="logn"></b><i>▴</i></button><ol id="logl" aria-live="polite"></ol></div>
-    <div id="keys" class="keys" hidden><b>Controls</b> <small>(press ? to close)</small><dl><dt>1 2 3 · 4/M</dt><dd>Select squad / mothership (press twice to centre)</dd><dt>Right-click · drag</dt><dd>Move · move and face</dd><dt>Z X C V T</dt><dd>Line · Spear · Pincer · Square · Testudo</dd><dt>Q W E R</dt><dd>Volley · Rally · Burn · Brace</dd><dt>Shift-click · Shift-drag · G</dt><dd>Pick ships (detach by ordering a move)</dd><dt>5–9</dt><dd>Detachments</dd><dt>M then Q · W</dt><dd>Mothership Shield · Cloak</dd><dt>J</dt><dd>Event log</dd><dt>Esc</dt><dd>Clear selection</dd><dt>B</dt><dd>Build colony on selected mine</dd><dt>H · L</dt><dd>Jump to mothership · last alert</dd><dt>Tab</dt><dd>Cycle selection</dd><dt>Space · F</dt><dd>Pause · full screen</dd><dt>Arrows · wheel</dt><dd>Pan · zoom</dd></dl></div>
+    <div id="keys" class="keys" hidden><b>Controls</b> <small>(press ? to close)</small><dl><dt>1 2 3 · 4/M</dt><dd>Select squad / mothership (press twice to centre)</dd><dt>Right-click · drag</dt><dd>Move · move and face</dd><dt>Z X C V T</dt><dd>Line · Spear · Pincer · Square · Testudo</dd><dt>Q W E R · A</dt><dd>Volley · Rally · Burn · Brace · automatic volleys on/off</dd><dt>Shift-click · Shift-drag · G</dt><dd>Pick ships (detach by ordering a move)</dd><dt>5–9</dt><dd>Detachments</dd><dt>M then Q · W</dt><dd>Mothership Shield · Cloak</dd><dt>J</dt><dd>Event log</dd><dt>Esc</dt><dd>Clear selection</dd><dt>B</dt><dd>Build colony on selected mine</dd><dt>H · L</dt><dd>Jump to mothership · last alert</dd><dt>Tab</dt><dd>Cycle selection</dd><dt>Space · F</dt><dd>Pause · full screen</dd><dt>Arrows · wheel</dt><dd>Pan · zoom</dd></dl></div>
     <div id="callout"></div>
     <div class="hud tr">
       <div class="btns"><button type="button" id="pause">Pause</button><button type="button" class="openset">Settings</button><button type="button" id="fs">Full screen</button><button type="button" id="quit">Menu</button></div>

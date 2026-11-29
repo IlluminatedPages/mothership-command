@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.2**
+**Version 1.4.1**
 
 ## Play
 
@@ -11,8 +11,57 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 ## Game modes
 
 - **1v1**: you against one AI world.
-- **2v2**: you and an AI ally against two AI worlds.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
+- **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.4.1
+
+- **Premium look:** softer, rounded hulls with a bevelled rim light and gilded edge trim; gentler outlines; motherships carry a turning gold ring.
+- **Unique units stand out:** 40% larger, with their own structures (pods, spines, rings, blades), an animated aura and a gold name plate when zoomed in.
+- **Gilded interface:** ivory-gold Cinzel titles, gold hairline borders and a gold Play button.
+- **Faster battles:** all ships move twice as fast.
+- **Supply cap 500** for every world (a shared 2,400 above four worlds), with larger sources: 80 base, +25 per mine, +15 per colony, +70 per tier.
+- **Custom battles** replace 2v2 in the menu.
+- **Automatic volleys** are on by default for every player and AI.
+- **Race buffs:** Terra hulls take 30% less damage; Arida drones don't affect morale and Arida builds faster; Spore Carrier gas line (1,600 long); Prism Lance knockback beam; Dynamo surge (radius 600) with charged shots; Magma lava trail; Tempest storm deals hull damage; Glacier Wright ice walls with icicle sentries and no wall limit.
+- **Balance check:** an 8-race round robin (56 duels per race) at the new settings ranged from about 39% to 59% wins, within run-to-run noise.
+
+## What's new in 1.4
+
+- **Galactic events** (Settings: Off / Calm / Chaos):
+  - **Black holes:** a linked pair that teleports ships across the map and moves every 3 minutes, with a warning first.
+  - **Solar flares:** shields and Brace fail for 20 s.
+  - **Comet storms:** a warning line, then a comet that destroys ships in its path.
+- **No limits on flagships or unique units.** Their support effects don't stack on the same ship.
+- **Automatic volleys** (`A`): squads hold fire and release rapid 50%-charge volleys on their own. The AI uses them too.
+- **Per-race rank symbols:** Terra chevrons, Arida pyramids, Acidus droplets, Gemma diamonds, Electrum bolts, Vulcania flames, Procella spirals and Gelida snowflakes.
+- **Stronger AI:**
+  - Parallel shipyard bays (more with each tier) let it spend its income, so it now fields large fleets.
+  - It uses unique units in its main assault and uses abilities more often.
+  - New tactics: Blitz, and Multi-raid with several detachments.
+  - Each race has its own tactical leanings.
+- **Lore:** the war for Aurum and a history for each race, under Units & worlds.
+- **Music:** an octave lower, darker and grander, with choir and low brass, and no hi-hats.
+- **Late game:** from 15 minutes, motherships lose hull at an accelerating rate, so every match ends.
+
+## What's new in 1.3
+
+- **Races play differently.** Each race has a trait and a unique Tier 3 unit:
+
+  | Race | Trait | Unique unit |
+  |---|---|---|
+  | Terra | 18% less damage taken | Bulwark: heals and empowers nearby ships |
+  | Acidus | Hits leave acid damage over time | Spore Carrier: gas clouds that slow and burn |
+  | Gemma | Reflects 12% of damage taken | Prism Lance: wide gamma beam |
+  | Electrum | 20% of hits chain to a nearby enemy | Dynamo: +60% speed surge for nearby ships |
+  | Vulcania | Ships burst on death, hurting enemies only | Magma Crawler: lava trail |
+  | Procella | 15% faster ships | Tempest: storm that cuts enemy damage by 60% |
+  | Gelida | Hits slow targets by 22% | Glacier Wright: ice walls that block shots |
+  | Arida | Units cost 6% less | Drone Mother: launches drone swarms |
+
+- **Tier 3** (now 800 alloy) also gives +15% range, except to cannon bombers and unique units.
+- **Veteran ranks:** ships earn rank from kills (5 ranks, up to double damage), show chevrons, get names, and are worth bigger bounties.
+- Race traits were tuned with round-robin fleet battles between every pair of races.
 
 ## What's new in 1.2
 
@@ -55,6 +104,7 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 | Pick ships | Shift-click or Shift-drag (phone: Select, then drag); `G` toggles select mode |
 | Detachments | `5`–`9` |
 | Mothership Shield / Cloak | Select mothership, then `Q` / `W` |
+| Automatic volleys | `A` |
 | Event log | `J` |
 | Jump to last alert | `L` |
 | Controls overlay | `?` |

@@ -13,7 +13,7 @@ function cracks(x,rn,n,x0,x1,y0,y1,A,w=.9){x.save();x.shadowColor=css(A);x.shado
 function zig(x,x1,y1,x2,y2,rn,A,w=.8,seg=6){x.save();x.shadowColor=css(A);x.shadowBlur=6;x.strokeStyle=css(mixc(A,[255,255,255],.6));x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);
   for(let i=1;i<seg;i++){const t=i/seg,nx=-(y2-y1),ny=x2-x1,l=Math.hypot(nx,ny)||1,o=(rn()-.5)*l*.18;x.lineTo(x1+(x2-x1)*t+nx/l*o,y1+(y2-y1)*t+ny/l*o)}x.lineTo(x2,y2);x.stroke();x.restore()}
 function grad(x,P,w,mid=.5){const g=x.createLinearGradient(0,-w,0,w);g.addColorStop(0,css(P.dark));g.addColorStop(mid*.45,css(P.hull));g.addColorStop(mid,css(P.light));g.addColorStop(mid+.18,css(P.hull));g.addColorStop(1,css(P.dark));return g}
-function fillG(x,pts,P,w,mid){pth(x,pts);x.fillStyle=grad(x,P,w,mid);x.fill();x.strokeStyle='rgba(0,0,0,.55)';x.lineWidth=.7;x.stroke()}
+function fillG(x,pts,P,w,mid){pth(x,pts);x.fillStyle=grad(x,P,w,mid);x.fill();x.strokeStyle='rgba(0,0,0,.28)';x.lineWidth=.7;x.stroke()}
 function eng2(x,px,py,r,E){const g=x.createRadialGradient(px,py,0,px,py,r*1.6);g.addColorStop(0,'#fff');g.addColorStop(.35,css(E));g.addColorStop(1,css(E,0));x.fillStyle=g;x.beginPath();x.ellipse(px,py,r*.8,r*1.4,0,0,TAU);x.fill()}
 const RP=n=>RACES[n].pal;
 
@@ -30,7 +30,7 @@ function arida(x,type,P,A){const E=P.eng;
   else if(type==='flak'){sandFill(x,sym([[44,0],[30,-16],[-30,-16],[-44,0]]),P,16,A);for(const [tx,ty] of[[14,-8],[14,8],[-14,-8],[-14,8]]){x.fillStyle=css(P.dark);x.beginPath();x.arc(tx,ty,6.5,0,TAU);x.fill();const g=x.createRadialGradient(tx-2,ty-2,0,tx,ty,6);g.addColorStop(0,'#fff3c4');g.addColorStop(1,css(P.hull));x.fillStyle=g;x.beginPath();x.arc(tx,ty,5,0,TAU);x.fill();x.strokeStyle=css(A);x.lineWidth=.8;x.stroke()}
     x.fillStyle=css(A);x.fillRect(-30,-1,60,2);eng2(x,-44,-6,3.5,E);eng2(x,-44,6,3.5,E)}
   else if(type==='bomber'){sail(x,-6,-10,-40,-12,-34,-44,P,A);sail(x,-6,10,-40,12,-34,44,P,A);sandFill(x,sym([[10,0],[0,-14],[-44,-14],[-50,-8]]),P,14,A);
-    x.fillStyle=grad(x,P,4,.4);x.fillRect(0,-4,52,8);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=.6;x.strokeRect(0,-4,52,8);x.fillStyle=css(P.dark);for(let i=6;i<50;i+=9)x.fillRect(i,-4.6,2.4,9.2);x.fillStyle=css(A);x.fillRect(4,-1,44,2);sun(x,50,0,2.6);sun(x,-22,0,4.4);eng2(x,-50,0,4.2,E)}
+    x.fillStyle=grad(x,P,4,.4);x.fillRect(0,-4,52,8);x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=.6;x.strokeRect(0,-4,52,8);x.fillStyle=css(P.dark);for(let i=6;i<50;i+=9)x.fillRect(i,-4.6,2.4,9.2);x.fillStyle=css(A);x.fillRect(4,-1,44,2);sun(x,50,0,2.6);sun(x,-22,0,4.4);eng2(x,-50,0,4.2,E)}
   else{for(const s of[-1,1]){sail(x,30,8*s,-20,10*s,-4,40*s,P,A);sail(x,-10,12*s,-46,12*s,-40,36*s,P,A)}sandFill(x,sym([[52,0],[36,-12],[-40,-18],[-50,-12]]),P,18,A);
     for(let k=0;k<4;k++){const h=15-k*3.6,l=40-k*9;pth(x,sym([[l-6,0],[l-12,-h],[-l*.9,-h],[-l*.9-4,0]]));x.fillStyle=grad(x,P,h,.38+k*.04);x.fill();x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=.5;x.stroke()}
     x.fillStyle=css(A);for(const s of[-1,1])x.fillRect(-44,s*16-1,82,1.6);sun(x,-2,0,6);for(const y of[-9,-3,3,9])eng2(x,-50,y,3,E)}}
@@ -52,14 +52,14 @@ function electrum(x,type,P,A){const E=P.eng,rn=srng(type.length*311+5);
   if(type==='fighter'){fillG(x,sym([[52,0],[24,-6],[-20,-30],[-34,-30],[-24,-7],[-44,-5]]),P,30,.48);x.strokeStyle=css(P.trim);x.lineWidth=1.4;x.beginPath();x.ellipse(-6,0,8,20,0,0,TAU);x.stroke();tball(x,24,0,3.2,P,A);zig(x,-24,-26,-24,26,rn,A,.6,7);eng2(x,-44,0,3.6,E)}
   else if(type==='cruiser'){fillG(x,sym([[52,0],[46,-6],[30,-10],[-38,-11],[-50,-8]]),P,11,.45);for(let i=-30;i<=26;i+=11)coil(x,i,10.5,P,A);tball(x,40,0,4,P,A);tball(x,-40,0,3.4,P,A);zig(x,40,0,-40,0,rn,A,.7,10);for(const y of[-6,0,6])eng2(x,-50,y,3,E)}
   else if(type==='flak'){x.beginPath();x.arc(0,0,22,0,TAU);x.fillStyle=grad(x,P,22,.45);x.fill();x.strokeStyle=css(P.trim);x.lineWidth=2;x.stroke();for(let i=0;i<6;i++){const a=i*TAU/6;tball(x,Math.cos(a)*24,Math.sin(a)*24,3.6,P,A)}tball(x,0,0,8,P,A);for(let i=0;i<3;i++){const a=i*TAU/3+.5;zig(x,0,0,Math.cos(a)*24,Math.sin(a)*24,rn,A,.6,5)}}
-  else if(type==='bomber'){for(const s of[-1,1]){x.fillStyle=grad(x,P,3,.4);x.fillRect(-10,s*7-2.2,62,4.4);x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=.5;x.strokeRect(-10,s*7-2.2,62,4.4)}
+  else if(type==='bomber'){for(const s of[-1,1]){x.fillStyle=grad(x,P,3,.4);x.fillRect(-10,s*7-2.2,62,4.4);x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=.5;x.strokeRect(-10,s*7-2.2,62,4.4)}
     fillG(x,sym([[6,0],[-6,-16],[-40,-20],[-50,-10]]),P,20,.45);coil(x,-20,14,P,A);coil(x,-32,15,P,A);x.save();x.globalCompositeOperation='lighter';x.strokeStyle=css(A,.7);x.lineWidth=1.6;x.beginPath();x.moveTo(-6,0);x.lineTo(52,0);x.stroke();x.restore();zig(x,-6,-7,50,7,rn,A,.6,8);zig(x,-6,7,50,-7,rn,A,.6,8);tball(x,-12,0,5,P,A);eng2(x,-50,0,4.4,E)}
   else{fillG(x,sym([[52,0],[42,-10],[20,-18],[-36,-19],[-50,-12]]),P,19,.45);for(let i=-34;i<=30;i+=9)coil(x,i,17,P,A);x.beginPath();x.arc(-4,0,13,0,TAU);x.fillStyle=grad(x,P,13,.4);x.fill();x.strokeStyle=css(P.trim);x.lineWidth=1.4;x.stroke();tball(x,-4,0,7,P,A);for(const [px,py] of[[38,0],[18,-14],[18,14],[-30,-15],[-30,15]])tball(x,px,py,3.2,P,A);
     for(const [px,py] of[[18,-14],[18,14],[-30,-15],[-30,15],[38,0]])zig(x,-4,0,px,py,rn,A,.6,5);for(const y of[-10,-3,3,10])eng2(x,-50,y,3,E)}}
 
 /* ---------- VULCANIA: basalt hulls split by magma ---------- */
 function basalt(x,pts,P,w,rn){pth(x,pts);const g=x.createLinearGradient(0,-w,0,w);g.addColorStop(0,css(P.dark));g.addColorStop(.4,css(P.light));g.addColorStop(.55,css(P.hull));g.addColorStop(1,css(P.dark));x.fillStyle=g;x.fill();
-  x.save();pth(x,pts);x.clip();for(let i=0;i<60;i++){x.fillStyle=rn()<.5?'rgba(0,0,0,.35)':'rgba(255,255,255,.07)';x.beginPath();x.arc((rn()-.5)*100,(rn()-.5)*w*2,.6+rn()*2,0,TAU);x.fill()}x.restore();x.strokeStyle='rgba(0,0,0,.8)';x.lineWidth=.9;pth(x,pts);x.stroke()}
+  x.save();pth(x,pts);x.clip();for(let i=0;i<60;i++){x.fillStyle=rn()<.5?'rgba(0,0,0,.35)':'rgba(255,255,255,.07)';x.beginPath();x.arc((rn()-.5)*100,(rn()-.5)*w*2,.6+rn()*2,0,TAU);x.fill()}x.restore();x.strokeStyle='rgba(0,0,0,.38)';x.lineWidth=.9;pth(x,pts);x.stroke()}
 function vulcania(x,type,P,A){const E=P.eng,rn=srng(type.length*733+9),L=[255,120,40];
   if(type==='fighter'){basalt(x,rough(sym([[52,0],[10,-10],[-24,-30],[-38,-26],[-30,-8],[-44,-5]]),1,rn,1),P,30,rn);cracks(x,rn,5,-30,30,-14,14,L);core(x,8,0,7,L,.8);eng2(x,-44,0,4,E)}
   else if(type==='cruiser'){basalt(x,rough(sym([[52,0],[40,-10],[0,-14],[-40,-13],[-50,-8]]),1,rn,2),P,14,rn);for(let i=-30;i<=30;i+=15)for(const s of[-1,1]){x.fillStyle='#120c0a';x.beginPath();x.arc(i,s*8,2.6,0,TAU);x.fill();core(x,i,s*8,3.4,L,.85)}cracks(x,rn,8,-40,40,-10,10,L);for(const y of[-6,0,6])eng2(x,-50,y,3.2,E)}
@@ -69,7 +69,7 @@ function vulcania(x,type,P,A){const E=P.eng,rn=srng(type.length*733+9),L=[255,12
 
 /* ---------- PROCELLA: storm-slate crescent blades, lightning chevrons ---------- */
 function blade(x,px,py,len,dir,P,A){x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px-len*.2,py+dir*len*.9,px-len*.95,py+dir*len*.55);x.quadraticCurveTo(px-len*.45,py+dir*len*.35,px-len*.35,py+dir*2);x.closePath();
-  const g=x.createLinearGradient(px,py,px-len,py+dir*len*.6);g.addColorStop(0,css(P.light));g.addColorStop(1,css(P.dark));x.fillStyle=g;x.fill();x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=.6;x.stroke();
+  const g=x.createLinearGradient(px,py,px-len,py+dir*len*.6);g.addColorStop(0,css(P.light));g.addColorStop(1,css(P.dark));x.fillStyle=g;x.fill();x.strokeStyle='rgba(0,0,0,.3)';x.lineWidth=.6;x.stroke();
   x.strokeStyle=css(P.trim,.9);x.lineWidth=1;x.beginPath();x.moveTo(px-len*.2,py+dir*len*.5);x.quadraticCurveTo(px-len*.5,py+dir*len*.62,px-len*.85,py+dir*len*.55);x.stroke()}
 function chev(x,px,w,P){x.fillStyle=css(P.trim);x.beginPath();x.moveTo(px+4,0);x.lineTo(px-2,-w);x.lineTo(px-5,-w);x.lineTo(px+1,0);x.lineTo(px-5,w);x.lineTo(px-2,w);x.closePath();x.fill()}
 function turbine(x,px,py,r,P,A){x.fillStyle=css(P.dark);x.beginPath();x.arc(px,py,r,0,TAU);x.fill();x.strokeStyle=css(P.light,.8);x.lineWidth=.6;for(let i=0;i<8;i++){const a=i*TAU/8;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a+.6)*r*.7,py+Math.sin(a+.6)*r*.7,px+Math.cos(a)*r,py+Math.sin(a)*r);x.stroke()}core(x,px,py,r*.7,A,.6)}
