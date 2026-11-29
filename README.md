@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.4.2**
+**Version 1.5**
 
 ## Play
 
@@ -13,6 +13,35 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.5
+
+- **Stronger unique units:** about 40% more hull, much higher damage and faster abilities:
+  - Bulwark heals 32/s.
+  - Spore Carrier every 40 s; Tempest every 36 s; Glacier Wright every 36 s.
+  - Dynamo surges every 30 s for 10 s.
+  - Drone Mother launches 12 drones every 25 s.
+  - Prism Lance hits for 220 at range 680.
+- **Faster battles:** every ship moves 1.5× faster than in 1.4.2 (motherships included).
+- **Epic ship rendering:** a rim light that stays on the sun side as ships turn, engine light ribbons in each race's colour, pulsing reactor cores, blinking running lights, a glowing keel at Tier 2+, a lit prow at Tier 3+ and gold at Tier 4, a gold halo on veterans, sparks on heavy hits, and race signatures (Gelida frost, Vulcania embers, Electrum arcs, Gemma glints, Procella wind streaks, Acidus drips, Arida dust, Terra searchlights). These switch off automatically in very heavy battles.
+- **Ally orders** (`K`, or Ally orders in the top-right panel, when you have AI allies): pick one ally, then **Defend** or **Attack** a spot you click, **Follow** one of your squads, or **Release** it. It sends its main fleet and keeps its home-defence squad; it pulls back if its mothership drops below 35% hull. Orders show as flags on the map.
+- **AI production fixed:** AI worlds now put ships first, researching or saving for a tier only with a real fleet and no enemy close.
+- **Late-game income:** from 8 minutes, every home planet's output rises to 14 alloy/s (it had fallen to 7), so worlds that lost their mines can still fight.
+- **Race balance** (re-tuned for the faster ships): Terra 25% less damage; Acidus acid 2.6/s and Spore gas 8/s; Gemma reflects 24% and Prism Lance winds up in 0.9 s; Electrum chains 40% of hits; Vulcania bursts for 9% of hull; Procella 10% faster; Gelida slows by 20%; Arida builds 80% faster and its drones live 30 s. Win rates across the last four round robins (112 duels per race each) varied from run to run, between about 38% and 68%; no race stayed on top or at the bottom.
+- **Superweapons evened out:** Prism Beam 150 damage and narrower; Drone Swarm opens with a warp blast and brings 24 drones; Freeze Field deals 120; Orbital Bombardment and Meteor Strike warn for less time (0.9 s and 1.2 s).
+- **Superweapon targeting preview:** while aiming, the blast area follows the cursor and every enemy it would hit is ringed, with a count.
+- **Grander ascension:** a flash and fanfare on reaching Tier 4, a brighter halo, light rays and a larger crown. Each superweapon has its own sound.
+- **Smarter AI:** every AI style now reaches Tier 3 and Tier 4 eventually; AI research starts earlier and keeps pace; AI motherships escort their main squad late in the battle.
+- **Battle report** after every match: each world's ships built, kills, losses, tier, research and superweapon use, plus a fleet-size timeline.
+- **Home menu:** Quick battle (one click with your last setup), a three-card briefing for the chosen race (trait, unique unit, superweapon), a battle summary above Launch, and a "New" strip.
+- **Colour-blind colours** (Settings): a palette that stays distinct for common colour-vision deficiencies.
+- **Phone:** slimmer command bar and research panel.
+- **Performance:** quality drops one step automatically during very heavy battles and returns when they ease.
+- **Fixes and security:**
+  - Fixed a crash when a ship selection was emptied by losses.
+  - A superweapon aim now cancels when you select something else.
+  - A cancelled build refunds what you actually paid.
+  - The page's security policy now allows only the game's own script (by hash), not any inline script.
 
 ## What's new in 1.4.2
 
@@ -114,6 +143,9 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 | Pick ships | Shift-click or Shift-drag (phone: Select, then drag); `G` toggles select mode |
 | Detachments | `5`–`9` |
 | Mothership Shield / Cloak | Select mothership, then `Q` / `W` |
+| Mothership escort | Select mothership, then `E` (cycles squads) |
+| Ally orders | `K` |
+| Superweapon (Tier 4) | Select mothership, `R`, then click the target (`Esc` cancels) |
 | Automatic volleys | `A` |
 | Event log | `J` |
 | Jump to last alert | `L` |

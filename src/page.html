@@ -200,6 +200,11 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .compact .bc{left:calc(var(--mm,120px) + 1em);right:max(6.2em,calc(env(safe-area-inset-right) + 6.2em));transform:none;width:auto;bottom:.4em;padding:.35em}
 .compact .tabs{display:flex;overflow-x:auto;scrollbar-width:none}.compact .tabs::-webkit-scrollbar{display:none}.compact .tab{flex:0 0 auto;min-width:6.6em;min-height:2.6em!important}
 .compact .acts{display:flex;overflow-x:auto;scrollbar-width:none;gap:.3em}.compact .acts::-webkit-scrollbar{display:none}.compact .act{flex:0 0 auto;min-width:3.7em;min-height:2.7em!important}.compact .acts p{flex:0 0 100%;font-size:.85em!important}.compact .acts .sep{flex:0 0 .3em}
+.compact .acts p{display:none}
+.compact .resp{max-height:9.5em}
+.compact .rrow{font-size:.74em}
+.compact .rnote{display:none}
+.compact #bld{max-height:calc(100dvh - 9em);overflow:auto}
 .compact .status{font-size:.78em;margin-top:.25em;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.compact .tl{align-items:flex-start}.compact .tl small{font-size:.65em}
 .compact .bldtog{display:block;position:absolute;right:max(.4em,env(safe-area-inset-right));bottom:.4em;z-index:4;min-height:3.4em;min-width:4.8em;border-radius:.6em;background:linear-gradient(180deg,#24406a,#182b47);border:1px solid var(--ice);color:var(--ink);font-weight:700}
 .compact .bldtog.idle{box-shadow:0 0 0 2px #ffd27f,0 0 18px rgba(255,210,127,.5)}
@@ -227,7 +232,24 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .rechist table{font-size:13px}
 @media(max-width:900px){.rec{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 4px;text-align:left!important}}
-.endc{max-width:40em!important}
+.qsum{margin:.2em 0 0;color:#cdb98e;font-size:.9em;letter-spacing:.02em;min-height:1.2em}
+.news{display:flex;flex-wrap:wrap;gap:.5em 1.4em;align-items:center;margin:1.2em 0 .2em;padding:.7em 1em;border:1px solid var(--hair);border-radius:14px;background:linear-gradient(90deg,rgba(60,44,16,.45),rgba(12,16,26,.6));font-size:.9em;color:#d7dde6}
+.news b{font-family:Cinzel,serif;color:#1a1206;background:var(--gild);padding:.1em .6em;border-radius:6px;letter-spacing:.08em}
+.news span::before{content:'◆';color:#e8c47a;margin-right:.45em;font-size:.7em;vertical-align:.1em}
+.rbrief{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:.6em;margin-top:.8em}
+.rbrief>div{border:1px solid var(--hair);border-radius:12px;padding:.6em .8em;background:rgba(10,14,22,.55)}
+.rbrief h4{margin:0 0 .25em;font-family:Cinzel,serif;font-size:.8em;letter-spacing:.08em;color:#e8c47a;text-transform:uppercase}
+.rbrief b{color:var(--ink)}.rbrief p{margin:0;font-size:.88em;color:#c4cfdc;line-height:1.4}
+.lsum{margin:.8em 0 .4em;color:#cdb98e;font-size:.92em}
+.allyb{width:100%;margin-top:.45em;font-size:.85em!important;border-color:var(--hair)!important;color:#f1d79e}
+.allyp{margin-top:.35em;display:grid;gap:.35em;font-size:.82em}
+.allyp .ar{display:flex;flex-wrap:wrap;gap:.3em}.allyp button{flex:1 1 auto;padding:.3em .45em!important;font-size:1em!important}
+.allyp button.on{border-color:rgba(245,206,130,.8);color:#ffe4a8}
+.allyp small{color:#9fb0c4}.allyp .fl{align-self:center;color:#9fb0c4;margin-right:.2em}.allyp i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em}
+.step h2 i{background:var(--gild)!important;color:#1a1206!important;box-shadow:0 0 12px rgba(240,200,120,.3)}
+#home .launch{margin-top:1.4em}
+.endc{max-width:46em!important;max-height:92dvh;overflow:auto}
+.estats{margin:.6em 0;text-align:left}.estats summary{cursor:pointer;color:#f1d79e;font-family:Cinzel,serif;letter-spacing:.05em}.estats table{width:100%;font-size:.82em;border-collapse:collapse}.estats th,.estats td{padding:.25em .4em;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;white-space:nowrap}.estats td i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em;vertical-align:-.05em}.tline{width:100%;height:9em;display:block;margin:.2em 0 .6em}.tl2{margin:.4em 0 0;color:#9fb0c4;font-size:.8em}
 .endtop{display:flex;gap:1.2em;align-items:center}
 .grade{font:800 6.5em/1 "Saira Condensed",sans-serif;color:var(--g);text-shadow:0 0 .25em var(--g),0 0 .8em var(--g);min-width:1em;text-align:center}
 .cr{font-size:1.1em}.cr b{font-size:1.3em;color:#fff}
@@ -262,22 +284,25 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.4.2</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.5</span>
       <h1>Mothership Command</h1>
       <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
-      <div class="menu"><button class="go" type="button" id="playbtn">Play</button><button type="button" data-go="tutorial">How to play</button><button type="button" data-go="about">Units &amp; worlds</button><button type="button" class="openset">Settings</button></div>
+      <p class="qsum" id="qsum"></p>
+      <div class="menu"><button class="go" type="button" id="quickbtn" title="Start a battle right away with your last world, mode and difficulty">Quick battle</button><button type="button" id="playbtn">Choose battle</button><button type="button" data-go="tutorial">How to play</button><button type="button" data-go="about">Units &amp; worlds</button><button type="button" class="openset">Settings</button></div>
     </div></div>
     <span class="live">Live AI battle</span>
   </div>
+  <div class="wrap"><div class="news"><b>New</b><span>Tier 4: ascend your mothership and unleash your race's superweapon</span><span>Research tree: nine upgrades, choose your path</span><span>Command your AI allies, faster battles and richer ship visuals</span><span>Stronger unique units, battle reports and a colour-blind palette</span></div></div>
   <div class="wrap">
     <div class="launch" id="launch">
-      <div class="step"><h2 id="racesH"><i>1</i>Choose your world</h2><div class="rstrip" id="races"></div><p id="racenote" class="rnote"></p></div>
+      <div class="step"><h2 id="racesH"><i>1</i>Choose your world</h2><div class="rstrip" id="races"></div><div id="racenote" class="rbrief"></div></div>
       <div class="step two"><h2 id="modesH"><i>2</i>Battle</h2>
         <div class="seg big" id="modeseg" role="radiogroup" aria-label="Game mode"><button type="button" data-pm="1v1" role="radio">1v1</button><button type="button" data-pm="ffa" role="radio">All Worlds at War</button><button type="button" data-pm="custom" role="radio">Custom</button></div>
         <p class="mdesc" id="mdesc"></p>
         <div class="custom" id="customBox" hidden></div>
         <div class="row"><div class="stepper" id="ffaRow"><span>Worlds</span><button type="button" id="nm" aria-label="Fewer worlds">−</button><b id="nv">4</b><button type="button" id="np" aria-label="More worlds">+</button></div>
           <div class="diff"><span>Difficulty</span><div class="seg" id="diffseg"></div></div></div>
+        <p class="lsum" id="lsum"></p>
         <button class="go launchbtn" type="button" id="launchbtn">Launch battle</button>
       </div>
     </div>
@@ -297,12 +322,13 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <p class="lead">Learn these and you're ready for your first match.</p>
   <ol class="steps">
     <li><b>Win by destroying the enemy mothership</b><p>Each world has a home planet and a mothership. When a mothership falls, that world is out. After 8 minutes, sudden death begins and motherships take 50% more damage. From 15 minutes, reactor strain drains every mothership's hull faster and faster, so every war ends.</p></li>
-    <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 5 per second over the first six minutes, so you must expand. Supply limits fleet size (up to 500): claiming mines, building colonies and upgrading tiers raise your limit. Mines are not endless: each holds 4,500 alloy (Aurum 14,000), shown by the bar above it. A depleted mine still gives supply but no alloy.</p></li>
+    <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 7 per second over the first six minutes, so you must expand; from 8 minutes it rises to 14 per second. Supply limits fleet size (up to 500): claiming mines, building colonies and upgrading tiers raise your limit. Mines are not endless: each holds 4,500 alloy (Aurum 14,000), shown by the bar above it. A depleted mine still gives supply but no alloy.</p></li>
     <li><b>Your mothership</b><p>It repairs every friendly ship within 620 and fires a long-range main gun (range 950) as well as missiles, so bring it into battle. Select it and press <kbd>Q</kbd> for <b>Shield</b>: for 30 s it and every ship within 700 take half damage (recharge 90 s). Press <kbd>W</kbd> for <b>Cloak</b>: for 60 s it and ships within 700 cannot be seen or targeted (recharge 150 s); a ship that fires reveals itself, and the mothership holds fire while cloaked. It self-repairs its hull (12 per second), moving or not, whenever it hasn't been hit for 4 s, until reactor strain begins at 15 minutes. Press <kbd>E</kbd> to make it <b>escort</b> a squad: it follows 300 behind that squad's line (press again to cycle squads or release it).</p></li>
     <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed. A colony on Aurum adds 4× colony alloy and a flat +80 supply. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
     <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Cannon Bombers, and Tier 3 (800 alloy) for the Flagship, your race's unique unit and +15% range. Each race has its own names and hulls for the same five roles.</p></li>
+    <li><b>Ally orders</b><p>When you have AI allies (Custom battles), press <kbd>K</kbd> or open <b>Ally orders</b> in the top-right panel. Pick one ally, then <b>Defend</b> or <b>Attack</b> and click a spot on the map, <b>Follow</b> one of your squads, or <b>Release</b> it to its own plan. It sends its main fleet and keeps its home-defence squad, and it pulls back if its mothership falls below 35% hull.</p></li>
     <li><b>Research</b><p>Under the tier button in the Production panel, open <b>Research</b>. Research runs one step at a time, in order, alongside production. In rows with three options (Attack, Defense or Speed +5%) you choose one. Other steps: mothership hull +5% (twice), unit cost −10%, Tier 1 range +10%, Tier 2 range +10% and Tier 3 attack +10%. AI worlds research too.</p></li>
-    <li><b>Tier 4: the Ascended Mothership</b><p>After Tier 3, ascend the mothership (1,500 alloy, 45 s): +50% hull and your race's superweapon. Select the mothership, press <kbd>R</kbd>, then click a target within 2,600. It recharges in 90 s. Terra: Orbital Bombardment. Arida: Drone Swarm. Acidus: Corrosion Cloud. Gemma: Prism Beam. Electrum: EMP Pulse. Vulcania: Meteor Strike. Procella: Hurricane. Gelida: Freeze Field. Bombardments and meteors show a red warning circle first, so fleets can dodge.</p></li>
+    <li><b>Tier 4: the Ascended Mothership</b><p>After Tier 3, ascend the mothership (1,500 alloy, 45 s): +50% hull and your race's superweapon. Select the mothership, press <kbd>R</kbd>, then click a target within 2,600: the blast area follows your cursor and every enemy it would hit is ringed. It recharges in 90 s. Terra: Orbital Bombardment. Arida: Drone Swarm. Acidus: Corrosion Cloud. Gemma: Prism Beam. Electrum: EMP Pulse. Vulcania: Meteor Strike. Procella: Hurricane. Gelida: Freeze Field. Bombardments and meteors show a red warning circle first, so fleets can dodge.</p></li>
     <li><b>Races and unique units</b><p>Every world plays differently. Each race has a trait (for example Terra's tougher hulls or Procella's faster ships) and a unique Tier 3 unit, such as Terra's healing Bulwark, Gemma's gamma-beam Prism Lance or Arida's Drone Mother. Build as many as your supply allows; their healing, gas and lava effects don't stack on the same ship. Your race's trait and unit are shown when you choose your world; the full list is under Units &amp; worlds.</p></li>
     <li><b>Tier 3 and veterans</b><p>Reaching Tier 3 gives your ships 15% more range (not cannon bombers or unique units). Ships also earn rank from kills: points are 1 for a fighter or drone, 2 for flak, 3 for a cruiser or bomber, 5 for a unique unit and 6 for a flagship. Ranks come at 3, 8, 15, 25 and 40 points, each adding 20% damage (double at rank 5, an Ace). Ranked ships show chevrons and earn a name at rank 3. Destroying a veteran pays a bigger bounty.</p></li>
     <li><b>Cannon bombers</b><p>Like field cannon in a line battle, a Cannon Bomber aims for a moment (watch for the dashed line), then fires a long shot down its line of sight. Every enemy ship on that line is destroyed outright; motherships and colonies only take damage. It reloads for about 8.5 seconds and costs 250 alloy, so protect it with fighters. Meet it face-on with a Line: the shot crosses only one ship.</p></li>
@@ -376,6 +402,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="srow"><label>Edge scrolling</label><div class="seg" id="edgeseg"></div></div>
   <div class="srow"><label>Fog of war</label><div class="seg" id="fogseg"></div></div>
   <div class="srow"><label>Galactic events</label><div class="seg" id="evseg"></div></div>
+  <div class="srow"><label>Colour-blind colours</label><div class="seg" id="cbseg"></div></div>
   <p style="color:var(--mut);font-size:14px">Difficulty, claim time and graphics quality apply from the next match.</p>
   <div class="srow"><label>Service record</label><div><button type="button" id="resetrec">Reset rating and history</button></div></div>
   <div class="menu" style="margin-top:12px"><button class="go" type="button" id="setclose">Done</button></div>
@@ -399,6 +426,8 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
     <div class="hud tr">
       <div class="btns"><button type="button" id="pause">Pause</button><button type="button" class="openset">Settings</button><button type="button" id="fs">Full screen</button><button type="button" id="quit">Menu</button></div>
       <div class="worlds" id="worlds"></div>
+      <button type="button" class="allyb" id="allyb" hidden title="Give orders to an AI ally (key: K)">Ally orders ▾</button>
+      <div class="allyp" id="allyp" hidden></div>
     </div>
     <div class="hud bc" id="cmd">
       <div class="tabs" id="tabs"></div>

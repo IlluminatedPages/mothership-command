@@ -243,7 +243,7 @@ function uniqEmblem(x,type,A){const rn=srng(type.length*71);x.save();
 function polish(cv,S,K,str){const d=Math.max(1,S*.012*str),x=cv.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);
   const t=cnv(S,S),tx=t.getContext('2d');
   // light rim (top-left)
-  tx.drawImage(cv,0,0);tx.globalCompositeOperation='destination-out';tx.drawImage(cv,d,d);tx.globalCompositeOperation='source-in';tx.fillStyle='rgba(255,246,226,.55)';tx.fillRect(0,0,S,S);
+  tx.drawImage(cv,0,0);tx.globalCompositeOperation='destination-out';tx.drawImage(cv,d,d);tx.globalCompositeOperation='source-in';tx.fillStyle='rgba(255,246,226,.25)';tx.fillRect(0,0,S,S);
   x.globalCompositeOperation='lighter';x.drawImage(t,0,0);
   // shadow rim (bottom-right)
   tx.globalCompositeOperation='source-over';tx.clearRect(0,0,S,S);tx.drawImage(cv,0,0);tx.globalCompositeOperation='destination-out';tx.drawImage(cv,-d,-d);tx.globalCompositeOperation='source-in';tx.fillStyle='rgba(0,0,0,.4)';tx.fillRect(0,0,S,S);

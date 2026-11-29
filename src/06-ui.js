@@ -12,15 +12,17 @@ function customUI(){const me=SET.race;CUSTOM.slots[0].race=me;const used=new Set
   $('launchbtn').disabled=PM==='custom'&&sides.size<2;saveCustom()}
 $('customBox').addEventListener('change',e=>{const r=e.target.closest('[data-cr]'),t=e.target.closest('[data-ct]');if(r)CUSTOM.slots[+r.dataset.cr].race=r.value;if(t)CUSTOM.slots[+t.dataset.ct].team=t.value==='s'?null:+t.value;customUI()});
 $('customBox').addEventListener('click',e=>{const x=e.target.closest('[data-cx]');if(x){CUSTOM.slots.splice(+x.dataset.cx,1);customUI();return}if(e.target.closest('#cadd')&&CUSTOM.slots.length<8){const r=WP.map(p=>p.name).find(n=>!CUSTOM.slots.some(o=>o.race===n)&&n!==SET.race);if(r)CUSTOM.slots.push({race:r,team:null});customUI()}});
-function pickMode(m){PM=m;for(const b of document.querySelectorAll('[data-pm]')){const on=b.dataset.pm===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}$('mdesc').textContent=MDESC[m];$('ffaRow').hidden=m!=='ffa';$('customBox').hidden=m!=='custom';$('launchbtn').disabled=false;if(m==='custom')customUI()}
+function pickMode(m){PM=m;setTimeout(battleSum,0);for(const b of document.querySelectorAll('[data-pm]')){const on=b.dataset.pm===m;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}$('mdesc').textContent=MDESC[m];$('ffaRow').hidden=m!=='ffa';$('customBox').hidden=m!=='custom';$('launchbtn').disabled=false;if(m==='custom')customUI()}
 $('modeseg').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(b)pickMode(b.dataset.pm)});pickMode('1v1');
 $('launchbtn').onclick=()=>{audio();startMatch(PM)};
 $('playbtn').onclick=()=>{audio();$('launch').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
-$('nm').onclick=()=>{ffaN=Math.max(3,ffaN-1);$('nv').textContent=ffaN};$('np').onclick=()=>{ffaN=Math.min(8,ffaN+1);$('nv').textContent=ffaN};
+$('quickbtn').onclick=()=>{audio();if(PM==='custom'&&$('launchbtn').disabled)pickMode('1v1');startMatch(PM)};
+function battleSum(){const md={'1v1':'1v1','ffa':`All Worlds at War · ${ffaN} worlds`,'custom':'Custom battle'}[PM]||PM;const t=`${SET.race} · ${md} · ${SET.diff} · events ${SET.events}${SET.fog?' · fog of war':''}`;$('lsum').textContent=t;$('qsum').textContent='Quick battle: '+t}
+$('nm').onclick=()=>{ffaN=Math.max(3,ffaN-1);$('nv').textContent=ffaN;battleSum()};$('np').onclick=()=>{ffaN=Math.min(8,ffaN+1);$('nv').textContent=ffaN;battleSum()};
 function segFill(id,opts,key,fmt){const el=$(id);el.innerHTML=opts.map(o=>`<button type="button" data-v="${o}" class="${SET[key]==o?'on':''}">${fmt?fmt(o):o}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;SET[key]=v;saveSet();sfx('click');refreshSet()}}
-function refreshSet(){segFill('diffseg',Object.keys(DIFF),'diff');segFill('diffseg2',Object.keys(DIFF),'diff');segFill('spdseg',[.75,1,1.25,1.5],'speed',v=>v+'×');segFill('qualseg',Object.keys(QUAL),'qual');
-  segFill('clmseg',[15,25,40,60],'claim',v=>v+' s');segFill('edgeseg',[true,false],'edge',v=>v?'On':'Off');segFill('fogseg',[false,true],'fog',v=>v?'On':'Off');segFill('evseg',['Off','Calm','Chaos'],'events',v=>v);$('vm').value=SET.music;$('vs').value=SET.sfx}
+function refreshSet(){setTimeout(()=>{try{battleSum()}catch(e){}},0);segFill('diffseg',Object.keys(DIFF),'diff');segFill('diffseg2',Object.keys(DIFF),'diff');segFill('spdseg',[.75,1,1.25,1.5],'speed',v=>v+'×');segFill('qualseg',Object.keys(QUAL),'qual');
+  segFill('clmseg',[15,25,40,60],'claim',v=>v+' s');segFill('edgeseg',[true,false],'edge',v=>v?'On':'Off');segFill('fogseg',[false,true],'fog',v=>v?'On':'Off');segFill('cbseg',[false,true],'cb',v=>v?'On':'Off');segFill('evseg',['Off','Calm','Chaos'],'events',v=>v);$('vm').value=SET.music;$('vs').value=SET.sfx}
 $('vm').oninput=e=>{SET.music=+e.target.value;applyVol();saveSet()};$('vs').oninput=e=>{SET.sfx=+e.target.value;applyVol();saveSet()};
 let wasPaused=false;
 document.querySelectorAll('.openset').forEach(b=>b.addEventListener('click',()=>{audio();refreshSet();if(G&&!G.over&&!G.demo){wasPaused=G.paused;G.paused=true}$('set').hidden=false;$('setclose').focus()}));
@@ -37,7 +39,7 @@ function msShot(k,race,col,skin,x,y,size,rot){const sp=msSprites(race,col,skin),
 let raceDone='';
 function races(){const key=SET.race+SET.sector+SET.qual+SET.skin;if(raceDone===key)return;raceDone=key;
   $('races').innerHTML=WP.map(p=>`<button type="button" class="pick race ${SET.race===p.name?'on':''}" data-race="${p.name}" style="--c:${p.col}" aria-pressed="${SET.race===p.name}" title="${RACES[p.name].t}"><canvas width="400" height="250"></canvas><span><i class="dot"></i>${p.name}</span><small>${RACES[p.name].d}</small></button>`).join('');
-  {const uq=U[RUNIQ[SET.race]];$('racenote').innerHTML=`<b style="color:var(--ink)">${RACES[SET.race].t}.</b> <b style="color:var(--ice)">Trait:</b> ${RTRAIT[SET.race]} <b style="color:var(--ice)">Unique Tier 3 unit:</b> ${uq.n}, ${uq.d.charAt(0).toLowerCase()+uq.d.slice(1)}`}
+  {const uq=U[RUNIQ[SET.race]],sw=SW[SET.race];$('racenote').innerHTML=`<div><h4>${esc(RACES[SET.race].t)}</h4><p><b>Trait.</b> ${esc(RTRAIT[SET.race])}</p></div><div><h4>Unique · Tier 3</h4><p><b>${esc(uq.n)}.</b> ${esc(uq.d)}</p></div><div><h4>Superweapon · Tier 4</h4><p><b>${esc(sw.n)}.</b> ${esc(sw.d)}</p></div>`}battleSum();
   setTimeout(()=>{for(const b of $('races').children){const k=b.querySelector('canvas'),r=b.dataset.race,p=WP.find(o=>o.name===r),sk=r==='Terra'?SET.skin:'Aegis';sceneBG(k,SET.sector);msShot(k,r,p.col,sk,120,125,170,.4);
     shipShot(k,'flag',r,p.col,sk,290,95,110,-.4);shipShot(k,'cruiser',r,p.col,sk,250,190,70,-.4);shipShot(k,'bomber',r,p.col,sk,345,170,48,-.4);shipShot(k,'fighter',r,p.col,sk,355,60,30,-.4);shipShot(k,'fighter',r,p.col,sk,375,85,30,-.4)}},20)}
 $('races').onclick=e=>{const b=e.target.closest('[data-race]');if(!b)return;SET.race=b.dataset.race;saveSet();raceDone='';races();modeText();if(PM==='custom')customUI()};
@@ -67,15 +69,15 @@ const flagTaken=w=>G.ships.some(s=>s.w===w.i&&s.type==='flag')||w.queue.some(q=>
 function canBuild(w,k){const u=U[k];if(!w.alive||!unlocked(w,k))return'locked';if(w.queue.length>=10)return'queue';if(supUsed(w)+u.sup>supCap(w))return'supply';if(w.alloy<costOf(w,k))return'alloy';return''}
 function build(k){const w=G&&G.worlds[0];if(!w||G.over)return;const why=canBuild(w,k);
   if(why){sfx('deny');if(why==='queue')note('The build queue is full (10).');else if(why==='supply')note('Not enough supply. Claim mines or upgrade your tier.');else if(why==='locked')note(`Upgrade to Tier ${U[k].t} to unlock ${uName(w,k)}.`);return}
-  w.alloy-=costOf(w,k);w.queue.push({type:k,sq:w.deploy,t:0});ui(true)}
+  const pc=costOf(w,k);w.alloy-=pc;w.queue.push({type:k,sq:w.deploy,t:0,c:pc});ui(true)}
 function tierUp(){const w=G.worlds[0],nt=w.tier+1;if(!TIERS[nt]||w.res||w.alloy<TIERS[nt].cost)return;w.alloy-=TIERS[nt].cost;w.res={tier:nt,t:0};sfx('uihi');note(`Researching Tier ${nt}…`);ui(true)}
-function select(v){if(!G||G.demo)return;G.sel=v;sfx(v==='ms'?'ms':'click');ui(true)}
+function select(v){if(!G||G.demo)return;if(v!=='ms')G.swAim=false;G.sel=v;sfx(v==='ms'?'ms':'click');ui(true)}
 function setForm(f){if(typeof G.sel!=='number')return;if(setFormation(G.worlds[0],G.sel,f)){sfx('form');note(`${G.worlds[0].sq[G.sel].n}: reforming into ${FORMS[f].n}…`)}ui(true)}
 function cycleEscort(){const w=G.worlds[0],m=w.ms,live=w.sq.map((q,i)=>q&&!q.dead?i:-1).filter(i=>i>=0),ord=[-1,...live],i=ord.indexOf(m.esc==null?-1:m.esc),nx=ord[(i+1)%ord.length];setEscort(w,nx);sfx('click');note(nx<0?'Mothership released: it holds position and takes move orders.':`Mothership escorting ${w.sq[nx].n}: it follows 300 behind the squad's line.`);ui(true)}
 function armSW(){const w=G.worlds[0],m=w.ms;if(w.tier<4){sfx('deny');note(`Reach Tier 4 to ascend the mothership and unlock ${SW[w.race].n}.`);return}if(m.swCd>0){sfx('deny');note(`${SW[w.race].n} recharging: ${Math.ceil(m.swCd)} s.`);return}G.swAim=!G.swAim;sfx('uihi');note(G.swAim?`${SW[w.race].n}: click a target within ${SWR} of the mothership (Esc to cancel).`:'Superweapon cancelled.');ui(true)}
 function ability(a){if(G.over)return;if(G.sel==='ms'&&(a==='brace'||a==='sw')){armSW();return}if(G.sel==='ms'&&(a==='burn'||a==='escort')){cycleEscort();return}if(G.sel==='ms'){const k=a==='volley'||a==='shield'?'shield':a==='rally'||a==='cloak'?'cloak':null;if(k){const m=G.worlds[0].ms;if(!msAbility(G.worlds[0],k)){sfx('deny');note(k==='shield'?(m.shieldT>0?'Shield is already up.':`Shield recharging: ${Math.ceil(m.shieldCd)} s.`):(m.cloakT>0?'Cloak is already active.':`Cloak recharging: ${Math.ceil(m.cloakCd)} s.`))}else callout(k==='shield'?'FLEET SHIELD UP':'CLOAK ENGAGED')}ui(true);return}if(typeof G.sel!=='number')return;useAb(G.worlds[0],G.sel,a);ui(true)}
 const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-function ui(force){if(!G||G.demo)return;const w=G.worlds[0],sel=G.sel;
+function ui(force){if(!G||G.demo)return;const w=G.worlds[0];let sel=G.sel;
   $('al').textContent=Math.floor(w.alloy);const own=G.mines.filter(m=>m.owner===0).length;if(G.warnT&&G.t-G.warnT<.6){G.warnT=0;callout('ENEMY ATTACK WAVE INBOUND')}$('rate').textContent=`+${(Math.round(incomeOf(w)*10)/10)}/s`;
   const su=supUsed(w),sc=supCap(w);$('sup').textContent=`${su}/${sc}`;$('sup').style.color=su>=sc?'#ffd27f':'';$('tierv').textContent=w.tier+(w.res?' → '+w.res.tier:'');
   renderLog();  $('mn').textContent=`${own}/${G.mines.length}`;$('tm').textContent=mmss(G.t);$('tm').style.color=G.t>ESC?'#ff8a7a':'';$('pause').textContent=COMPACT?(G.paused?'▶':'❚❚'):G.paused?'Resume':'Pause';$('bldtog').classList.toggle('idle',!!G.idlePulse&&G.t-G.idlePulse<4);$('msg').textContent=G.msgT<6?G.msg:'';
@@ -104,7 +106,7 @@ function ui(force){if(!G||G.demo)return;const w=G.worlds[0],sel=G.sel;
   const nt=w.tier+1,tb=$('tierb');
   if(w.res){tb.innerHTML=`Researching Tier ${w.res.tier}… ${Math.ceil(TIERS[w.res.tier].time-w.res.t)}s<i style="width:${w.res.t/TIERS[w.res.tier].time*100}%"></i>`;tb.disabled=true}
   else if(TIERS[nt]){tb.innerHTML=`${nt===4?'Ascend mothership (Tier 4)':'Upgrade to Tier '+nt} · ${TIERS[nt].cost} · ${TIERS[nt].time}s`;tb.disabled=w.alloy<TIERS[nt].cost||!w.alive}else{tb.textContent='Tier 4 · Mothership ascended';tb.disabled=true}
-  resUI(w,force);
+  resUI(w,force);allyUI(force);
   const sB=JSON.stringify([w.deploy,w.queue.map(q=>q.type+q.sq),w.tier,SET.skin,(w.rs||[]).length]);
   if(force||sB!==sigB){sigB=sB;
     $('dep').innerHTML='<span>Deploy to</span>'+SQN.map((n,i)=>`<button type="button" data-d="${i}" class="${w.deploy===i?'on':''}">${n}</button>`).join('');
@@ -119,7 +121,7 @@ $('acts').addEventListener('click',e=>{if(e.target.closest('[data-auto]')){toggl
 function buildCol(i){const w=G.worlds[0],m=G.mines[i];if(!m)return;if(w.alloy<colCost(m)){note(`A colony here costs ${colCost(m)} alloy.`);return}if(colonise(w,m)){sfx('build');note(`Building a colony on ${m.name}…`);sigC='';ui(true)}}
 $('units').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)build(b.dataset.u)});
 $('dep').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){G.worlds[0].deploy=+b.dataset.d;sfx('click');ui(true)}});
-$('queue').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const w=G.worlds[0],q=w.queue[+b.dataset.q];if(!q)return;w.alloy+=costOf(w,q.type);w.queue.splice(+b.dataset.q,1);ui(true)});
+$('queue').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const w=G.worlds[0],q=w.queue[+b.dataset.q];if(!q)return;w.alloy+=q.c!=null?q.c:costOf(w,q.type);w.queue.splice(+b.dataset.q,1);ui(true)});
 $('tierb').onclick=tierUp;
 $('pause').onclick=()=>{if(G&&!G.over){G.paused=!G.paused;ui(true)}};
 function toMenu(){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});G=null;show('home')}
@@ -145,7 +147,7 @@ function end(win){G.over=true;const w=G.worlds[0];sfx(win?'win':'lose');callout(
   $('ov').innerHTML=`<div class="card endc"><div class="endtop">${gr?`<div class="grade" style="--g:${GCOL[gr.g]}">${gr.g}</div>`:''}<div><h2>${win?'VICTORY':'DEFEAT'}</h2><p>${win?'Every enemy mothership has been destroyed.':'Your mothership was destroyed.'}</p>
     <p class="cr">Command Rating <b>${R0.after}</b> <span style="color:${R0.delta>=0?'#8ff0c4':'#ff8a7a'}">${sign}${R0.delta}</span> · ${rk}</p>${R0.rankUp?`<p class="rk">Promoted to ${rk}</p>`:R0.rankDown?`<p class="rk dn">Demoted to ${rk}</p>`:''}</div></div>
   ${gr?`<div class="gbars">${bars}<p class="gnote">Score ${Math.round(gr.score)}/100${gr.dm!==1?` · ${G.diffName} difficulty ×${gr.dm}`:''} · S 85+ · A 70+ · B 55+ · C below</p></div>`:''}
-  <p class="sm">Time ${mmss(G.t)} · Ships built ${w.built} · Lost ${w.lost} · Enemy destroyed ${w.kills} · Perfect volleys ${G.stats.perfect} · ${G.diffName}</p>
+  <p class="sm">Time ${mmss(G.t)} · Ships built ${w.built} · Lost ${w.lost} · Enemy destroyed ${w.kills} · Perfect volleys ${G.stats.perfect} · ${G.diffName}</p>${endStats()}
   <div class="row"><button class="go" type="button" id="again">Play again</button><button type="button" id="menu">Main menu</button></div></div>`;$('ov').hidden=false;
   if(R0.rankUp)setTimeout(()=>callout('PROMOTED: '+rk.toUpperCase()),1800);
   const mode=G.mode;$('again').onclick=()=>startMatch(mode);$('menu').onclick=toMenu;setTimeout(()=>$('again').focus(),30)}
@@ -187,7 +189,7 @@ function boxSelect(g,add){const a=toW(Math.min(g.sx,g.ex),Math.min(g.sy,g.ey)),b
   if(hyp(g.ex-g.sx,g.ey-g.sy)<8){const w=toW(g.sx,g.sy);let hit=null,hd=1e9;query(w.x,w.y,120,s=>{if(s.w!==0)return;const d=hyp(s.x-w.x,s.y-w.y);if(d<Math.max(U[s.type].len*.7,16/G.cam.z)&&d<hd){hd=d;hit=s}});pick=hit?[hit]:[]}
   let cur=add&&G.sel==='units'?(G.selU||[]):[];for(const s of pick){const i=cur.indexOf(s);if(i>=0&&pick.length===1)cur.splice(i,1);else if(i<0)cur.push(s)}
   if(cur.length){G.selU=cur;G.sel='units';sfx('click')}else if(!add){G.selU=null}ui(true)}
-function commit(g){const me=G.worlds[0];if(!me.alive||G.over)return;const x=cl(g.wx,-G.B+100,G.B-100),y=cl(g.wy,-G.B+100,G.B-100);if(G.swAim){G.swAim=false;fireSW(me,x,y);ui(true);return}
+function commit(g){const me=G.worlds[0];if(!me.alive||G.over)return;const x=cl(g.wx,-G.B+100,G.B-100),y=cl(g.wy,-G.B+100,G.B-100);if(G.swAim){G.swAim=false;fireSW(me,x,y);ui(true);return}if(G.allyAim){const a=G.allyAim;G.allyAim=null;if(giveOrder(a.i,a.k,x,y))G.ping={x,y,t:0};allyUI(true);return}
   if(G.sel==='units'){const sh=(G.selU||[]).filter(s=>s.hp>0);if(!sh.length)return;const c=centroid(sh),k=detach(me,sh,x,y,g.drag?g.f:Math.atan2(y-c.y,x-c.x));if(k<0){note(`You can have up to ${MAXDET} detachments.`);sfx('deny');return}me.sq[k].lockF=!!g.drag;G.selU=null;G.sel=k;note(`${sh.length} ship${sh.length>1?'s':''} detached as ${me.sq[k].n}.`)}
   else if(G.sel==='ms'){if(me.ms.esc>=0){me.ms.esc=-1;note('Mothership released from escort.')}me.ms.tx=x;me.ms.ty=y}else if(typeof G.sel==='number'){const q=me.sq[G.sel];if(q.brokenT>0){note(`${q.n} is broken and regrouping.`);return}
     q.x=x;q.y=y;if(g.drag){q.f=g.f;q.lockF=true}else q.lockF=false}else return;G.ping={x,y,t:0};sfx('click');ui(true)}
@@ -219,6 +221,7 @@ addEventListener('keydown',e=>{if(!G||G.demo||$('game').hidden||!$('set').hidden
   else if(k==='4'||k==='m'){const again=G.sel==='ms';select('ms');if(again)centerSel()}
   else if(k>='5'&&k<='9'){const v=+k-2,q=G.worlds[0].sq[v];if(q&&!q.dead){const again=G.sel===v;select(v);if(again)centerSel()}}
   else if(e.key==='Escape'&&G.swAim){G.swAim=false;note('Superweapon cancelled.');ui(true)}
+  else if(e.key==='Escape'&&G.allyAim){G.allyAim=null;note('Ally order cancelled.');allyUI(true)}
   else if(e.key==='Escape'){G.selU=null;G.boxMode=false;select(null)}
   else if(k==='g'){G.boxMode=!G.boxMode;ui(true)}
   else if(k==='j')toggleLog()
@@ -227,6 +230,7 @@ addEventListener('keydown',e=>{if(!G||G.demo||$('game').hidden||!$('set').hidden
   else if(k==='q')ability('volley');else if(k==='w')ability('rally');else if(k==='e')ability('burn');else if(k==='r')ability('brace');
   else if(k===' '){e.preventDefault();$('pause').click()}else if(k==='escape'){G.sel=null;gest=null;ui(true)}else if(k==='+'||k==='='){G.cam.z=cl(G.cam.z*1.2,.1,2.5)}else if(k==='-'){G.cam.z=cl(G.cam.z/1.2,.1,2.5)}
   else if(k==='b'&&String(G.sel).startsWith('mine'))buildCol(+String(G.sel).slice(4));
+  else if(k==='k'){allyToggle()}
   else if(k==='h'){const m=G.worlds[0].ms;G.cam.x=m.x;G.cam.y=m.y}else if(k==='l'&&G.lastAlert){G.cam.x=G.lastAlert.x;G.cam.y=G.lastAlert.y}else if(k==='?'||k==='/'||e.key==='F1'){e.preventDefault();$('keys').hidden=!$('keys').hidden}else if(k==='f')$('fs').click();
   if(e.key.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.key]=false});
@@ -235,7 +239,10 @@ addEventListener('keyup',e=>{keys[e.key]=false});
 let demoPending=false;
 let errN=0,errLast='',slowT=0,perfK=1;
 function reportErr(e){errN++;const m=(e&&e.message)||String(e);console.error(e);if(m!==errLast&&G&&!G.demo){errLast=m;try{note('Recovered from an error: '+m)}catch(_){}}}
-function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)/1000);last=now;try{frame(rdt)}catch(e){reportErr(e)}}
+let pfA=10,pfT=0;
+function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)/1000);last=now;const t0=performance.now();try{frame(rdt)}catch(e){reportErr(e)}
+  // v1.5: adaptive quality: drop one quality step during very heavy battles, restore when it eases (never saved)
+  if(G&&!G.demo){pfA=pfA*.95+(performance.now()-t0)*.05;if(!G.perfLow&&pfA>22&&G.ships.length>250){pfT+=rdt;if(pfT>3){G.perfLow=true;pfT=0}}else if(G.perfLow&&pfA<12){pfT+=rdt;if(pfT>8){G.perfLow=false;pfT=0}}else pfT=0}}
 function frame(rdt){time+=rdt;try{music()}catch(e){}
   if(rdt>=.045&&G&&!G.demo&&!G.paused){slowT+=rdt;if(slowT>3&&perfK>.35){perfK*=.6;slowT=0;note('Heavy battle: effects reduced to keep the game smooth.')}}else slowT=Math.max(0,slowT-rdt*.5);
   const gv=!$('game').hidden,hv=!$('home').hidden;
@@ -249,6 +256,31 @@ function frame(rdt){time+=rdt;try{music()}catch(e){}
       draw();if(G.restart)startDemo()}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.demo&&!G.over&&!G.paused&&!$('game').hidden){G.paused=true;G.autoPaused=true;note('Paused while the tab was hidden. Press Space to resume.')}});
 layoutHUD();hangar();renderRecord();
+/* v1.5 end-of-match summary: every world's record and a fleet-size timeline */
+function endStats(){const W=G.worlds,H=(G.hist||[]).concat([W.map(w=>w.alive?supUsed(w):0)]);
+  const rows=W.map(w=>`<tr><td><i style="background:${esc(w.col)}"></i>${esc(w.name)}${w.i===0?' (you)':''}</td><td>${esc(w.race)}</td><td>${w.alive?'Alive':'Destroyed'}</td><td>${w.built}</td><td>${w.kills}</td><td>${w.lost}</td><td>T${w.tier}</td><td>${(w.rs||[]).length}/${RESR.length}</td><td>${w.swN||0}</td></tr>`).join('');
+  let svg='';if(H.length>1){const mx=Math.max(20,...H.flat()),Wd=600,Ht=120;svg=`<svg class="tline" viewBox="0 0 ${Wd} ${Ht+16}" preserveAspectRatio="none" role="img" aria-label="Fleet size over time">`+
+    [.25,.5,.75,1].map(f=>`<line x1="0" x2="${Wd}" y1="${Ht-f*Ht}" y2="${Ht-f*Ht}" stroke="rgba(255,255,255,.08)"/>`).join('')+
+    W.map((w,j)=>`<polyline fill="none" stroke="${esc(w.col)}" stroke-width="${j===0?3:1.8}" stroke-linejoin="round" points="${H.map((h,k)=>`${(k/(H.length-1)*Wd).toFixed(1)},${(Ht-(h[j]||0)/mx*Ht+2).toFixed(1)}`).join(' ')}"/>`).join('')+
+    `<text x="0" y="${Ht+14}" fill="#9fb0c4" font-size="11">0:00</text><text x="${Wd}" y="${Ht+14}" fill="#9fb0c4" font-size="11" text-anchor="end">${mmss(G.t)}</text></svg>`}
+  return `<details class="estats" open><summary>Battle report</summary>${svg?'<p class="tl2">Fleet size (supply used) over time</p>'+svg:''}<div class="scroll"><table><thead><tr><th>World</th><th>Race</th><th>Status</th><th>Built</th><th>Kills</th><th>Lost</th><th>Tier</th><th>Research</th><th>Superweapon</th></tr></thead><tbody>${rows}</tbody></table></div></details>`}
+
+/* v1.5 ally orders panel (top right): pick one ally, then an order */
+let sigA='';
+function allyToggle(){if(!G||G.demo||!allies().length)return;const p=$('allyp');p.hidden=!p.hidden;sfx('click');allyUI(true)}
+function allyUI(force){const b=$('allyb'),p=$('allyp');if(!b||!G||G.demo)return;const al=allies();b.hidden=!al.length;if(!al.length){p.hidden=true;return}
+  if(G.allyPick==null||!allyOf(G.allyPick))G.allyPick=al[0].i;b.textContent=`Ally orders ${p.hidden?'▾':'▴'}`;if(p.hidden)return;
+  const w=G.worlds[G.allyPick],me=G.worlds[0],o=w.order,sig=JSON.stringify([al.map(a=>a.i+(a.order?a.order.k+a.order.sq:'')),G.allyPick,G.allyAim&&G.allyAim.k,me.sq.map(q=>q.dead?0:1)]);if(!force&&sig===sigA)return;sigA=sig;
+  p.innerHTML=`<div class="ar">${al.map(a=>`<button type="button" data-ap="${a.i}" class="${a.i===G.allyPick?'on':''}"><i style="background:${esc(a.col)}"></i>${esc(a.name)}</button>`).join('')}</div>
+   <small>${o?`Current: ${AORD[o.k]}${o.k==='follow'&&me.sq[o.sq]?' '+esc(me.sq[o.sq].n):''}`:'Current: its own plan'}</small>
+   <div class="ar"><button type="button" data-ao="defend" class="${G.allyAim&&G.allyAim.k==='defend'?'on':''}">Defend</button><button type="button" data-ao="attack" class="${G.allyAim&&G.allyAim.k==='attack'?'on':''}">Attack</button><button type="button" data-ao="release">Release</button></div>
+   <div class="ar"><span class="fl">Follow</span>${me.sq.map((q,k)=>q.dead||k>2?'':`<button type="button" data-af="${k}" class="${o&&o.k==='follow'&&o.sq===k?'on':''}">${esc(q.n)}</button>`).join('')}</div>`}
+$('allyb').addEventListener('click',allyToggle);
+$('allyp').addEventListener('click',e=>{if(!G)return;const p=e.target.closest('[data-ap]'),o=e.target.closest('[data-ao]'),f=e.target.closest('[data-af]');
+  if(p){G.allyPick=+p.dataset.ap;G.allyAim=null;sfx('click')}
+  else if(o){const k=o.dataset.ao;if(k==='release'){giveOrder(G.allyPick,'release');G.allyAim=null}else{G.allyAim={i:G.allyPick,k};G.swAim=false;note(`${AORD[k]}: click the spot on the map for ${G.worlds[G.allyPick].name} (Esc to cancel).`);sfx('uihi')}}
+  else if(f){giveOrder(G.allyPick,'follow',0,0,+f.dataset.af);G.allyAim=null}allyUI(true)});
+
 /* v1.5 research panel */
 let sigR='';
 function resUI(w,force){const rb=$('resb'),rp=$('resp');if(!rb)return;const row=resRow(w),L=w.lab;

@@ -29,9 +29,9 @@ function nz(t,dur,v,ft,f,f2,o,a=.004,q=1,dist=false){const A=S.ctx,s=A.createBuf
   if(dist){const ws=A.createWaveShaper();ws.curve=S.curve;s.connect(ws);ws.connect(fl)}else s.connect(fl);fl.connect(g);g.connect(o);s.start(t,R()*1.5);s.stop(t+a+dur+.05);voice(a+dur)}
 // soft tone: sine + quiet triangle an octave up, lowpassed
 function tone(f,t,dur,v,o,a=.01,f2){osc('sine',f,t,dur,v,o,f2,a);osc('triangle',f*2,t,dur*.7,v*.18,o,f2?f2*2:0,a)}
-const CD={shield:1,cloak:1,wave:3,tier:1,repair:6,broad:.08,laser:.07,flak:.07,bomb:.12,missile:.15,boom:.09,bigboom:.35,build:.08,claim:.5,alert:1.2,click:.03,volley:.3,ability:.12,callout:.4,hit:.08,ui:.035,uihi:.06,ms:.25,cannon:.12,form:.15,deny:.25};
+const CD={ascend:3,sw:.5,shield:1,cloak:1,wave:3,tier:1,repair:6,broad:.08,laser:.07,flak:.07,bomb:.12,missile:.15,boom:.09,bigboom:.35,build:.08,claim:.5,alert:1.2,click:.03,volley:.3,ability:.12,callout:.4,hit:.08,ui:.035,uihi:.06,ms:.25,cannon:.12,form:.15,deny:.25};
 function sfx(k,x,y){try{sfx_(k,x,y)}catch(e){}}
-const UIK={shield:1,cloak:1,ui:1,uihi:1,ms:1,deny:1,form:1,click:1,wave:1,tier:1};
+const UIK={ascend:1,shield:1,cloak:1,ui:1,uihi:1,ms:1,deny:1,form:1,click:1,wave:1,tier:1};
 function sfx_(k,x,y){if(!S.ctx||SET.sfx<=0||(G&&G.demo&&!UIK[k]))return;const A=S.ctx,t=A.currentTime+.005;if(S.cd[k]>t)return;
   if(S.voices>48&&!UIK[k]&&k!=='bigboom'&&k!=='alert')return;S.cd[k]=t+(CD[k]||.05);
   let v=1,pan=0;if(x!=null&&G){const sx=(x-G.cam.x)*G.cam.z,sy=(y-G.cam.y)*G.cam.z,d=hyp(sx,sy)/Math.max(VW,VH);v=cl(1.15-d,.04,1)*cl(G.cam.z*1.4,.3,1);pan=cl(sx/(VW/2),-1,1)*.6;if(v<.06)return}
@@ -47,6 +47,15 @@ function sfx_(k,x,y){if(!S.ctx||SET.sfx<=0||(G&&G.demo&&!UIK[k]))return;const A=
     else if(r==='Procella'){nz(t,.14,.05*v,'bandpass',1200*jit,3200,o,.01,2);osc('sine',900*jit,t,.06,.025*v,o,400,.002)}else if(r==='Arida'){osc('sine',520*jit,t,.12,.06*v,o,200,.003);nz(t,.05,.03*v,'bandpass',1800,900,o,.002,2)}
     else{osc('sine',760*jit,t,.11,.07*v,o,240,.003);osc('triangle',380*jit,t,.08,.03*v,o,150,.003)}break}
   case'wave':brass(t,[45,52,57],1.6,.05);osc('sine',55,t,1.8,.18,o,41,.4);taiko(t+.05,.8);taiko(t+.45,.6);break;
+  case'ascend':brass(t,[36,43,48,55,60],2.6,.07);[48,55,60,64,67,72].forEach((m,i)=>tone(mf(m),t+.2+i*.12,1.6,.04,o,.05));osc('sine',41,t,2.4,.3,o,55,.3);taiko(t,.9);taiko(t+.4,.7);taiko(t+.8,1);nz(t,2.2,.08,'bandpass',600,3000,o,.6,2);break;
+  case'sw':{const r=S.swr;if(r==='Terra'){for(let i=0;i<4;i++)osc('sine',58,t+i*.14,.9,.45*v,o,24,.003);nz(t,1.4,.25*v,'lowpass',900,60,o,.01,1,true)}
+    else if(r==='Arida'){for(let i=0;i<10;i++)osc('sawtooth',220+R()*180,t+i*.05,.35,.02*v,o,320,.01);nz(t,1.6,.12*v,'bandpass',900,1400,o,.05,4)}
+    else if(r==='Acidus'){nz(t,2.2,.22*v,'highpass',2400,900,o,.08,1);osc('sine',110,t,1.6,.15*v,o,70,.2)}
+    else if(r==='Gemma'){tone(mf(72),t,1.3,.08*v,o,.02,mf(96));tone(mf(79),t+.05,1.2,.05*v,o,.02,mf(103));osc('sine',60,t,1,.3*v,o,30,.01);nz(t,1,.1*v,'bandpass',4000,1500,o,.02,3)}
+    else if(r==='Electrum'){for(let i=0;i<8;i++)nz(t+i*.07,.06,.18*v,'bandpass',2600+R()*1500,1200,o,.001,5);osc('square',60,t,.8,.06*v,o,40,.005);osc('sine',1800,t,.5,.04*v,o,200,.003)}
+    else if(r==='Vulcania'){osc('sine',38,t,2.4,.5*v,o,22,.05);nz(t,2.6,.35*v,'lowpass',600,40,o,.05,1,true);nz(t+.05,.8,.15*v,'bandpass',300,80,o,.01,1)}
+    else if(r==='Procella'){nz(t,2.8,.25*v,'bandpass',500,2200,o,.4,3);nz(t+.3,2.4,.18*v,'bandpass',1400,400,o,.4,3);osc('sine',70,t,2,.15*v,o,50,.3)}
+    else{[84,88,91,96].forEach((m,i)=>tone(mf(m),t+i*.06,1.4,.04*v,o,.003));nz(t,1.2,.12*v,'highpass',5000,8000,o,.01,2)}break}
   case'tier':[60,64,67,72].forEach((m,i)=>tone(mf(m),t+i*.07,.9,.045,o,.02));brass(t,[48,55,60],1.2,.04);break;
   case'shield':[55,62,67].forEach((m,i)=>tone(mf(m),t+i*.06,1.1,.05,o,.08));nz(t,1,.05,'bandpass',400,2400,o,.3,3);break;
   case'cloak':osc('sine',880,t,1,.05,o,110,.05);nz(t,1.1,.06,'bandpass',3000,300,o,.05,2);tone(mf(76),t+.1,.6,.025,o,.05,mf(64));break;
