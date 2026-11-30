@@ -220,13 +220,13 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;buildGrid();G.combat=
   if(G.swq&&G.swq.length)swUpd(dt);
   if(!G.demo&&!G.over){G.histT=(G.histT||0)-dt;if(G.histT<=0){G.histT=10;(G.hist=G.hist||[]).push(G.worlds.map(w=>w.alive?supUsed(w):0))}}
   if(G.zones&&G.zones.length){G.zones=G.zones.filter(z=>{z.t+=dt;if(z.t>=z.life)return false;query(z.x,z.y,z.r,e=>{if(e.hp<=0||!foe(e.w,z.w))return;if(z.k==='gasl'){if(segDist(e.x,e.y,z.x0,z.y0,z.x1,z.y1)>z.wd)return}else if(hyp(e.x-z.x,e.y-z.y)>z.r)return;if(z.k==='gas'||z.k==='gasl'){e.gasT=.3;if(e.gz!==G.t){e.gz=G.t;e.hp-=8*dt;e.by=z.w}}else if(z.k==='storm'){e.stormT=.3;if(e.sz!==G.t){e.sz=G.t;e.hp-=U[e.type].hp*.03*dt;e.by=z.w}}else if(z.k==='lava'){if(e.lz!==G.t){e.lz=G.t;e.hp-=30*dt;e.by=z.w;e.burn=6;e.burnBy=z.w}}});return true})}
-  if(G.walls&&G.walls.length)G.walls=G.walls.filter(W=>{W.t+=dt;W.cd-=dt;if(W.cd<=0){const p=W.c[1];let e=null,bd=350;query(p.x,p.y,350,o=>{if(o.hp>0&&foe(o.w,W.w)&&!cloaked(o)){const d=hyp(o.x-p.x,o.y-p.y);if(d<bd){bd=d;e=o}}});W.cd=e?.35:.5;if(e){hurt(e,5,W.w,'cruiser',null,false,p.x,p.y);if(inView(p.x,p.y,360))tracer(p.x,p.y,e.x,e.y,'210,240,255',1.4,.14,1)}}
+  if(G.walls&&G.walls.length)G.walls=G.walls.filter(W=>{W.t+=dt;W.cd-=dt;if(W.cd<=0){const p=W.c[1];let e=null,bd=WSR;query(p.x,p.y,WSR,o=>{if(o.hp>0&&foe(o.w,W.w)&&!cloaked(o)){const d=hyp(o.x-p.x,o.y-p.y);if(d<bd){bd=d;e=o}}});W.cd=e?.35:.5;if(e){hurt(e,15,W.w,'cruiser',null,false,p.x,p.y);e.slowT=Math.max(e.slowT||0,1.2);if(inView(p.x,p.y,WSR+40)||inView(e.x,e.y,60))icyShot(p.x,p.y,e.x,e.y)}}
     if(W.t<W.life&&W.hp>0)return true;if(inView(W.c[1].x,W.c[1].y,200))for(const p of W.c)explosion(p.x,p.y,26,'200,230,255');return false});
   evUpd(dt);
   for(const s of G.ships)shipUpd(s,dt,msList);
   G.mis=G.mis.filter(p=>{p.life-=dt;const t=p.tgt;if(alive(t))p.a=turn(p.a,Math.atan2(t.y-p.y,t.x-p.x),dt*4.5);p.x+=Math.cos(p.a)*380*dt;p.y+=Math.sin(p.a)*380*dt;
     p.trail.push(p.x,p.y);if(p.trail.length>20)p.trail.splice(0,2);if(R()<.5&&inView(p.x,p.y))smoke(p.x,p.y,3,.8,0,0,.35);
-    if(G.walls){let hitW=null;for(const W of G.walls)for(const c2 of W.c)if(hyp(c2.x-p.x,c2.y-p.y)<c2.r){hitW=W;break}if(hitW){hitW.hp-=MS.mdmg;explosion(p.x,p.y,12,'200,230,255');return false}}
+    if(G.walls){let hitW=null;for(const W of G.walls){if(!foe(W.w,p.w))continue;for(const c2 of W.c)if(hyp(c2.x-p.x,c2.y-p.y)<c2.r){hitW=W;break}}if(hitW){hitW.hp-=MS.mdmg;explosion(p.x,p.y,12,'200,230,255');return false}}
     if(alive(t)&&hyp(t.x-p.x,t.y-p.y)<(t.isMS?t.r:U[t.type].len*.5)+8){hurt(t,MS.mdmg,p.w,'ms',null,false,p.x-Math.cos(p.a)*40,p.y-Math.sin(p.a)*40);explosion(p.x,p.y,16,'255,190,120');sfx('hit',p.x,p.y);return false}return p.life>0});
   for(const mn of G.mines)mineUpd(mn,dt);
   const me=G.worlds[0];
@@ -269,7 +269,7 @@ function shipUpd(s,dt,msList){const u=ust(s),w=G.worlds[s.w],q=w.sq[s.sq];if(s.c
   if(u.chase&&alive(t)&&s.hp>u.hp*.35&&q.braceT<=0){const a=time*2+s.id,r=t.isMS?t.r+60:(s.type==='bomber'?50:60);gx=t.x+Math.cos(a)*r;gy=t.y+Math.sin(a)*r}
   const dx=gx-s.x,dy=gy-s.y,d=hyp(dx,dy),sp=q.braceT>0&&!u.chase?0:u.spd*FORMS[q.form].spd*(q.burnT>0?1.8:1)*(w.race==='Procella'?1.1:1)*(s.slowT>0?.8:1)*(s.gasT>0?.7:1)*(s.boostT>0?2:1)*(1+.05*rc(w,'spd'))*(s.frozT>0?0:1);s.moving=d>6&&sp>0;
   if(s.moving){const st=Math.min(d,sp*dt);s.x+=dx/d*st;s.y+=dy/d*st;s.h=turn(s.h,Math.atan2(dy,dx),dt*(u.chase?10:3.3))}else s.h=turn(s.h,s.fh,dt*2.4);
-  if(G.walls)for(const W of G.walls)for(const p of W.c){const dx2=s.x-p.x,dy2=s.y-p.y,dd=hyp(dx2,dy2),mn=p.r+u.len*.3;if(dd<mn&&dd>0){s.x=p.x+dx2/dd*mn;s.y=p.y+dy2/dd*mn}}
+  if(G.walls)for(const W of G.walls){if(!foe(W.w,s.w))continue;for(const p of W.c){const dx2=s.x-p.x,dy2=s.y-p.y,dd=hyp(dx2,dy2),mn=p.r+u.len*.3;if(dd<mn&&dd>0){s.x=p.x+dx2/dd*mn;s.y=p.y+dy2/dd*mn}}}
   if(u.uniq)uniqUpd(s,u,w,q,t,dt);
   s.hit=Math.max(0,s.hit-dt);if(s.shield)s.shield=Math.max(0,s.shield-dt);s.cd-=dt;
   const hf=s.hp/u.hp;if(hf<.55){s.smk-=dt;if(s.smk<=0){s.smk=(.12+hf*.5)/(Q().glow?1:.5);if(inView(s.x,s.y,50)){smoke(s.x-Math.cos(s.h)*u.len*.2,s.y-Math.sin(s.h)*u.len*.2,u.len*.14,1.4,0,0,.55);if(hf<.3)P({k:'f',x:s.x+(R()-.5)*u.len*.3,y:s.y+(R()-.5)*u.len*.3,vx:0,vy:0,r:u.len*.12,gr:u.len*.18,life:.4,t:0,col:'255,140,50'})}}}
@@ -280,7 +280,7 @@ function shipUpd(s,dt,msList){const u=ust(s),w=G.worlds[s.w],q=w.sq[s.sq];if(s.c
   if(inArc(s,u,t))fire(s,u,w,q,t,1,false);else if(u.arc==='side'&&g<=u.range*.85&&Math.cos(adiff(s.h,Math.atan2(t.y-s.y,t.x-s.x)))>.82)fire(s,u,w,q,t,.45,false,true)}
 const CW={flag:4,bomber:3,cruiser:2.5,flak:2,fighter:1};
 function lineHits(x0,y0,a,L,wi,msList,wide){const c=Math.cos(a),sn=Math.sin(a);let end=L,ms=null,wall=null;wide=wide||0;
-  if(G.walls)for(const W of G.walls)for(const p of W.c){const al=(p.x-x0)*c+(p.y-y0)*sn,pp=Math.abs(-(p.x-x0)*sn+(p.y-y0)*c);if(al>0&&al<end&&pp<p.r){end=al-p.r*.6;wall=W}}
+  if(G.walls)for(const W of G.walls){if(!foe(W.w,wi))continue;for(const p of W.c){const al=(p.x-x0)*c+(p.y-y0)*sn,pp=Math.abs(-(p.x-x0)*sn+(p.y-y0)*c);if(al>0&&al<end&&pp<p.r){end=al-p.r*.6;wall=W}}}
   for(const e of msList){if(!foe(e.w,wi)||!alive(e))continue;const al=(e.x-x0)*c+(e.y-y0)*sn,pp=Math.abs(-(e.x-x0)*sn+(e.y-y0)*c);if(al>0&&al-e.r<end&&pp<e.r*.9){end=Math.max(0,al-e.r*.5);ms=e}}
   let sc=ms?3:0;const hits=[];query(x0+c*end/2,y0+sn*end/2,end/2+60,e=>{if(!foe(e.w,wi)||e.hp<=0)return;const al=(e.x-x0)*c+(e.y-y0)*sn;if(al<0||al>end)return;const pp=Math.abs(-(e.x-x0)*sn+(e.y-y0)*c);if(pp<U[e.type].len*.42+10+wide){sc+=CW[e.type]||3;hits.push(e)}});
   return{sc,end,ms:wall&&ms&&hyp(ms.x-x0,ms.y-y0)>end?null:ms,hits,wall}}
@@ -445,3 +445,9 @@ function aiTick(w){const P=PERS[w.pers],sk=G.diff.skill,foes=G.worlds.filter(o=>
 
 /* v1.4.2: the mothership can escort a squad (follows 300 behind its line) */
 function setEscort(w,k){const m=w.ms;if(k==null||k<0){m.esc=-1;return}const q=w.sq[k];if(!q||q.dead)return;m.esc=k}
+
+/* v1.5.2 Glacier Wright sentries: icy shots (frost bolt, shard burst, brief chill) */
+const WSR=1050;
+function icyShot(x0,y0,x1,y1){tracer(x0,y0,x1,y1,'200,240,255',2.2,.18,1);tracer(x0,y0,x1,y1,'255,255,255',.9,.12,1);
+  P({k:'fl',x:x1,y:y1,vx:0,vy:0,r:26,life:.25,t:0,col:'190,235,255'});for(let i=0;i<4;i++){const a=R()*TAU,v=60+R()*120;P({k:'s',x:x1,y:y1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.3,life:.4+R()*.3,t:0,col:i%2?'225,245,255':'170,220,255'})}
+  P({k:'fl',x:x0,y:y0,vx:0,vy:0,r:18,life:.15,t:0,col:'220,245,255'})}

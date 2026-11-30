@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.5.1**
+**Version 1.5.2**
 
 ## Play
 
@@ -13,6 +13,13 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.5.2
+
+- **Glacier Wright ice walls block only enemies:** your own and allied ships pass through them and fire through them freely.
+- **Wall sentries:** three times the range (1,050) and damage (15 per frost bolt); icy bolts with a frost burst and a brief chill on the target.
+- **Ally orders always reachable:** the Production panel no longer covers the top-right panel on desktop, tablets or phones.
+- **Clearer names:** Electrum's cruiser is now the Coil Cruiser, Gelida's the Floe, Vulcania's the Slagbreaker and Gemma's the Crystal Cruiser, so none shares a name with its race's unique unit.
 
 ## What's new in 1.5.1 (phones and tablets)
 

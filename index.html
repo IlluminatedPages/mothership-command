@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-AVY+HbfnwPdPGmUgNgcEh9GMKkeUhu9MJu0TMURzC2E='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-TdGFURnVRgWO0qihz7kufJ60JIFk9FriHj2tpLC4Sz0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#05080e">
 <title>Mothership Command</title>
@@ -164,7 +164,8 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .act.hold{border-color:var(--gold)!important;color:#ffe3a3;box-shadow:0 0 1em rgba(255,210,127,.35)}
 .status{font-size:.85em;color:#b6c3d2;margin-top:.4em;min-height:1.3em;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}
 .status b{color:var(--ink);font-weight:600}
-.br{right:.8em;bottom:.8em;width:min(26%,22em);padding:.55em}
+.br{right:.8em;bottom:.8em;width:min(26%,22em);padding:.55em;max-height:calc(100% - var(--trh,14em) - 2.2em);overflow-y:auto;overflow-x:hidden}
+.tr{z-index:6}
 .br h4{margin:0;font-size:1em;display:flex;justify-content:space-between;align-items:center;gap:.5em}
 .br h4 small{color:var(--mut);font-weight:400}
 .tierb{width:100%;margin-top:.4em;position:relative;overflow:hidden;font-size:.9em!important}
@@ -227,7 +228,7 @@ html.ingame body{position:fixed;inset:0;width:100%}
 .stage.tablet{width:100vw;height:100vh;height:100dvh;font-size:clamp(14px,1.4vmin + 4px,17px)}
 .tablet .hud button,.tablet .tab,.tablet .act{min-height:2.9em}
 .tablet .tl{padding:.4em .9em}.tablet .log{font-size:14px;width:min(380px,40vw)}
-.tablet .br{width:min(21em,34vw);max-height:calc(100% - 15em);overflow-y:auto;overflow-x:hidden}
+.tablet .br{width:min(21em,34vw);max-height:calc(100% - var(--trh,14em) - 2.2em);overflow-y:auto;overflow-x:hidden}
 .tablet .bc{left:calc(var(--mm,150px) + 1.6em);right:calc(min(21em,34vw) + 1.6em);transform:none;width:auto}
 .tablet .tabs{display:flex;overflow-x:auto;scrollbar-width:none}.tablet .tabs::-webkit-scrollbar{display:none}.tablet .tab{flex:0 0 auto;min-width:6.4em}
 .tablet .acts{display:flex;flex-wrap:wrap;gap:.3em}.tablet .act{flex:1 1 3.1em}.tablet .acts .sep{display:none}.tablet .acts p{display:none}
@@ -277,7 +278,10 @@ html.ingame body{position:fixed;inset:0;width:100%}
 .allyp{margin-top:.35em;display:grid;gap:.35em;font-size:.82em}
 .allyp .ar{display:flex;flex-wrap:wrap;gap:.3em}.allyp button{flex:1 1 auto;padding:.3em .45em!important;font-size:1em!important}
 .allyp button.on{border-color:rgba(245,206,130,.8);color:#ffe4a8}
-.allyp small{color:#9fb0c4}.allyp .fl{align-self:center;color:#9fb0c4;margin-right:.2em}.allyp i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em}
+.allyp small{color:#9fb0c4}
+.compact .tr,.tablet .tr{z-index:6}
+.compact .allyp{max-height:min(22em,45dvh);overflow-y:auto;touch-action:pan-y}
+.tablet .allyp{max-height:40dvh;overflow-y:auto;touch-action:pan-y}.allyp .fl{align-self:center;color:#9fb0c4;margin-right:.2em}.allyp i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em}
 .step h2 i{background:var(--gild)!important;color:#1a1206!important;box-shadow:0 0 12px rgba(240,200,120,.3)}
 #home .launch{margin-top:1.4em}
 .endc{max-width:46em!important;max-height:92dvh;overflow:auto}
@@ -316,7 +320,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.5.1</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.5.2</span>
       <h1>Mothership Command</h1>
       <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
       <p class="qsum" id="qsum"></p>
@@ -485,7 +489,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
 <script>
 {
 /* v1.5.1 touch helpers (defined first: the layout code runs during start-up) */
-const TOUCHDEV=()=>matchMedia('(pointer:coarse)').matches||/[?&]touch=1/.test(location.search);
+const TOUCHDEV=()=>(typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches)||(typeof location!=='undefined'&&/[?&]touch=1/.test(location.search||''));
 const VPN=document.querySelector('meta[name=viewport]'),VP0=VPN?VPN.content:'';
 const $=id=>document.getElementById(id),R=Math.random,PI=Math.PI,TAU=PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
 const adiff=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d},turn=(a,b,m)=>a+cl(adiff(a,b),-m,m);
@@ -567,13 +571,13 @@ const WAVE={Rusher:55,Raider:65,Expander:80,Turtle:100},WAVEDIFF={Easy:1.5,Norma
 const RACES={Terra:{t:'Terran Armada',d:'Armoured battleships in polished plate. Your hangar paint scheme applies.',ms:'Bastion carrier: armoured hex citadel inside a rotating hangar ring.',names:['Fighter Wing','Line Cruiser','Flak Frigate','Cannon Bomber','Flagship']},
   Arida:{t:'Arid Dominion',d:'Sandstone and bronze warships under turquoise-inlaid sun-sails.',ms:'Sun Ziggurat: a stepped pyramid crowned by a captive sun, circled by obelisks and drifting sand.',names:['Dune Skiff','Obelisk','Sandscreen','Sun Cannon','Pharos'],pal:{hull:[214,178,120],dark:[92,62,36],light:[255,238,200],trim:[64,210,184],eng:[255,196,120]}},
   Acidus:{t:'Acid Swarm',d:'Grown, not built: living hulls with glowing acid veins.',ms:'Brood Hive: a pulsing bio-mass ringed by thorned tendrils that weeps acid.',names:['Swarmer','Spine Cruiser','Spore Frigate','Lancer','Hive Throne']},
-  Gemma:{t:'Prism Concord',d:'Faceted living crystal with a prismatic heart.',ms:'Prism Heart: a crystal cluster with orbiting shards that throw rainbow glints.',names:['Shard','Prism','Facet Ward','Refractor','Diadem'],pal:{hull:[236,140,214],dark:[58,18,66],light:[255,226,250],trim:[130,236,255],eng:[255,130,230]}},
-  Electrum:{t:'Coilworks',d:'Chrome and brass hulls wound with copper coils that crackle with arcs.',ms:'Tesla Citadel: a chrome dynamo inside a coil ring, lightning leaping between its nodes.',names:['Spark','Dynamo','Arc Screen','Railcaster','Tesla Throne'],pal:{hull:[206,190,156],dark:[64,52,36],light:[255,248,226],trim:[255,150,60],eng:[255,206,130]}},
-  Vulcania:{t:'Forgeborn',d:'Basalt slabs split by rivers of magma.',ms:'Caldera Forge: a volcanic rock with a molten core, shedding embers and orbited by burning boulders.',names:['Ember','Magma Ram','Cinder Ward','Eruptor','Caldera'],pal:{hull:[78,68,64],dark:[20,16,15],light:[150,128,116],trim:[255,110,40],eng:[255,130,60]}},
+  Gemma:{t:'Prism Concord',d:'Faceted living crystal with a prismatic heart.',ms:'Prism Heart: a crystal cluster with orbiting shards that throw rainbow glints.',names:['Shard','Crystal Cruiser','Facet Ward','Refractor','Diadem'],pal:{hull:[236,140,214],dark:[58,18,66],light:[255,226,250],trim:[130,236,255],eng:[255,130,230]}},
+  Electrum:{t:'Coilworks',d:'Chrome and brass hulls wound with copper coils that crackle with arcs.',ms:'Tesla Citadel: a chrome dynamo inside a coil ring, lightning leaping between its nodes.',names:['Spark','Coil Cruiser','Arc Screen','Railcaster','Tesla Throne'],pal:{hull:[206,190,156],dark:[64,52,36],light:[255,248,226],trim:[255,150,60],eng:[255,206,130]}},
+  Vulcania:{t:'Forgeborn',d:'Basalt slabs split by rivers of magma.',ms:'Caldera Forge: a volcanic rock with a molten core, shedding embers and orbited by burning boulders.',names:['Ember','Slagbreaker','Cinder Ward','Eruptor','Caldera'],pal:{hull:[78,68,64],dark:[20,16,15],light:[150,128,116],trim:[255,110,40],eng:[255,130,60]}},
   Procella:{t:'Stormwing',d:'Storm-slate crescents striped with lightning chevrons.',ms:'Eye of the Storm: a turbine fortress in a spinning hurricane wall lit by lightning.',names:['Gale','Thunderhead','Squall','Bolt Cannon','Eye of the Storm'],pal:{hull:[124,138,156],dark:[30,36,50],light:[222,234,248],trim:[255,225,77],eng:[200,232,255]}},
-  Gelida:{t:'Gelid Throne',d:'Jagged glacier ice around a violet frost core.',ms:'Winter Crown: a faceted ice citadel in a crown of spikes, trailing snow and frost.',names:['Frost Dart','Glacier','Hailguard','Icelance','Winter Crown'],pal:{hull:[196,228,250],dark:[34,64,112],light:[255,255,255],trim:[185,160,255],eng:[196,232,255]}}};
+  Gelida:{t:'Gelid Throne',d:'Jagged glacier ice around a violet frost core.',ms:'Winter Crown: a faceted ice citadel in a crown of spikes, trailing snow and frost.',names:['Frost Dart','Floe','Hailguard','Icelance','Winter Crown'],pal:{hull:[196,228,250],dark:[34,64,112],light:[255,255,255],trim:[185,160,255],eng:[196,232,255]}}};
 if(!RACES[SET.race])SET.race='Terra';
-const RSHORT={"Terra": ["Fighter", "Cruiser", "Flak", "Bomber", "Flagship"], "Arida": ["Skiff", "Obelisk", "Sandscreen", "Sun Cannon", "Pharos"], "Acidus": ["Swarmer", "Spine", "Spore", "Lancer", "Throne"], "Gemma": ["Shard", "Prism", "Facet Ward", "Refractor", "Diadem"], "Electrum": ["Spark", "Dynamo", "Arc Screen", "Railcaster", "Tesla"], "Vulcania": ["Ember", "Magma Ram", "Cinder", "Eruptor", "Caldera"], "Procella": ["Gale", "Thunderhead", "Squall", "Bolt Cannon", "Storm Eye"], "Gelida": ["Frost Dart", "Glacier", "Hailguard", "Icelance", "Crown"]};
+const RSHORT={"Terra": ["Fighter", "Cruiser", "Flak", "Bomber", "Flagship"], "Arida": ["Skiff", "Obelisk", "Sandscreen", "Sun Cannon", "Pharos"], "Acidus": ["Swarmer", "Spine", "Spore", "Lancer", "Throne"], "Gemma": ["Shard", "Crystal", "Facet Ward", "Refractor", "Diadem"], "Electrum": ["Spark", "Coil", "Arc Screen", "Railcaster", "Tesla"], "Vulcania": ["Ember", "Slagbreaker", "Cinder", "Eruptor", "Caldera"], "Procella": ["Gale", "Thunderhead", "Squall", "Bolt Cannon", "Storm Eye"], "Gelida": ["Frost Dart", "Floe", "Hailguard", "Icelance", "Crown"]};
 const uShort=(w,k)=>U[k].uniq||k==='drone'?U[k].short[0]:RSHORT[w.race]?RSHORT[w.race][UORD.indexOf(k)]:U[k].short[0];
 const uName=(w,k)=>U[k].uniq||k==='drone'?U[k].names[0]:RACES[w.race]?RACES[w.race].names[UORD.indexOf(k)]:U[k].names[0];
 
@@ -585,7 +589,7 @@ const UQ={
  dynamo:{race:'Electrum',base:'flag',mt:'cruiser',t:3,cost:320,time:11,sup:6,hp:880,spd:60,len:62,range:300,dmg:22,rel:1,arc:'all',n:'Dynamo',role:'Speed surge',good:'Assaults, escapes',bad:'Flak screens',d:'Every 30 s near combat, surges all friendly ships within 600 to +100% speed for 10 s; during the surge their shots arc to up to 3 enemies within 80 for 25% damage.'},
  magma:{race:'Vulcania',base:'cruiser',mt:'cruiser',t:3,cost:300,time:10,sup:6,hp:760,spd:62,len:58,range:220,dmg:22,rel:1.1,arc:'all',chase:520,n:'Magma Crawler',role:'Lava trail',good:'Chasing fleets',bad:'Long range',d:'Charges enemies and leaves a lava trail for 20 s (30 damage/s). Enemies who touch it keep burning for 6 s (15/s). Never harms allies.'},
  tempest:{race:'Procella',base:'flag',mt:'cruiser',t:3,cost:320,time:11,sup:6,hp:800,spd:62,len:62,range:280,dmg:18,rel:1.1,arc:'all',n:'Tempest',role:'Jammer',good:'Breaking volleys',bad:'Spread-out fleets',d:'Every 36 s, raises a storm (radius 450, 8 s) on nearby enemies: they deal 40% less damage and lose 3% of their hull every second.'},
- glacier:{race:'Gelida',base:'flag',mt:'cruiser',t:3,cost:300,time:10,sup:6,hp:840,spd:48,len:62,range:280,dmg:17,rel:1.1,arc:'all',n:'Glacier Wright',role:'Ice walls',good:'Cannon and missile fire',bad:'Flanking',d:'Every 36 s, raises an ice wall (45 s, no limit) between itself and the enemy. Walls block cannon shots, beams and missiles, ships must go around, and each wall has an icicle sentry that rapid-fires at enemies within 350.'},
+ glacier:{race:'Gelida',base:'flag',mt:'cruiser',t:3,cost:300,time:10,sup:6,hp:840,spd:48,len:62,range:280,dmg:17,rel:1.1,arc:'all',n:'Glacier Wright',role:'Ice walls',good:'Cannon and missile fire',bad:'Flanking',d:'Every 36 s, raises an ice wall (45 s, no limit) between itself and the enemy. Walls block enemy cannon shots, beams and missiles and enemy ships must go around them; your own and allied ships pass through and fire through freely. Each wall has an icicle sentry that rapid-fires frost bolts at enemies within 1,050 (15 damage, brief chill).'},
  dronem:{race:'Arida',base:'flag',mt:'cruiser',t:3,cost:300,time:10,sup:6,hp:800,spd:55,len:64,range:260,dmg:17,rel:1.2,arc:'all',n:'Drone Mother',role:'Swarm',good:'Cruisers, bombers',bad:'Flak',d:'Every 25 s in combat, launches 12 drones that live 30 s.'}};
 for(const k in UQ){const q=UQ[k];U[k]={...q,len:Math.round(q.len*1.4),uniq:true,names:[q.n,q.n],short:[q.n,q.n]}}
 U.drone={t:1,cost:0,time:0,sup:0,hp:28,spd:200,len:13,range:120,dmg:2.6,rel:.5,arc:'fwd',chase:900,hidden:true,base:'fighter',mt:'fighter',names:['Drone','Drone'],short:['Drone','Drone'],role:'Swarm',good:'',bad:'',d:'Short-lived attack drone.'};
@@ -1356,13 +1360,13 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;buildGrid();G.combat=
   if(G.swq&&G.swq.length)swUpd(dt);
   if(!G.demo&&!G.over){G.histT=(G.histT||0)-dt;if(G.histT<=0){G.histT=10;(G.hist=G.hist||[]).push(G.worlds.map(w=>w.alive?supUsed(w):0))}}
   if(G.zones&&G.zones.length){G.zones=G.zones.filter(z=>{z.t+=dt;if(z.t>=z.life)return false;query(z.x,z.y,z.r,e=>{if(e.hp<=0||!foe(e.w,z.w))return;if(z.k==='gasl'){if(segDist(e.x,e.y,z.x0,z.y0,z.x1,z.y1)>z.wd)return}else if(hyp(e.x-z.x,e.y-z.y)>z.r)return;if(z.k==='gas'||z.k==='gasl'){e.gasT=.3;if(e.gz!==G.t){e.gz=G.t;e.hp-=8*dt;e.by=z.w}}else if(z.k==='storm'){e.stormT=.3;if(e.sz!==G.t){e.sz=G.t;e.hp-=U[e.type].hp*.03*dt;e.by=z.w}}else if(z.k==='lava'){if(e.lz!==G.t){e.lz=G.t;e.hp-=30*dt;e.by=z.w;e.burn=6;e.burnBy=z.w}}});return true})}
-  if(G.walls&&G.walls.length)G.walls=G.walls.filter(W=>{W.t+=dt;W.cd-=dt;if(W.cd<=0){const p=W.c[1];let e=null,bd=350;query(p.x,p.y,350,o=>{if(o.hp>0&&foe(o.w,W.w)&&!cloaked(o)){const d=hyp(o.x-p.x,o.y-p.y);if(d<bd){bd=d;e=o}}});W.cd=e?.35:.5;if(e){hurt(e,5,W.w,'cruiser',null,false,p.x,p.y);if(inView(p.x,p.y,360))tracer(p.x,p.y,e.x,e.y,'210,240,255',1.4,.14,1)}}
+  if(G.walls&&G.walls.length)G.walls=G.walls.filter(W=>{W.t+=dt;W.cd-=dt;if(W.cd<=0){const p=W.c[1];let e=null,bd=WSR;query(p.x,p.y,WSR,o=>{if(o.hp>0&&foe(o.w,W.w)&&!cloaked(o)){const d=hyp(o.x-p.x,o.y-p.y);if(d<bd){bd=d;e=o}}});W.cd=e?.35:.5;if(e){hurt(e,15,W.w,'cruiser',null,false,p.x,p.y);e.slowT=Math.max(e.slowT||0,1.2);if(inView(p.x,p.y,WSR+40)||inView(e.x,e.y,60))icyShot(p.x,p.y,e.x,e.y)}}
     if(W.t<W.life&&W.hp>0)return true;if(inView(W.c[1].x,W.c[1].y,200))for(const p of W.c)explosion(p.x,p.y,26,'200,230,255');return false});
   evUpd(dt);
   for(const s of G.ships)shipUpd(s,dt,msList);
   G.mis=G.mis.filter(p=>{p.life-=dt;const t=p.tgt;if(alive(t))p.a=turn(p.a,Math.atan2(t.y-p.y,t.x-p.x),dt*4.5);p.x+=Math.cos(p.a)*380*dt;p.y+=Math.sin(p.a)*380*dt;
     p.trail.push(p.x,p.y);if(p.trail.length>20)p.trail.splice(0,2);if(R()<.5&&inView(p.x,p.y))smoke(p.x,p.y,3,.8,0,0,.35);
-    if(G.walls){let hitW=null;for(const W of G.walls)for(const c2 of W.c)if(hyp(c2.x-p.x,c2.y-p.y)<c2.r){hitW=W;break}if(hitW){hitW.hp-=MS.mdmg;explosion(p.x,p.y,12,'200,230,255');return false}}
+    if(G.walls){let hitW=null;for(const W of G.walls){if(!foe(W.w,p.w))continue;for(const c2 of W.c)if(hyp(c2.x-p.x,c2.y-p.y)<c2.r){hitW=W;break}}if(hitW){hitW.hp-=MS.mdmg;explosion(p.x,p.y,12,'200,230,255');return false}}
     if(alive(t)&&hyp(t.x-p.x,t.y-p.y)<(t.isMS?t.r:U[t.type].len*.5)+8){hurt(t,MS.mdmg,p.w,'ms',null,false,p.x-Math.cos(p.a)*40,p.y-Math.sin(p.a)*40);explosion(p.x,p.y,16,'255,190,120');sfx('hit',p.x,p.y);return false}return p.life>0});
   for(const mn of G.mines)mineUpd(mn,dt);
   const me=G.worlds[0];
@@ -1405,7 +1409,7 @@ function shipUpd(s,dt,msList){const u=ust(s),w=G.worlds[s.w],q=w.sq[s.sq];if(s.c
   if(u.chase&&alive(t)&&s.hp>u.hp*.35&&q.braceT<=0){const a=time*2+s.id,r=t.isMS?t.r+60:(s.type==='bomber'?50:60);gx=t.x+Math.cos(a)*r;gy=t.y+Math.sin(a)*r}
   const dx=gx-s.x,dy=gy-s.y,d=hyp(dx,dy),sp=q.braceT>0&&!u.chase?0:u.spd*FORMS[q.form].spd*(q.burnT>0?1.8:1)*(w.race==='Procella'?1.1:1)*(s.slowT>0?.8:1)*(s.gasT>0?.7:1)*(s.boostT>0?2:1)*(1+.05*rc(w,'spd'))*(s.frozT>0?0:1);s.moving=d>6&&sp>0;
   if(s.moving){const st=Math.min(d,sp*dt);s.x+=dx/d*st;s.y+=dy/d*st;s.h=turn(s.h,Math.atan2(dy,dx),dt*(u.chase?10:3.3))}else s.h=turn(s.h,s.fh,dt*2.4);
-  if(G.walls)for(const W of G.walls)for(const p of W.c){const dx2=s.x-p.x,dy2=s.y-p.y,dd=hyp(dx2,dy2),mn=p.r+u.len*.3;if(dd<mn&&dd>0){s.x=p.x+dx2/dd*mn;s.y=p.y+dy2/dd*mn}}
+  if(G.walls)for(const W of G.walls){if(!foe(W.w,s.w))continue;for(const p of W.c){const dx2=s.x-p.x,dy2=s.y-p.y,dd=hyp(dx2,dy2),mn=p.r+u.len*.3;if(dd<mn&&dd>0){s.x=p.x+dx2/dd*mn;s.y=p.y+dy2/dd*mn}}}
   if(u.uniq)uniqUpd(s,u,w,q,t,dt);
   s.hit=Math.max(0,s.hit-dt);if(s.shield)s.shield=Math.max(0,s.shield-dt);s.cd-=dt;
   const hf=s.hp/u.hp;if(hf<.55){s.smk-=dt;if(s.smk<=0){s.smk=(.12+hf*.5)/(Q().glow?1:.5);if(inView(s.x,s.y,50)){smoke(s.x-Math.cos(s.h)*u.len*.2,s.y-Math.sin(s.h)*u.len*.2,u.len*.14,1.4,0,0,.55);if(hf<.3)P({k:'f',x:s.x+(R()-.5)*u.len*.3,y:s.y+(R()-.5)*u.len*.3,vx:0,vy:0,r:u.len*.12,gr:u.len*.18,life:.4,t:0,col:'255,140,50'})}}}
@@ -1416,7 +1420,7 @@ function shipUpd(s,dt,msList){const u=ust(s),w=G.worlds[s.w],q=w.sq[s.sq];if(s.c
   if(inArc(s,u,t))fire(s,u,w,q,t,1,false);else if(u.arc==='side'&&g<=u.range*.85&&Math.cos(adiff(s.h,Math.atan2(t.y-s.y,t.x-s.x)))>.82)fire(s,u,w,q,t,.45,false,true)}
 const CW={flag:4,bomber:3,cruiser:2.5,flak:2,fighter:1};
 function lineHits(x0,y0,a,L,wi,msList,wide){const c=Math.cos(a),sn=Math.sin(a);let end=L,ms=null,wall=null;wide=wide||0;
-  if(G.walls)for(const W of G.walls)for(const p of W.c){const al=(p.x-x0)*c+(p.y-y0)*sn,pp=Math.abs(-(p.x-x0)*sn+(p.y-y0)*c);if(al>0&&al<end&&pp<p.r){end=al-p.r*.6;wall=W}}
+  if(G.walls)for(const W of G.walls){if(!foe(W.w,wi))continue;for(const p of W.c){const al=(p.x-x0)*c+(p.y-y0)*sn,pp=Math.abs(-(p.x-x0)*sn+(p.y-y0)*c);if(al>0&&al<end&&pp<p.r){end=al-p.r*.6;wall=W}}}
   for(const e of msList){if(!foe(e.w,wi)||!alive(e))continue;const al=(e.x-x0)*c+(e.y-y0)*sn,pp=Math.abs(-(e.x-x0)*sn+(e.y-y0)*c);if(al>0&&al-e.r<end&&pp<e.r*.9){end=Math.max(0,al-e.r*.5);ms=e}}
   let sc=ms?3:0;const hits=[];query(x0+c*end/2,y0+sn*end/2,end/2+60,e=>{if(!foe(e.w,wi)||e.hp<=0)return;const al=(e.x-x0)*c+(e.y-y0)*sn;if(al<0||al>end)return;const pp=Math.abs(-(e.x-x0)*sn+(e.y-y0)*c);if(pp<U[e.type].len*.42+10+wide){sc+=CW[e.type]||3;hits.push(e)}});
   return{sc,end,ms:wall&&ms&&hyp(ms.x-x0,ms.y-y0)>end?null:ms,hits,wall}}
@@ -1581,6 +1585,12 @@ function aiTick(w){const P=PERS[w.pers],sk=G.diff.skill,foes=G.worlds.filter(o=>
 
 /* v1.4.2: the mothership can escort a squad (follows 300 behind its line) */
 function setEscort(w,k){const m=w.ms;if(k==null||k<0){m.esc=-1;return}const q=w.sq[k];if(!q||q.dead)return;m.esc=k}
+
+/* v1.5.2 Glacier Wright sentries: icy shots (frost bolt, shard burst, brief chill) */
+const WSR=1050;
+function icyShot(x0,y0,x1,y1){tracer(x0,y0,x1,y1,'200,240,255',2.2,.18,1);tracer(x0,y0,x1,y1,'255,255,255',.9,.12,1);
+  P({k:'fl',x:x1,y:y1,vx:0,vy:0,r:26,life:.25,t:0,col:'190,235,255'});for(let i=0;i<4;i++){const a=R()*TAU,v=60+R()*120;P({k:'s',x:x1,y:y1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.3,life:.4+R()*.3,t:0,col:i%2?'225,245,255':'170,220,255'})}
+  P({k:'fl',x:x0,y:y0,vx:0,vy:0,r:18,life:.15,t:0,col:'220,245,255'})}
 
 /* ===== v1.5: research tree and Tier 4 (Ascended Mothership with race superweapons) ===== */
 TIERS[4]={cost:1500,time:45};
@@ -2140,9 +2150,11 @@ let COMPACT=false;
 function layoutHUD(){const st=$('stage');if(!st)return;const coarse=TOUCHDEV(),sm=innerHeight<=560||innerWidth<=820||(coarse&&Math.min(innerWidth,innerHeight)<700);st.classList.toggle('tablet',coarse&&!sm);st.classList.toggle('touch',coarse||sm);
   if(sm!==COMPACT){COMPACT=sm;st.classList.toggle('compact',sm);const L=sm?{pause:'❚❚',fs:'⤢',quit:'☰'}:{pause:G&&G.paused?'Resume':'Pause',fs:'Full screen',quit:'Menu'};for(const k in L){const b=$(k);if(b){b.textContent=L[k];b.title={pause:'Pause',fs:'Full screen',quit:'Menu'}[k]}}const os=document.querySelector('.tr .openset');if(os){os.textContent=sm?'⚙':'Settings';os.title='Settings'}}
   st.classList.toggle('portrait',sm&&innerHeight>innerWidth);requestAnimationFrame(()=>{if(G)st.style.setProperty('--mm',mini().m+'px')})}
+{const tr=document.querySelector('.tr');if(tr&&window.ResizeObserver)new ResizeObserver(()=>{const st=$('stage');if(st)st.style.setProperty('--trh',(tr.offsetTop+tr.offsetHeight)/parseFloat(getComputedStyle(st).fontSize)+'em')}).observe(tr)}
 {const bc=document.querySelector('.bc');if(bc&&window.ResizeObserver)new ResizeObserver(()=>{const st=$('stage');if(st)st.style.setProperty('--bch',bc.offsetHeight/parseFloat(getComputedStyle(st).fontSize)+'em')}).observe(bc)}
 addEventListener('resize',layoutHUD);addEventListener('orientationchange',layoutHUD);
-$('bldtog').onclick=()=>{const o=$('bld').classList.toggle('open');$('bldtog').setAttribute('aria-expanded',o);$('bldtog').textContent=o?'Close':'Build'};
+function setBuild(o){$('bld').classList.toggle('open',o);$('bldtog').setAttribute('aria-expanded',o);$('bldtog').textContent=o?'Close':'Build'}
+$('bldtog').onclick=()=>{const o=!$('bld').classList.contains('open');setBuild(o);if(o&&$('allyp')&&!$('allyp').hidden){$('allyp').hidden=true;allyUI(true)}};
 function toggleAuto(){if(typeof G.sel!=='number')return;const q=G.worlds[0].sq[G.sel];if(!q)return;q.autoV=!q.autoV;if(!q.autoV){q.hold=false;q.charge=0}sfx('ui');note(`${q.n}: automatic volleys ${q.autoV?'on':'off'}.`);ui(true)}
 function joinSel(k){const me=G.worlds[0];let ships=[];if(G.sel==='units')ships=G.selU||[];else if(typeof G.sel==='number'&&G.sel>=3)ships=G.ships.filter(s=>s.w===0&&s.sq===G.sel);if(!ships.length)return;
   if(k<0){const d=detach(me,ships);if(d<0){note(`You can have up to ${MAXDET} detachments.`);sfx('deny');return}G.selU=null;select(d);note(`${ships.length} ships formed ${me.sq[d].n}.`);return}
@@ -2229,7 +2241,9 @@ function endStats(){const W=G.worlds,H=(G.hist||[]).concat([W.map(w=>w.alive?sup
 
 /* v1.5 ally orders panel (top right): pick one ally, then an order */
 let sigA='';
-function allyToggle(){if(!G||G.demo||!allies().length)return;const p=$('allyp');p.hidden=!p.hidden;sfx('click');allyUI(true)}
+function allyToggle(){if(!G||G.demo||!allies().length)return;const p=$('allyp');p.hidden=!p.hidden;
+  // v1.5.2: on phones the two panels share the screen, so opening ally orders closes Production
+  if(!p.hidden&&$('stage').classList.contains('compact')&&$('bld').classList.contains('open'))setBuild(false);sfx('click');allyUI(true)}
 function allyUI(force){const b=$('allyb'),p=$('allyp');if(!b||!G||G.demo)return;const al=allies();b.hidden=!al.length;if(!al.length){p.hidden=true;return}
   if(G.allyPick==null||!allyOf(G.allyPick))G.allyPick=al[0].i;b.textContent=`Ally orders ${p.hidden?'▾':'▴'}`;if(p.hidden)return;
   const w=G.worlds[G.allyPick],me=G.worlds[0],o=w.order,sig=JSON.stringify([al.map(a=>a.i+(a.order?a.order.k+a.order.sq:'')),G.allyPick,G.allyAim&&G.allyAim.k,me.sq.map(q=>q.dead?0:1)]);if(!force&&sig===sigA)return;sigA=sig;

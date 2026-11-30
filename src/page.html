@@ -164,7 +164,8 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .act.hold{border-color:var(--gold)!important;color:#ffe3a3;box-shadow:0 0 1em rgba(255,210,127,.35)}
 .status{font-size:.85em;color:#b6c3d2;margin-top:.4em;min-height:1.3em;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap}
 .status b{color:var(--ink);font-weight:600}
-.br{right:.8em;bottom:.8em;width:min(26%,22em);padding:.55em}
+.br{right:.8em;bottom:.8em;width:min(26%,22em);padding:.55em;max-height:calc(100% - var(--trh,14em) - 2.2em);overflow-y:auto;overflow-x:hidden}
+.tr{z-index:6}
 .br h4{margin:0;font-size:1em;display:flex;justify-content:space-between;align-items:center;gap:.5em}
 .br h4 small{color:var(--mut);font-weight:400}
 .tierb{width:100%;margin-top:.4em;position:relative;overflow:hidden;font-size:.9em!important}
@@ -227,7 +228,7 @@ html.ingame body{position:fixed;inset:0;width:100%}
 .stage.tablet{width:100vw;height:100vh;height:100dvh;font-size:clamp(14px,1.4vmin + 4px,17px)}
 .tablet .hud button,.tablet .tab,.tablet .act{min-height:2.9em}
 .tablet .tl{padding:.4em .9em}.tablet .log{font-size:14px;width:min(380px,40vw)}
-.tablet .br{width:min(21em,34vw);max-height:calc(100% - 15em);overflow-y:auto;overflow-x:hidden}
+.tablet .br{width:min(21em,34vw);max-height:calc(100% - var(--trh,14em) - 2.2em);overflow-y:auto;overflow-x:hidden}
 .tablet .bc{left:calc(var(--mm,150px) + 1.6em);right:calc(min(21em,34vw) + 1.6em);transform:none;width:auto}
 .tablet .tabs{display:flex;overflow-x:auto;scrollbar-width:none}.tablet .tabs::-webkit-scrollbar{display:none}.tablet .tab{flex:0 0 auto;min-width:6.4em}
 .tablet .acts{display:flex;flex-wrap:wrap;gap:.3em}.tablet .act{flex:1 1 3.1em}.tablet .acts .sep{display:none}.tablet .acts p{display:none}
@@ -277,7 +278,10 @@ html.ingame body{position:fixed;inset:0;width:100%}
 .allyp{margin-top:.35em;display:grid;gap:.35em;font-size:.82em}
 .allyp .ar{display:flex;flex-wrap:wrap;gap:.3em}.allyp button{flex:1 1 auto;padding:.3em .45em!important;font-size:1em!important}
 .allyp button.on{border-color:rgba(245,206,130,.8);color:#ffe4a8}
-.allyp small{color:#9fb0c4}.allyp .fl{align-self:center;color:#9fb0c4;margin-right:.2em}.allyp i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em}
+.allyp small{color:#9fb0c4}
+.compact .tr,.tablet .tr{z-index:6}
+.compact .allyp{max-height:min(22em,45dvh);overflow-y:auto;touch-action:pan-y}
+.tablet .allyp{max-height:40dvh;overflow-y:auto;touch-action:pan-y}.allyp .fl{align-self:center;color:#9fb0c4;margin-right:.2em}.allyp i{display:inline-block;width:.6em;height:.6em;border-radius:50%;margin-right:.35em}
 .step h2 i{background:var(--gild)!important;color:#1a1206!important;box-shadow:0 0 12px rgba(240,200,120,.3)}
 #home .launch{margin-top:1.4em}
 .endc{max-width:46em!important;max-height:92dvh;overflow:auto}
@@ -316,7 +320,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.5.1</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.5.2</span>
       <h1>Mothership Command</h1>
       <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
       <p class="qsum" id="qsum"></p>

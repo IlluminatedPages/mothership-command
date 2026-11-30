@@ -179,9 +179,11 @@ let COMPACT=false;
 function layoutHUD(){const st=$('stage');if(!st)return;const coarse=TOUCHDEV(),sm=innerHeight<=560||innerWidth<=820||(coarse&&Math.min(innerWidth,innerHeight)<700);st.classList.toggle('tablet',coarse&&!sm);st.classList.toggle('touch',coarse||sm);
   if(sm!==COMPACT){COMPACT=sm;st.classList.toggle('compact',sm);const L=sm?{pause:'❚❚',fs:'⤢',quit:'☰'}:{pause:G&&G.paused?'Resume':'Pause',fs:'Full screen',quit:'Menu'};for(const k in L){const b=$(k);if(b){b.textContent=L[k];b.title={pause:'Pause',fs:'Full screen',quit:'Menu'}[k]}}const os=document.querySelector('.tr .openset');if(os){os.textContent=sm?'⚙':'Settings';os.title='Settings'}}
   st.classList.toggle('portrait',sm&&innerHeight>innerWidth);requestAnimationFrame(()=>{if(G)st.style.setProperty('--mm',mini().m+'px')})}
+{const tr=document.querySelector('.tr');if(tr&&window.ResizeObserver)new ResizeObserver(()=>{const st=$('stage');if(st)st.style.setProperty('--trh',(tr.offsetTop+tr.offsetHeight)/parseFloat(getComputedStyle(st).fontSize)+'em')}).observe(tr)}
 {const bc=document.querySelector('.bc');if(bc&&window.ResizeObserver)new ResizeObserver(()=>{const st=$('stage');if(st)st.style.setProperty('--bch',bc.offsetHeight/parseFloat(getComputedStyle(st).fontSize)+'em')}).observe(bc)}
 addEventListener('resize',layoutHUD);addEventListener('orientationchange',layoutHUD);
-$('bldtog').onclick=()=>{const o=$('bld').classList.toggle('open');$('bldtog').setAttribute('aria-expanded',o);$('bldtog').textContent=o?'Close':'Build'};
+function setBuild(o){$('bld').classList.toggle('open',o);$('bldtog').setAttribute('aria-expanded',o);$('bldtog').textContent=o?'Close':'Build'}
+$('bldtog').onclick=()=>{const o=!$('bld').classList.contains('open');setBuild(o);if(o&&$('allyp')&&!$('allyp').hidden){$('allyp').hidden=true;allyUI(true)}};
 function toggleAuto(){if(typeof G.sel!=='number')return;const q=G.worlds[0].sq[G.sel];if(!q)return;q.autoV=!q.autoV;if(!q.autoV){q.hold=false;q.charge=0}sfx('ui');note(`${q.n}: automatic volleys ${q.autoV?'on':'off'}.`);ui(true)}
 function joinSel(k){const me=G.worlds[0];let ships=[];if(G.sel==='units')ships=G.selU||[];else if(typeof G.sel==='number'&&G.sel>=3)ships=G.ships.filter(s=>s.w===0&&s.sq===G.sel);if(!ships.length)return;
   if(k<0){const d=detach(me,ships);if(d<0){note(`You can have up to ${MAXDET} detachments.`);sfx('deny');return}G.selU=null;select(d);note(`${ships.length} ships formed ${me.sq[d].n}.`);return}
@@ -268,7 +270,9 @@ function endStats(){const W=G.worlds,H=(G.hist||[]).concat([W.map(w=>w.alive?sup
 
 /* v1.5 ally orders panel (top right): pick one ally, then an order */
 let sigA='';
-function allyToggle(){if(!G||G.demo||!allies().length)return;const p=$('allyp');p.hidden=!p.hidden;sfx('click');allyUI(true)}
+function allyToggle(){if(!G||G.demo||!allies().length)return;const p=$('allyp');p.hidden=!p.hidden;
+  // v1.5.2: on phones the two panels share the screen, so opening ally orders closes Production
+  if(!p.hidden&&$('stage').classList.contains('compact')&&$('bld').classList.contains('open'))setBuild(false);sfx('click');allyUI(true)}
 function allyUI(force){const b=$('allyb'),p=$('allyp');if(!b||!G||G.demo)return;const al=allies();b.hidden=!al.length;if(!al.length){p.hidden=true;return}
   if(G.allyPick==null||!allyOf(G.allyPick))G.allyPick=al[0].i;b.textContent=`Ally orders ${p.hidden?'▾':'▴'}`;if(p.hidden)return;
   const w=G.worlds[G.allyPick],me=G.worlds[0],o=w.order,sig=JSON.stringify([al.map(a=>a.i+(a.order?a.order.k+a.order.sq:'')),G.allyPick,G.allyAim&&G.allyAim.k,me.sq.map(q=>q.dead?0:1)]);if(!force&&sig===sigA)return;sigA=sig;
