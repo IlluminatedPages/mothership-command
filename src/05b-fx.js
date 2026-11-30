@@ -18,7 +18,7 @@ function shipFX(s,u,w,q,L,z,sp){if(!Q().glow||G.perfLow)return;const big=L*z>18,
   const pc=.5+.5*Math.sin(time*(ep?2.4:3.2)+s.id*.7),ec=RTRAIL[w.race]||'200,220,255';
   if(L*z>12){c.globalAlpha=(ep?.5:.28)*(.6+.4*pc);c.drawImage(glow(ec),-L*.16,-L*.16,L*.32,L*.32)}
   // running lights: port red, starboard green, white tail strobe
-  if(big){const bl=Math.sin(time*3+s.id)>.6,st=((time*1.3+s.id*.37)%1)<.08;c.globalAlpha=bl?.95:.35;
+  if(big){const bl=SET.calm||Math.sin(time*3+s.id)>.6,st=!SET.calm&&((time*1.3+s.id*.37)%1)<.08;c.globalAlpha=bl?.95:.35;
     c.drawImage(glow('255,80,70'),-L*.12-3,-L*.27-3,6,6);c.drawImage(glow('90,255,150'),-L*.12-3,L*.27-3,6,6);if(st){c.globalAlpha=1;c.drawImage(glow('255,255,255'),-L*.5-5,-5,10,10)}}
   // tier trim: a light along the keel (Tier 2+), a glowing prow (Tier 3+), a gold shimmer (Tier 4)
   if(big&&tier>=2&&s.type!=='drone'){c.globalAlpha=.35+(tier>=3?.15:0);c.strokeStyle=tier>=4?'rgba(255,220,150,.9)':`rgba(${ec},.8)`;c.lineWidth=Math.max(.8,L*.025);c.beginPath();c.moveTo(-L*.3,0);c.lineTo(L*.32,0);c.stroke();

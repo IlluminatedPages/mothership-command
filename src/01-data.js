@@ -48,12 +48,12 @@ const SECTORS={'Orion Drift':{neb:[[58,40,130],[30,95,170],[170,60,140]],dust:[1
   'Void Deep':{neb:[[22,30,60],[34,44,80],[44,26,60]],dust:[4,4,8],sun:[255,255,255],sx:.2,sy:.78,d:'Dark open space, far from any nebula.'}};
 const QUAL={High:{sk:5,pcap:2600,ps:300,phz:12,dust:90,glow:1},Medium:{sk:4,pcap:1500,ps:230,phz:8,dust:60,glow:1},Low:{sk:3,pcap:700,ps:160,phz:5,dust:25,glow:0}};
 const CBPAL=['#56b4e9','#e69f00','#f0e442','#cc79a7','#009e73','#f5f5f5','#d55e00','#9a8cff'];
-const SET={cb:false,music:45,sfx:65,speed:1,claim:25,diff:'Normal',edge:true,skin:'Aegis',sector:'Orion Drift',qual:'High',race:'Terra',fog:false,events:'Calm'};
+const SET={calm:typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches,cb:false,music:45,sfx:65,speed:1,claim:25,diff:'Normal',edge:true,skin:'Aegis',sector:'Orion Drift',qual:'High',race:'Terra',fog:false,events:'Calm'};
 // v1.2: stored data is validated key by key (no prototype keys, no unexpected types or values)
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 function loadJSON(k){try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}}
 {const v=loadJSON('lob-set'),num=(k,lo,hi)=>{if(own(v,k)&&typeof v[k]==='number'&&isFinite(v[k]))SET[k]=Math.min(hi,Math.max(lo,v[k]))},str=(k,ok)=>{if(own(v,k)&&typeof v[k]==='string'&&ok.includes(v[k]))SET[k]=v[k]},bool=k=>{if(own(v,k)&&typeof v[k]==='boolean')SET[k]=v[k]};
-  num('music',0,100);num('sfx',0,100);num('speed',.5,2);num('claim',5,120);bool('edge');bool('fog');bool('cb');
+  num('music',0,100);num('sfx',0,100);num('speed',.5,2);num('claim',5,120);bool('edge');bool('fog');bool('cb');bool('calm');
   str('diff',['Easy','Normal','Hard']);str('skin',['Aegis','Vanguard','Obsidian','Solar','Spectre']);str('sector',['Orion Drift','Crimson Rift','Verdant Veil','Void Deep']);str('qual',['High','Medium','Low']);str('events',['Off','Calm','Chaos']);
   str('race',['Terra','Arida','Acidus','Gemma','Electrum','Vulcania','Procella','Gelida'])}
 if(!SKINS[SET.skin])SET.skin='Aegis';if(!SECTORS[SET.sector])SET.sector='Orion Drift';if(!QUAL[SET.qual])SET.qual='High';

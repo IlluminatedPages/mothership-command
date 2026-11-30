@@ -22,7 +22,7 @@ $('nm').onclick=()=>{ffaN=Math.max(3,ffaN-1);$('nv').textContent=ffaN;battleSum(
 function segFill(id,opts,key,fmt){const el=$(id);el.innerHTML=opts.map(o=>`<button type="button" data-v="${o}" class="${SET[key]==o?'on':''}">${fmt?fmt(o):o}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;SET[key]=v;saveSet();sfx('click');refreshSet()}}
 function refreshSet(){setTimeout(()=>{try{battleSum()}catch(e){}},0);segFill('diffseg',Object.keys(DIFF),'diff');segFill('diffseg2',Object.keys(DIFF),'diff');segFill('spdseg',[.75,1,1.25,1.5],'speed',v=>v+'×');segFill('qualseg',Object.keys(QUAL),'qual');
-  segFill('clmseg',[15,25,40,60],'claim',v=>v+' s');segFill('edgeseg',[true,false],'edge',v=>v?'On':'Off');segFill('fogseg',[false,true],'fog',v=>v?'On':'Off');segFill('cbseg',[false,true],'cb',v=>v?'On':'Off');segFill('evseg',['Off','Calm','Chaos'],'events',v=>v);$('vm').value=SET.music;$('vs').value=SET.sfx}
+  segFill('clmseg',[15,25,40,60],'claim',v=>v+' s');segFill('edgeseg',[true,false],'edge',v=>v?'On':'Off');segFill('fogseg',[false,true],'fog',v=>v?'On':'Off');segFill('cbseg',[false,true],'cb',v=>v?'On':'Off');segFill('calmseg',[false,true],'calm',v=>v?'On':'Off');segFill('evseg',['Off','Calm','Chaos'],'events',v=>v);$('vm').value=SET.music;$('vs').value=SET.sfx}
 $('vm').oninput=e=>{SET.music=+e.target.value;applyVol();saveSet()};$('vs').oninput=e=>{SET.sfx=+e.target.value;applyVol();saveSet()};
 let wasPaused=false;
 document.querySelectorAll('.openset').forEach(b=>b.addEventListener('click',()=>{audio();refreshSet();if(G&&!G.over&&!G.demo){wasPaused=G.paused;G.paused=true}$('set').hidden=false;$('setclose').focus()}));
@@ -246,7 +246,8 @@ let pfA=10,pfT=0;
 function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)/1000);last=now;const t0=performance.now();try{frame(rdt)}catch(e){reportErr(e)}
   // v1.5: adaptive quality: drop one quality step during very heavy battles, restore when it eases (never saved)
   if(G&&!G.demo){pfA=pfA*.95+(performance.now()-t0)*.05;if(!G.perfLow&&pfA>22&&G.ships.length>250){pfT+=rdt;if(pfT>3){G.perfLow=true;pfT=0}}else if(G.perfLow&&pfA<12){pfT+=rdt;if(pfT>8){G.perfLow=false;pfT=0}}else pfT=0}}
-function frame(rdt){time+=rdt;try{music()}catch(e){}
+let skipF=false;
+function frame(rdt){if(G&&G.demo&&TOUCHDEV()){skipF=!skipF;if(skipF)return;rdt=Math.min(.1,rdt*2)}time+=rdt;try{music()}catch(e){}
   if(rdt>=.045&&G&&!G.demo&&!G.paused){slowT+=rdt;if(slowT>3&&perfK>.35){perfK*=.6;slowT=0;note('Heavy battle: effects reduced to keep the game smooth.')}}else slowT=Math.max(0,slowT-rdt*.5);
   const gv=!$('game').hidden,hv=!$('home').hidden;
   if(gv&&G&&!G.demo){target(cv);const ps=700/G.cam.z*rdt;if(keys.ArrowLeft)G.cam.x-=ps;if(keys.ArrowRight)G.cam.x+=ps;if(keys.ArrowUp)G.cam.y-=ps;if(keys.ArrowDown)G.cam.y+=ps;

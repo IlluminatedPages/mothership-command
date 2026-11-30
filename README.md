@@ -14,6 +14,15 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
 
+## Safety and privacy
+
+- Runs entirely in the browser: no accounts, no cookies, no analytics or trackers, no downloads, no network requests during play.
+- Saves only your settings, records and custom-battle setup in your browser's local storage; nothing leaves your device.
+- The only third party contacted is Google Fonts, for the typefaces (this shares your IP address with Google, as any site using Google Fonts does).
+- A strict security policy lets the page run only its own script, blocks framing by other sites, and denies camera, microphone, location, payment and USB access.
+- **Reduce flashing** (Settings) softens bright flashes and stops strobing lights; it is on automatically if your device asks for reduced motion, which also stops screen shake.
+- The game pauses when you switch tabs; on phones and tablets the menu's background battle runs at half frame rate to save battery.
+
 ## What's new in 1.6
 
 - **Acidus reworked:**
