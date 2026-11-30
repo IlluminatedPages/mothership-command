@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.5.2**
+**Version 1.6**
 
 ## Play
 
@@ -13,6 +13,32 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.6
+
+- **Acidus reworked:**
+  - Corrosion: acid also makes the target take +6% damage from every source, stacking up to 3 times (+18%).
+  - Cheapest race: every Acidus unit costs 7% less (other races pay full price).
+  - Its acid (Spore Carrier gas lines and the Corrosion Cloud) now heals your own and allied ships inside it (2% hull per second) and they take 15% less damage.
+  - Enemy damage from the gas is now 20/s, up from 8.
+  - Acid on hit: 2 damage/s. Spore Carrier: every 50 s, 10 s line.
+- **Vulcania reworked:**
+  - Lava (Magma Crawler trails, Meteor Strike fields) heals your own and allied ships inside it (2% per second, 15% less damage taken).
+  - Enemies in lava take damage that grows by 60% every second they stay in it (30/s at first, up to 420/s).
+  - Lava and Magma Crawlers melt Gelida's ice walls, and Vulcania shots deal triple damage to them.
+- **Electrum: capacitor shields.** Every Electrum ship carries a shield worth 12% of its hull that absorbs damage first and recharges after 5 s without being hit (blue shimmer).
+- **AI battle doctrine:**
+  - Fleet mixes and formations counter the enemy's race; for example, it spreads out against beams, gas and storms and brings flak against Arida swarms.
+  - Squads step out of enemy acid, lava, storms and superweapon warning circles.
+  - Outgunned squads fall back toward their mothership to regroup.
+  - Damaged squads heal on friendly acid or lava.
+  - Ships focus fire on unique units, flagships and wounded or debuffed targets.
+- **Terra:** the toughest hulls in the game (35% less damage). Ships that are not moving deal +15% damage and get +10% range. Every Bulwark hit bursts onto enemies within 140 for 45% damage.
+- **Electrum Dynamo:** a heavy bolt every 3 s that chains visible lightning to every enemy within 240 and through the target's squad (within 600), shocking them to one-fifth speed for 0.6 s (re-shock after 4 s). 20% of hits chain.
+- **Gemma Prism Lance:** the impact blasts every enemy within 220 for 50% damage and throws them about 1,000 along the shot; it sees through cloaks within 900, and revealed ships show an eye. Gemma reflects 28%.
+- **Arida:** drones take normal (not triple) damage from flak and have +50% hull; Arida fighters take half the flak bonus; Arida builds twice as fast.
+- **Procella** 15% faster.
+- **Balance pass:** Dynamo's slow now hits only ships within 240 of the target (the rest of the squad still takes the lightning); capacitor shields 12%; Acidus gas 14/s and allies in acid take 10% less damage; Gelida sentries 11 damage; Vulcania lava starts at 40/s, death burst 11%, Magma Crawler hull 875; Tempest storm radius 550, slows enemies 20% and cuts their damage 45%; Arida hulls take 13% less damage and the Drone Mother launches 16 drones every 20 s; the AI brings less extra flak against Arida. Two tournaments (280 AI-vs-AI battles per race): Electrum 64%, Gemma 56%, Acidus 53%, Arida 48%, Vulcania 46%, Gelida 46%, Procella 45%, Terra 41%.
 
 ## What's new in 1.5.2
 
