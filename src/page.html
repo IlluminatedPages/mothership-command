@@ -216,6 +216,38 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .compact.portrait .tl{right:.4em;justify-content:space-between}
 .compact.portrait .tr{top:3.3em}
 @media (orientation:portrait) and (max-width:760px){#rot{display:none!important}}
+/* ===== v1.5.1 touch devices (desktop with a mouse is unchanged) ===== */
+html.ingame,html.ingame body{overflow:hidden;overscroll-behavior:none;height:100%}
+html.ingame body{position:fixed;inset:0;width:100%}
+.gview,.gview *{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.gview .resp,.gview #bld,.gview .br,.gview #logl,.gview #ov .card,.gview .tabs,.gview .acts,#set .card{touch-action:pan-x pan-y}
+@media (pointer:coarse){select,input,textarea{font-size:16px}}
+#rot{display:none!important}
+/* tablets: full screen (no letterbox), bigger type and tap targets, same arrangement as desktop */
+.stage.tablet{width:100vw;height:100vh;height:100dvh;font-size:clamp(14px,1.4vmin + 4px,17px)}
+.tablet .hud button,.tablet .tab,.tablet .act{min-height:2.9em}
+.tablet .tl{padding:.4em .9em}.tablet .log{font-size:14px;width:min(380px,40vw)}
+.tablet .br{width:min(21em,34vw);max-height:calc(100% - 15em);overflow-y:auto;overflow-x:hidden}
+.tablet .bc{left:calc(var(--mm,150px) + 1.6em);right:calc(min(21em,34vw) + 1.6em);transform:none;width:auto}
+.tablet .tabs{display:flex;overflow-x:auto;scrollbar-width:none}.tablet .tabs::-webkit-scrollbar{display:none}.tablet .tab{flex:0 0 auto;min-width:6.4em}
+.tablet .acts{display:flex;flex-wrap:wrap;gap:.3em}.tablet .act{flex:1 1 3.1em}.tablet .acts .sep{display:none}.tablet .acts p{display:none}
+.tablet.portrait .bc{left:.6em;right:.6em;bottom:calc(var(--brh,0px) + .6em)}
+.tablet.portrait .br{left:auto;right:.6em;width:min(24em,60vw)}
+/* phones: readable type and larger targets */
+.stage.compact{font-size:clamp(13px,2vmin,17px)}
+.compact .tab{min-height:3em!important}.compact .act{min-height:3em!important;min-width:4em}
+.compact .tr .btns button{min-height:2.7em;min-width:2.7em}
+.compact .log{font-size:12px}
+/* phone portrait: full-width bars top and bottom, Build button floats above the command bar */
+.compact.portrait .tl{left:max(.4em,env(safe-area-inset-left));right:max(.4em,env(safe-area-inset-right));top:max(.4em,env(safe-area-inset-top));justify-content:space-between;gap:.4em}
+.compact.portrait .tr{top:calc(3.9em + env(safe-area-inset-top));padding:.25em}
+.compact.portrait .bc{left:max(.4em,env(safe-area-inset-left));right:max(.4em,env(safe-area-inset-right));bottom:max(.4em,env(safe-area-inset-bottom))}
+.compact.portrait .acts{flex-wrap:wrap;overflow:visible}.compact.portrait .act{flex:1 1 4em}
+.compact.portrait .bldtog{bottom:calc(var(--bch,11em) + .8em);right:max(.6em,env(safe-area-inset-right))}
+.compact.portrait .br{bottom:calc(var(--bch,11em) + 5em);right:.4em;left:.4em;width:auto;max-height:calc(100dvh - var(--bch,11em) - 10em)}
+.compact.portrait .log{top:calc(7.4em + env(safe-area-inset-top))}
+.compact.portrait #msg{bottom:calc(var(--bch,11em) + 5em)}
+
 
 @media (orientation:portrait) and (max-width:760px){#rot{display:grid;position:absolute;inset:auto 0 0 0;place-items:center;padding:.6em;background:#16202f;color:#ffe3a3;font-size:13px;z-index:6}}
 @media(max-width:700px){.hero{height:58vh;min-height:420px}.hero .shade{background:linear-gradient(0deg,rgba(4,6,11,1) 10%,rgba(4,6,11,.55) 60%,rgba(4,6,11,.2))}}
@@ -284,7 +316,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.5</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.5.1</span>
       <h1>Mothership Command</h1>
       <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
       <p class="qsum" id="qsum"></p>

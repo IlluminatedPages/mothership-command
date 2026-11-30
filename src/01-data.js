@@ -1,3 +1,6 @@
+/* v1.5.1 touch helpers (defined first: the layout code runs during start-up) */
+const TOUCHDEV=()=>matchMedia('(pointer:coarse)').matches||/[?&]touch=1/.test(location.search);
+const VPN=document.querySelector('meta[name=viewport]'),VP0=VPN?VPN.content:'';
 const $=id=>document.getElementById(id),R=Math.random,PI=Math.PI,TAU=PI*2,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot;
 const adiff=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d},turn=(a,b,m)=>a+cl(adiff(a,b),-m,m);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));

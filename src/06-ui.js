@@ -1,6 +1,6 @@
 /* ================= VIEWS, SETTINGS, HANGAR ================= */
 const cv=$('cv'),hcv=$('hcv');
-function show(v){for(const id of['home','tutorial','about','game'])$(id).hidden=id!==v;if(v!=='game')scrollTo(0,0);if(v==='about')aboutArt();if(v==='home'){hangar();renderRecord()}}
+function show(v){for(const id of['home','tutorial','about','game'])$(id).hidden=id!==v;setGameMode(v==='game');if(v!=='game')scrollTo(0,0);if(v==='about')aboutArt();if(v==='home'){hangar();renderRecord()}}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{audio();sfx('click');show(b.dataset.go)}));
 let PM='1v1';const MDESC={'1v1':'Your world against one rival. Aurum, the rich planet, sits between you with two mining planets.','ffa':'Free-for-all: every world fights for itself, and the last mothership standing wins. The map grows with the number of worlds.','custom':'Set up your own war: choose how many worlds fight, which race each one is, and who is allied with whom. Teammates start side by side.'};
 const TEAMN=['Team A','Team B','Team C','Team D'];
@@ -176,9 +176,10 @@ function renderLog(force){if(!G||G.demo)return;const L=G.log||[],ol=$('logl');if
 function toggleLog(){logOpen=!logOpen;$('log').classList.toggle('open',logOpen);$('logbtn').setAttribute('aria-expanded',logOpen);if(logOpen&&G)G.logNew=0;renderLog(true)}
 $('logbtn').onclick=toggleLog;
 let COMPACT=false;
-function layoutHUD(){const st=$('stage');if(!st)return;const sm=innerHeight<=560||innerWidth<=820||(matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<700);
+function layoutHUD(){const st=$('stage');if(!st)return;const coarse=TOUCHDEV(),sm=innerHeight<=560||innerWidth<=820||(coarse&&Math.min(innerWidth,innerHeight)<700);st.classList.toggle('tablet',coarse&&!sm);st.classList.toggle('touch',coarse||sm);
   if(sm!==COMPACT){COMPACT=sm;st.classList.toggle('compact',sm);const L=sm?{pause:'❚❚',fs:'⤢',quit:'☰'}:{pause:G&&G.paused?'Resume':'Pause',fs:'Full screen',quit:'Menu'};for(const k in L){const b=$(k);if(b){b.textContent=L[k];b.title={pause:'Pause',fs:'Full screen',quit:'Menu'}[k]}}const os=document.querySelector('.tr .openset');if(os){os.textContent=sm?'⚙':'Settings';os.title='Settings'}}
   st.classList.toggle('portrait',sm&&innerHeight>innerWidth);requestAnimationFrame(()=>{if(G)st.style.setProperty('--mm',mini().m+'px')})}
+{const bc=document.querySelector('.bc');if(bc&&window.ResizeObserver)new ResizeObserver(()=>{const st=$('stage');if(st)st.style.setProperty('--bch',bc.offsetHeight/parseFloat(getComputedStyle(st).fontSize)+'em')}).observe(bc)}
 addEventListener('resize',layoutHUD);addEventListener('orientationchange',layoutHUD);
 $('bldtog').onclick=()=>{const o=$('bld').classList.toggle('open');$('bldtog').setAttribute('aria-expanded',o);$('bldtog').textContent=o?'Close':'Build'};
 function toggleAuto(){if(typeof G.sel!=='number')return;const q=G.worlds[0].sq[G.sel];if(!q)return;q.autoV=!q.autoV;if(!q.autoV){q.hold=false;q.charge=0}sfx('ui');note(`${q.n}: automatic volleys ${q.autoV?'on':'off'}.`);ui(true)}
@@ -280,6 +281,15 @@ $('allyp').addEventListener('click',e=>{if(!G)return;const p=e.target.closest('[
   if(p){G.allyPick=+p.dataset.ap;G.allyAim=null;sfx('click')}
   else if(o){const k=o.dataset.ao;if(k==='release'){giveOrder(G.allyPick,'release');G.allyAim=null}else{G.allyAim={i:G.allyPick,k};G.swAim=false;note(`${AORD[k]}: click the spot on the map for ${G.worlds[G.allyPick].name} (Esc to cancel).`);sfx('uihi')}}
   else if(f){giveOrder(G.allyPick,'follow',0,0,+f.dataset.af);G.allyAim=null}allyUI(true)});
+
+/* v1.5.1 touch: stop the page scrolling, pinch-zooming or double-tap-zooming while a battle is on screen */
+function setGameMode(on){document.documentElement.classList.toggle('ingame',on);if(VPN)VPN.content=on?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover':VP0;if(on)scrollTo(0,0)}
+const inGame=()=>document.documentElement.classList.contains('ingame');
+const scrollOK=e=>e.target&&e.target.closest&&e.target.closest('.resp,#bld,.br,#logl,#ov .card,#set .card,.tabs,.acts,.allyp');
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>{if(inGame())e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(!inGame())return;if(e.touches.length>1||!scrollOK(e))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>{if(inGame())e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(inGame()&&e.target.closest&&e.target.closest('#game'))e.preventDefault()});
 
 /* v1.5 research panel */
 let sigR='';

@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.5**
+**Version 1.5.1**
 
 ## Play
 
@@ -13,6 +13,13 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.5.1 (phones and tablets)
+
+- **No more accidental scrolling or zooming in battle:** while a battle is on screen, the page is locked in place; pinch, double-tap and long-press no longer zoom, scroll or open menus. Panels that need scrolling (production, research, event log, dialogs) still scroll. Pinch-zoom works again on the menus.
+- **Tablets** get a full-screen layout (no black bars), larger text and buttons, and a command bar that sits between the minimap and the production panel.
+- **Phones** get larger text and buttons; in portrait, full-width bars top and bottom with the Build button floating just above the command bar.
+- Desktop browsers with a mouse are unchanged.
 
 ## What's new in 1.5
 
