@@ -29,7 +29,7 @@ function nz(t,dur,v,ft,f,f2,o,a=.004,q=1,dist=false){const A=S.ctx,s=A.createBuf
   if(dist){const ws=A.createWaveShaper();ws.curve=S.curve;s.connect(ws);ws.connect(fl)}else s.connect(fl);fl.connect(g);g.connect(o);s.start(t,R()*1.5);s.stop(t+a+dur+.05);voice(a+dur)}
 // soft tone: sine + quiet triangle an octave up, lowpassed
 function tone(f,t,dur,v,o,a=.01,f2){osc('sine',f,t,dur,v,o,f2,a);osc('triangle',f*2,t,dur*.7,v*.18,o,f2?f2*2:0,a)}
-const CD={zap:.15,ascend:3,sw:.5,shield:1,cloak:1,wave:3,tier:1,repair:6,broad:.08,laser:.07,flak:.07,bomb:.12,missile:.15,boom:.09,bigboom:.35,build:.08,claim:.5,alert:1.2,click:.03,volley:.3,ability:.12,callout:.4,hit:.08,ui:.035,uihi:.06,ms:.25,cannon:.12,form:.15,deny:.25};
+const CD={flame:.12,zap:.15,ascend:3,sw:.5,shield:1,cloak:1,wave:3,tier:1,repair:6,broad:.08,laser:.07,flak:.07,bomb:.12,missile:.15,boom:.09,bigboom:.35,build:.08,claim:.5,alert:1.2,click:.03,volley:.3,ability:.12,callout:.4,hit:.08,ui:.035,uihi:.06,ms:.25,cannon:.12,form:.15,deny:.25};
 function sfx(k,x,y){try{sfx_(k,x,y)}catch(e){}}
 const UIK={ascend:1,shield:1,cloak:1,ui:1,uihi:1,ms:1,deny:1,form:1,click:1,wave:1,tier:1};
 function sfx_(k,x,y){if(!S.ctx||SET.sfx<=0||(G&&G.demo&&!UIK[k]))return;const A=S.ctx,t=A.currentTime+.005;if(S.cd[k]>t)return;
@@ -47,6 +47,7 @@ function sfx_(k,x,y){if(!S.ctx||SET.sfx<=0||(G&&G.demo&&!UIK[k]))return;const A=
     else if(r==='Procella'){nz(t,.14,.05*v,'bandpass',1200*jit,3200,o,.01,2);osc('sine',900*jit,t,.06,.025*v,o,400,.002)}else if(r==='Arida'){osc('sine',520*jit,t,.12,.06*v,o,200,.003);nz(t,.05,.03*v,'bandpass',1800,900,o,.002,2)}
     else{osc('sine',760*jit,t,.11,.07*v,o,240,.003);osc('triangle',380*jit,t,.08,.03*v,o,150,.003)}break}
   case'wave':brass(t,[45,52,57],1.6,.05);osc('sine',55,t,1.8,.18,o,41,.4);taiko(t+.05,.8);taiko(t+.45,.6);break;
+  case'flame':nz(t,.45,.16*v,'bandpass',700,500,o,.02,1.5);nz(t,.3,.08*v,'lowpass',300,60,o,.01,1);break;
   case'zap':for(let i=0;i<4;i++)nz(t+i*.03,.05,.12*v,'bandpass',3000+R()*2000,1500,o,.001,6);osc('square',90,t,.25,.05*v,o,50,.003);break;
   case'ascend':brass(t,[36,43,48,55,60],2.6,.07);[48,55,60,64,67,72].forEach((m,i)=>tone(mf(m),t+.2+i*.12,1.6,.04,o,.05));osc('sine',41,t,2.4,.3,o,55,.3);taiko(t,.9);taiko(t+.4,.7);taiko(t+.8,1);nz(t,2.2,.08,'bandpass',600,3000,o,.6,2);break;
   case'sw':{const r=S.swr;if(r==='Terra'){for(let i=0;i<4;i++)osc('sine',58,t+i*.14,.9,.45*v,o,24,.003);nz(t,1.4,.25*v,'lowpass',900,60,o,.01,1,true)}

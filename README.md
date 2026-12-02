@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.6**
+**Version 1.7**
 
 ## Play
 
@@ -13,6 +13,16 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.7
+
+- **Magma Crawler flamethrower:** a stream of fire reaching 1,050 (the same reach as Gelida's wall sentries) that bursts on impact, damaging every enemy within 80; strongest within 350. It still leaves its lava trail.
+- **Balance pass:**
+  - Gemma reflects 18% (was 28%) and its Prism Lance blast deals 30% (was 50%); the 1,000 throw stays.
+  - Electrum: Dynamo bolt 36 damage (was 45); capacitor shields 10% (was 12%).
+  - Procella: 20% faster; its storms also cut enemy range by 15%.
+  - Arida: fighters cost 10% less; drones deal 25% more damage.
+  - Tournament (168 AI-vs-AI battles per race): Electrum 60%, Arida 58%, Vulcania 53%, Procella 48%, Gelida 47%, Acidus 46%, Terra 44%, Gemma 44%.
 
 ## Safety and privacy
 

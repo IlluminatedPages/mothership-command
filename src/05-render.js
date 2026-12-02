@@ -246,7 +246,29 @@ function drawZaps(z){if(!G.zaps||!G.zaps.length)return;G.zaps=G.zaps.filter(e=>{
 function drawReveal(z){const all=G.ships.concat(G.worlds.map(w=>w.ms));for(const e of all){if(!e||!(e.cloakT>0)||!(e.revU>G.t)||e.hp<=0||!inView(e.x,e.y,80))continue;const r=e.isMS?e.r:U[e.type].len*.5,y=e.y-r-22/z,s=1/z;
   c.save();c.translate(e.x,y);c.globalCompositeOperation='lighter';gl('230,170,255',0,0,22*s,.5);c.globalCompositeOperation='source-over';c.strokeStyle='rgba(240,200,255,.95)';c.fillStyle='rgba(40,10,60,.85)';c.lineWidth=1.6*s;
   c.beginPath();c.moveTo(-12*s,0);c.quadraticCurveTo(0,-9*s,12*s,0);c.quadraticCurveTo(0,9*s,-12*s,0);c.closePath();c.fill();c.stroke();c.fillStyle='rgba(235,180,255,1)';c.beginPath();c.arc(0,0,3.6*s,0,TAU);c.fill();c.restore()}}
-function drawSW(z){drawAllyOrders(z);drawZaps(z);drawReveal(z);if(G.swAim&&!G.demo){const m=G.worlds[0].ms;c.save();c.strokeStyle='rgba(255,214,140,.55)';c.lineWidth=2/z;c.setLineDash([16/z,10/z]);c.lineDashOffset=-time*40/z;c.beginPath();c.arc(m.x,m.y,SWR,0,TAU);c.stroke();c.restore()
+/* flamethrower: a turbulent cone of fire puffs, white-hot at the nozzle, orange in the body, red and smoky at the tip */
+const FIRECOL=[[0,'255,250,225'],[.18,'255,225,140'],[.45,'255,160,60'],[.75,'250,95,30'],[1,'190,45,20']];
+function fireCol(k){for(let i=1;i<FIRECOL.length;i++)if(k<=FIRECOL[i][0]){const a=FIRECOL[i-1],b=FIRECOL[i],t=(k-a[0])/(b[0]-a[0]),ca=a[1].split(',').map(Number),cb=b[1].split(',').map(Number);return ca.map((v,j)=>Math.round(v+(cb[j]-v)*t)).join(',')}return FIRECOL[FIRECOL.length-1][1]}
+const FCOLS=Array.from({length:12},(_,i)=>fireCol(i/11));
+function drawFlames(z){if(!G.flames||!G.flames.length)return;c.save();
+  for(const f of G.flames){const L0=Math.min(f.v*f.t,f.d);const fade=f.hit?Math.max(0,1-(f.t-f.hit)/.35):1;if(fade<=0)continue;
+    const hx=f.x+Math.cos(f.a)*L0,hy=f.y+Math.sin(f.a)*L0;if(!inView(hx,hy,240)&&!inView(f.x,f.y,240))continue;
+    const ca=Math.cos(f.a),sa=Math.sin(f.a),nx=-sa,ny=ca,N=Math.max(12,Math.min(48,L0/18|0)),seed=f.x*.013+f.y*.007;
+    // smoke behind the hot tip
+    c.globalCompositeOperation='source-over';for(let i=0;i<N;i+=3){const k=i/(N-1);if(k<.55)continue;const d=L0*k,w=Math.sin(time*7+i*1.7+seed)*(6+k*26);
+      c.globalAlpha=.16*fade*k;c.drawImage(SMOKE,f.x+ca*d+nx*w-22-k*30,f.y+sa*d+ny*w-22-k*30,44+k*60,44+k*60)}
+    // fire body: overlapping glowing puffs that widen and cool along the stream
+    c.globalCompositeOperation='lighter';
+    for(let i=N-1;i>=0;i--){const k=i/(N-1),d=L0*k,flick=.75+.25*Math.sin(time*31+i*2.3+seed),w=Math.sin(time*9+i*1.3+seed)*(3+k*18)+Math.sin(time*17+i*.7)*k*8,
+      r=(14+k*40)*flick,px=f.x+ca*d+nx*w+(R()-.5)*k*10,py=f.y+sa*d+ny*w+(R()-.5)*k*10;c.globalAlpha=Math.min(1,(.4-k*.26)*fade);c.drawImage(glow(FCOLS[Math.min(11,Math.round(k*11))]),px-r,py-r,r*2,r*2)}
+    // white-hot core near the nozzle
+    const CL=Math.min(L0,95),g=c.createLinearGradient(f.x,f.y,f.x+ca*CL,f.y+sa*CL);g.addColorStop(0,`rgba(255,255,240,${.9*fade})`);g.addColorStop(1,'rgba(255,200,120,0)');
+    c.globalAlpha=1;c.strokeStyle=g;c.lineCap='round';c.lineWidth=10;c.beginPath();c.moveTo(f.x,f.y);c.lineTo(f.x+ca*CL,f.y+sa*CL);c.stroke();
+    // nozzle flare and a burning head while in flight
+    if(f.t<.25){const m=1-f.t/.25;c.globalAlpha=m;c.drawImage(glow('255,220,150'),f.x-26,f.y-26,52,52)}
+    if(!f.hit){const r=22+6*Math.sin(time*25+seed);c.globalAlpha=.45;c.drawImage(glow('255,150,50'),hx-r*1.6,hy-r*1.6,r*3.2,r*3.2);c.drawImage(glow('255,230,170'),hx-r*.6,hy-r*.6,r*1.2,r*1.2)}}
+  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+function drawSW(z){drawAllyOrders(z);drawZaps(z);drawReveal(z);drawFlames(z);if(G.swAim&&!G.demo){const m=G.worlds[0].ms;c.save();c.strokeStyle='rgba(255,214,140,.55)';c.lineWidth=2/z;c.setLineDash([16/z,10/z]);c.lineDashOffset=-time*40/z;c.beginPath();c.arc(m.x,m.y,SWR,0,TAU);c.stroke();c.restore()
     if(mouse){const w=G.worlds[0],sw=SW[w.race],p=toW(mouse.x,mouse.y);let dx=p.x-m.x,dy=p.y-m.y,d=hyp(dx,dy)||1;if(d>SWR){p.x=m.x+dx/d*SWR;p.y=m.y+dy/d*SWR}
       const inA=e=>w.race==='Gemma'?segDist(e.x,e.y,m.x,m.y,m.x+dx/d*SWR,m.y+dy/d*SWR)<sw.r+(e.r||U[e.type].len*.4):hyp(e.x-p.x,e.y-p.y)<sw.r+(e.r||0);
       c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,120,90,.85)';c.fillStyle='rgba(255,90,60,.08)';c.lineWidth=2/z;
