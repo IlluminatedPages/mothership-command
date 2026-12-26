@@ -167,9 +167,9 @@ function draw(){if(!c)return;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#03050
   G.view={x0:cam.x-VW/2/z-60,x1:cam.x+VW/2/z+60,y0:cam.y-VH/2/z-60,y1:cam.y+VH/2/z+60};
   c.strokeStyle='rgba(143,211,255,.1)';c.lineWidth=2/z;c.strokeRect(-G.B,-G.B,G.B*2,G.B*2);
   c.globalCompositeOperation='lighter';
-  for(const w of G.worlds){if(!w.alive)continue;const p=w.planet,m=w.ms,col=rgb(w.col);const lines=[[p,m]];for(const mn of G.mines)if(mn.owner===w.i)lines.push([mn,m]);
-    for(const[a,b]of lines){if(!inView((a.x+b.x)/2,(a.y+b.y)/2,hyp(a.x-b.x,a.y-b.y)/2+50))continue;c.globalAlpha=.16;c.strokeStyle=`rgb(${col})`;c.lineWidth=3/z;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
-      const d=hyp(a.x-b.x,a.y-b.y),n=Math.max(2,Math.floor(d/160));for(let k=0;k<n;k++){const t=((time*.22+k/n)%1);gl(col,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,10/Math.sqrt(z),.7)}}}
+  for(const w of G.worlds){if(!w.alive)continue;const p=w.planet,m=w.ms,col=rgb(w.col),hid=cloaked(m)&&!G.demo;if(hid&&foe(w.i,0))continue;const lines=[[p,m]];for(const mn of G.mines)if(mn.owner===w.i)lines.push([mn,m]);
+    for(const[a,b]of lines){if(!inView((a.x+b.x)/2,(a.y+b.y)/2,hyp(a.x-b.x,a.y-b.y)/2+50))continue;c.globalAlpha=hid?.05:.16;c.strokeStyle=`rgb(${col})`;c.lineWidth=3/z;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+      const d=hyp(a.x-b.x,a.y-b.y),n=Math.max(2,Math.floor(d/160));for(let k=0;k<n;k++){const t=((time*.22+k/n)%1);gl(col,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,10/Math.sqrt(z),hid?.2:.7)}}}
   c.globalCompositeOperation='source-over';c.globalAlpha=1;
   for(const w of G.worlds)if(inView(w.planet.x,w.planet.y,330))drawPlanet(w,z);for(const m of G.mines)if(inView(m.x,m.y,m.ring))drawMine(m,z);
   drawZones(z);drawEvents(z,0);drawSW(z);
@@ -186,6 +186,7 @@ function draw(){if(!c)return;c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#03050
   for(const w of G.worlds)if(w.alive&&inView(w.ms.x,w.ms.y,MS.shR)&&vis(w.ms)){if(cloaked(w.ms)&&!G.demo){const sp=msSprites(w.race,w.col,skinName(w));drawCloaked(sp.ring,sp.w,w.ms.x,w.ms.y,w.ms.rot,z);drawCloaked(sp.core,sp.w,w.ms.x,w.ms.y,-w.ms.rot*.5,z)}else drawMS(w,z);
     if(w.ms.shieldT>0){const m=w.ms,k=Math.min(1,w.ms.shieldT/2,(MS.shT-w.ms.shieldT)/.6+.2),col=rgb(w.col);c.globalCompositeOperation='lighter';c.globalAlpha=.08*k;c.fillStyle=`rgb(${col})`;c.beginPath();c.arc(m.x,m.y,MS.shR,0,TAU);c.fill();c.globalAlpha=.5*k;c.strokeStyle=`rgb(${col})`;c.lineWidth=2/Math.sqrt(z);c.setLineDash([18,10]);c.lineDashOffset=-time*30;c.beginPath();c.arc(m.x,m.y,MS.shR,0,TAU);c.stroke();c.setLineDash([]);gl(col,m.x,m.y,m.r*1.6,.35*k);c.globalCompositeOperation='source-over';c.globalAlpha=1}}
   for(const s of G.ships)if(inView(s.x,s.y,50)&&vis(s)){if(cloaked(s)&&!G.demo){const w=G.worlds[s.w],sp=shipSprite(s.type,w.race,w.col,skinName(w));drawCloaked(sp.img,sp.w,s.x,s.y,s.h,z)}else{drawShip(s,z);if(s.shHit>0){s.shHit-=1/60;gl(rgb(G.worlds[s.w].col),s.x,s.y,U[s.type].len*.9,.5)}shipStatus(s,z)}}
+  for(const s of G.ships)if(s.type==='flag'&&s.healing&&vis(s)&&!cloaked(s)&&inView(s.x,s.y,FLAG.r)){c.globalCompositeOperation='lighter';c.globalAlpha=.16+.06*Math.sin(time*3);c.strokeStyle='rgb(79,209,139)';c.lineWidth=2/z;c.setLineDash([14/z,10/z]);c.lineDashOffset=-time*20;c.beginPath();c.arc(s.x,s.y,FLAG.r,0,TAU);c.stroke();c.setLineDash([]);c.globalCompositeOperation='source-over';c.globalAlpha=1}
   drawFX(z);drawEvents(z,1);c.save();fogDraw(cam,z);c.restore();if(flareOn()){c.save();c.setTransform(DPR,0,0,DPR,0,0);c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,150,60,${SET.calm?.07:.07+.04*Math.sin(time*5)})`;c.fillRect(0,0,VW,VH);c.restore()}
   if(G.ping){const p=G.ping;c.strokeStyle=`rgba(143,211,255,${1-p.t/.8})`;c.lineWidth=2/z;c.beginPath();c.arc(p.x,p.y,10+p.t*40,0,TAU);c.stroke()}
   if(gest&&gest.type==='order'&&typeof G.sel==='number'){const q=me.sq[G.sel],f=gest.drag?gest.f:q.f,tq={...q,x:gest.wx,y:gest.wy};
