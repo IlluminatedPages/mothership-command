@@ -324,7 +324,7 @@ function fire(s,u,w,q,t,mul,volley,bow){if(s.type==='magma'){flameShot(s,u,w,t,m
   if(bow){const bx=s.x+Math.cos(s.h)*u.len*.5,by=s.y+Math.sin(s.h)*u.len*.5;tracer(bx,by,t.x+(R()-.5)*12,t.y+(R()-.5)*12,col,1.8,.16,1);fxFlash(bx,by,8,col,.1);sfx('laser',s.x,s.y)}
   else if(u.arc==='side'){const n=s.type==='flag'?5:3,side=Math.sign(Math.sin(adiff(s.h,Math.atan2(t.y-s.y,t.x-s.x))))||1,nx=Math.cos(s.h+side*PI/2),ny=Math.sin(s.h+side*PI/2);
     for(let k=0;k<n;k++){const o=(k/(n-1)-.5)*u.len*.7,mx=s.x+Math.cos(s.h)*o+nx*u.len*.18,my=s.y+Math.sin(s.h)*o+ny*u.len*.18;
-      tracer(mx,my,t.x+(R()-.5)*16,t.y+(R()-.5)*16,volley?'255,246,225':col,volley?4.5:(s.type==='flag'?3:2.2),volley?.34:.2,1);fxFlash(mx+nx*4,my+ny*4,volley?16:9,volley?'255,240,200':col,.12)}
+      tracer(mx,my,t.x+(R()-.5)*16,t.y+(R()-.5)*16,volley&&!D3?'255,246,225':col,volley?4.5:(s.type==='flag'?3:2.2),volley?.34:.2,1);fxFlash(mx+nx*4,my+ny*4,volley?16:9,volley?'255,240,200':col,.12)}
     if(!volley)sfx('broad',s.x,s.y);if(volley)G.shake=Math.max(G.shake,3)}
   else if(s.type==='flak'){tracer(s.x,s.y,t.x+(R()-.5)*24,t.y+(R()-.5)*24,col,1.2,.09,2);if(R()<.6)fxFlash(t.x+(R()-.5)*30,t.y+(R()-.5)*30,10,'255,220,160',.12);sfx('flak',s.x,s.y)}
   else if(s.type==='bomber'){tracer(s.x,s.y,t.x,t.y,'255,170,90',5,.35,3);explosion(t.x,t.y,18,'255,170,90');sfx('bomb',s.x,s.y)}
@@ -511,7 +511,7 @@ function flameUpd(dt){if(!G.flames||!G.flames.length)return;G.flames=G.flames.fi
   if(f.hit)return f.t<f.hit+.35;                                   // linger so the stream fades out instead of vanishing
   const tr=f.v*f.t;
   // embers thrown off the stream
-  if(R()<.6&&inView(f.x+Math.cos(f.a)*Math.min(tr,f.d),f.y+Math.sin(f.a)*Math.min(tr,f.d),160)){const k=Math.min(1,tr/f.d)*R(),px=f.x+Math.cos(f.a)*f.d*k,py=f.y+Math.sin(f.a)*f.d*k,b=f.a+(R()-.5)*1.6,v=60+R()*140;
+  if(R()<.05&&inView(f.x+Math.cos(f.a)*Math.min(tr,f.d),f.y+Math.sin(f.a)*Math.min(tr,f.d),160)){const k=Math.min(1,tr/f.d)*R(),px=f.x+Math.cos(f.a)*f.d*k,py=f.y+Math.sin(f.a)*f.d*k,b=f.a+(R()-.5)*1.6,v=60+R()*140;
     P({k:'s',x:px,y:py,vx:Math.cos(b)*v,vy:Math.sin(b)*v,r:1.2,life:.3+R()*.3,t:0,col:R()<.5?'255,200,90':'255,120,40'})}
   if(tr<f.d)return true;
   f.hit=f.t;
@@ -519,6 +519,7 @@ function flameUpd(dt){if(!G.flames||!G.flames.length)return;G.flames=G.flames.fi
   SHOOTER=f.sh&&f.sh.hp>0?f.sh:null;SPL=true;query(f.tx,f.ty,80,e=>{if(e.hp>0&&foe(e.w,f.w)&&hyp(e.x-f.tx,e.y-f.ty)<80){hurt(e,f.dmg*(1-.4*hyp(e.x-f.tx,e.y-f.ty)/80),f.w,'cruiser',null,false,f.x,f.y)}});
   // v1.7.1: the burst also scorches enemy motherships and moon colonies it reaches (x3: they are single big targets)
   for(const o of foeMS(f.w))if(o.hp>0&&hyp(o.x-f.tx,o.y-f.ty)<80+o.r)hurt(o,f.dmg*3,f.w,'cruiser',null,false,f.x,f.y);SPL=false;SHOOTER=null;
-  if(inView(f.tx,f.ty,160)){fxFlash(f.tx,f.ty,90,'255,150,60',.2);for(let i=0;i<10;i++){const b=R()*TAU,v=40+R()*110;P({k:'f',x:f.tx+(R()-.5)*20,y:f.ty+(R()-.5)*20,vx:Math.cos(b)*v,vy:Math.sin(b)*v,r:10+R()*8,gr:30,life:.45+R()*.35,t:0,col:i%3?'255,130,40':'255,200,90'})}
-    for(let i=0;i<3;i++)smoke(f.tx+(R()-.5)*40,f.ty+(R()-.5)*40,18,2.2,0,-15,.8)}
+  if(inView(f.tx,f.ty,160)&&(!f.sh||!(f.sh.flT>G.t))){if(f.sh)f.sh.flT=G.t+.3;   // a steady stream needs only a few bursts a second
+    if(!D3)fxFlash(f.tx,f.ty,90,'255,150,60',.2);for(let i=0;i<(D3?4:10);i++){const b=R()*TAU,v=40+R()*110;P({k:'f',x:f.tx+(R()-.5)*20,y:f.ty+(R()-.5)*20,vx:Math.cos(b)*v,vy:Math.sin(b)*v,r:10+R()*8,gr:30,life:.45+R()*.35,t:0,col:i%3?'255,130,40':'255,200,90'})}
+    for(let i=0;i<(D3?1:3);i++)smoke(f.tx+(R()-.5)*40,f.ty+(R()-.5)*40,18,2.2,0,-15,.8)}
   return true})}
