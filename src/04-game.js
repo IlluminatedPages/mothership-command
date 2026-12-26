@@ -15,6 +15,8 @@ function buildMatch(mode,demo){nid=1;let ids,teams,pos,mines,B;
     pos=ids.map((_,i)=>{const a=PI+seat[i]*TAU/n;return[Math.cos(a)*Rr,Math.sin(a)*Rr]});mines=[[0,0]];for(let i=0;i<n;i++){const a=PI+(i+.5)*TAU/n;mines.push([Math.cos(a)*Rr*.6,Math.sin(a)*Rr*.6])}B=Rr+1000}
   else{const n=demo?demo:ffaN;ids=[pr,...oth].slice(0,n);teams=ids.map((_,i)=>i);const Rr=Math.max(1900,n*560);
     pos=ids.map((_,i)=>{const a=PI+i*TAU/n;return[Math.cos(a)*Rr,Math.sin(a)*Rr]});mines=[[0,0]];for(let i=0;i<n;i++){const a=PI+(i+.5)*TAU/n;mines.push([Math.cos(a)*Rr*.6,Math.sin(a)*Rr*.6])}B=Rr+1000}
+  // v1.8: in two-world battles each world also has a mine of its own beside its home planet, so losing the first clash over the centre no longer ends the match
+  if(ids.length===2)pos.forEach(([x,y])=>{const d=hyp(x,y)||1,ux=-x/d,uy=-y/d;mines.push([x+ux*HOMEMINE[0]-uy*HOMEMINE[1],y+uy*HOMEMINE[0]+ux*HOMEMINE[1]])});
   const pk=Object.keys(PERS),diff=demo?DIFF.Normal:(DIFF[SET.diff]||DIFF.Normal);
   G={mode,B,t:0,claim:demo?20:SET.claim,diff,demo:!!demo,worlds:[],ships:[],mis:[],tr:[],pt:[],mines:mines.map(([x,y],i)=>({x,y,r:i?46:82,ring:i?MR:400,rich:i?1:RICH,res:i?MRES:ARES,res0:i?MRES:ARES,name:i?MNAMES[(i-1)%MNAMES.length]:'Aurum',owner:null,cl:null,prog:0,rot:R()*TAU,vr:(R()-.5)*.12*(i?1:.4),seed:i*7+3})),
     sel:demo?null:0,cam:{x:0,y:0,z:.55},paused:false,over:false,msg:'',msgT:9,ping:null,alertT:-99,lastHp:MS.hp,combat:0,escNoted:false,shake:0,view:{x0:-1e9,x1:1e9,y0:-1e9,y1:1e9},sector:SET.sector,hot:null,focusT:0,stats:{perfect:0,volleys:0},diffName:demo?'Normal':SET.diff,recorded:false};
@@ -29,9 +31,9 @@ function buildMatch(mode,demo){nid=1;let ids,teams,pos,mines,B;
   for(const w of G.worlds)shipSprite(RUNIQ[w.race],w.race,w.col,skinName(w));
   const me=G.worlds[0];G.cam.x=me.ms.x+Math.cos(me.ms.f)*350;G.cam.y=me.ms.y+Math.sin(me.ms.f)*350}
 const skinName=w=>w.i===0&&!(G&&G.demo)?SET.skin:'Aegis';
-function startMatch(mode){$('load').hidden=false;show('game');setTimeout(()=>{buildMatch(mode,0);logShown=-1;layoutHUD();$('bld').classList.remove('open');logE(`Battle begins: ${G.worlds.map(w=>w.name).join(', ')}.`,'#8fd3ff',true);note(mode==='ffa'?`All Worlds at War: ${G.worlds.length} worlds. Last mothership standing wins.`:mode==='custom'?`Custom battle: ${G.worlds.length} worlds. Destroy every enemy mothership.`:'Fleet online. Select a squad, then press-drag-release in space to move and face. Press ? for controls.');
+function startMatch(mode){$('load').hidden=false;show('game');setTimeout(async()=>{D3=false;buildMatch(mode,0);D3wait=true;const g3=G;try{await v3Prep(g3,k=>{$('load').textContent=`Building fleets ${Math.round(k*100)}%`})}finally{D3wait=false}if(G!==g3)return;logShown=-1;layoutHUD();$('bld').classList.remove('open');logE(`Battle begins: ${G.worlds.map(w=>w.name).join(', ')}.`,'#8fd3ff',true);note(mode==='ffa'?`All Worlds at War: ${G.worlds.length} worlds. Last mothership standing wins.`:mode==='custom'?`Custom battle: ${G.worlds.length} worlds. Destroy every enemy mothership.`:'Fleet online. Select a squad, then press-drag-release in space to move and face. Press ? for controls.');
   $('ov').hidden=true;$('load').hidden=true;sigC=sigB='';ui(true)},30)}
-function startDemo(){const modes=[['1v1',0],['2v2',0],['ffa',3]],[m,n]=modes[Math.floor(R()*3)];buildMatch(m,n||1);G.demo=true;
+function startDemo(){const modes=[['1v1',0],['2v2',0],['ffa',3]],[m,n]=modes[Math.floor(R()*3)];D3=false;buildMatch(m,n||1);G.demo=true;const g3=G;setTimeout(()=>v3Prep(g3),400);
   for(let i=0;i<30*140;i++)update(1/30);G.tr=[];G.pt=G.pt.filter(p=>p.k==='m').slice(-200);G.cam.z=.62;pickFocus(true)}
 function spawn(w,type,sq){const u=U[type],a=R()*TAU,m=w.ms,x=m.x+Math.cos(a)*95,y=m.y+Math.sin(a)*95;
   const s={id:nid++,w:w.i,type,sq,x,y,h:a,hp:u.hp,cd:R(),st:R()*.2,tgt:null,slot:{x,y},fh:a,hit:0,moving:false,smk:0,rank:0,kp:0};G.ships.push(s);if(type!=='drone'){w.built++;if(G.view&&inView(x,y,60))fxFlash(x,y,u.len*1.2,rgb(w.col),.25)}return s}
@@ -96,7 +98,7 @@ function tracer(x1,y1,x2,y2,col,w,life,kind){if(G.tr.length<900)G.tr.push({x1,y1
 function spark(x,y,col,n){if(!inView(x,y,80))return;for(let i=0;i<n;i++){const a=R()*TAU,v=60+R()*220;P({k:'s',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.2,life:.18+R()*.25,t:0,col})}}
 function fxFlash(x,y,r,col,life=.18){P({k:'fl',x,y,vx:0,vy:0,r,life,t:0,col})}
 function smoke(x,y,r,life,vx=0,vy=0,dark=.5){P({k:'m',x,y,vx:vx+(R()-.5)*14,vy:vy+(R()-.5)*14,r,gr:r*1.6,life,t:0,col:dark})}
-function explosion(x,y,L,col,big){if(!inView(x,y,L*4)){return}const n=big?2:1;G.shake=Math.max(G.shake,big?14:L>40?6:2);
+function explosion(x,y,L,col,big){if(!inView(x,y,L*4)){return}const n=big?2:1;G.shake=Math.max(G.shake,big?14:L>40?6:2);if(D3){V3.blast(x,y,L*(big?.55:.42),col,big||L>=50);return}
   fxFlash(x,y,L*2.6*n,'255,236,200',.22*n);fxFlash(x,y,L*1.6*n,col,.35*n);if(L>=30&&Q().glow){P({k:'lf',x,y,vx:0,vy:0,r:L*(big?2.2:1.2),life:big?.7:.4,t:0,col:'255,230,200'});P({k:'rg',x,y,vx:0,vy:0,r:L*.5,gr:L*(big?7:4.5),life:big?.9:.5,t:0,col:'255,240,220'})}P({k:'rg',x,y,vx:0,vy:0,r:L*.3,gr:L*3.4*n,life:.55*n,t:0,col});
   for(let i=0;i<8+L/3;i++){const a=R()*TAU,v=20+R()*110*n;P({k:'f',x:x+(R()-.5)*L*.3,y:y+(R()-.5)*L*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:L*(.12+R()*.18),gr:L*.5,life:.45+R()*.7,t:0,col})}
   for(let i=0;i<4+L/6;i++)smoke(x+(R()-.5)*L*.4,y+(R()-.5)*L*.4,L*(.18+R()*.2),1.6+R()*1.6,(R()-.5)*40,(R()-.5)*40,.55);
@@ -114,6 +116,8 @@ function msAbility(w,k){const m=w.ms;if(!w.alive)return false;
   if(k==='cloak'){if(m.cloakT>0||m.cloakCd>0)return false;m.cloakT=MS.clT;m.cloakCd=MS.clT+MS.clCd;m.cloakT=MS.clT;let n=0;query(m.x,m.y,MS.clR,s=>{if(s.w===w.i&&hyp(s.x-m.x,s.y-m.y)<MS.clR){s.cloakT=MS.clT;n++}});
     if(inView(m.x,m.y,MS.clR)&&!foe(w.i,0))sfx('cloak',m.x,m.y);if(!foe(w.i,0))logE(`${w.name} cloaked its mothership and ${n} ships.`,w.col,true);return true}return false}
 function uncloakAll(w){for(const s of G.ships)if(s.w===w.i&&s.cloakT>0)s.cloakT=0}
+/* v1.8 home guard: ships defending near their own home planet take less damage */
+function homeGuard(t){const p=G.worlds[t.w].planet;return hyp(t.x-p.x,t.y-p.y)<HG.r}
 function shielded(t){const o=G.worlds[t.w];if(!o||!(o.ms.shieldT>0)||flareOn())return false;return t===o.ms||hyp(t.x-o.ms.x,t.y-o.ms.y)<MS.shR}
 const cloaked=e=>e&&e.cloakT>0&&!(e.revU>G.t);
 let SHOOTER=null;
@@ -162,11 +166,11 @@ function uniqUpd(s,u,w,q,t,dt){s.abCd=(s.abCd==null?3+R()*4:s.abCd)-dt;const k=s
   else if(k==='glacier'){const e=nearFoe(s,700);if(e){const a=Math.atan2(e.y-s.y,e.x-s.x),cx=s.x+Math.cos(a)*260,cy=s.y+Math.sin(a)*260,px=-Math.sin(a),py=Math.cos(a);G.walls=G.walls||[];
       G.walls.push({by:s.id,w:s.w,t:0,life:45,hp:900,cd:1,a,c:[-1,0,1].map(i=>({x:cx+px*i*80,y:cy+py*i*80,r:44}))});s.abCd=36;if(inView(cx,cy,200))sfx('shield',cx,cy)}}
   else if(k==='dronem'){const e=nearFoe(s,700);if(e){for(let i=0;i<16;i++){const d=spawn(w,'drone',s.sq);const a=R()*TAU;d.x=s.x+Math.cos(a)*30;d.y=s.y+Math.sin(a)*30;d.life=30;d.h=a}s.abCd=20;if(inView(s.x,s.y,200))sfx('missile',s.x,s.y)}}}
-function hurt(t,base,aw,atype,aq,volley,ax,ay){const sh=SHOOTER;let d=base*MULT[atype][t.isMS?'ms':t.type]*resAtk(aw,atype);if(sh){d*=1+.2*(sh.rank||0);if(sh.stormT>0)d*=.55;if(sh.bwT>0)d*=1.12}if(aq&&aq.form==='testudo'&&aq.act)d*=.6;if(shielded(t)){d*=.5;t.shHit=.25}
+function hurt(t,base,aw,atype,aq,volley,ax,ay){const sh=SHOOTER;let d=base*MULT[atype][t.isMS?'ms':t.type]*resAtk(aw,atype)*(G.worlds[aw]?RB[G.worlds[aw].race].atk:1);if(sh){d*=1+.2*(sh.rank||0);if(sh.stormT>0)d*=.55;if(sh.bwT>0)d*=1.12}if(aq&&aq.form==='testudo'&&aq.act)d*=.6;if(shielded(t)){d*=.5;t.shHit=.25}
   if(aq){if(aq.act){if(aq.form==='spear'&&aq.fightT<5)d*=1.3;if(aq.form==='pincer'){const a=Math.atan2(t.y-aq.y,t.x-aq.x);if(Math.abs(adiff(aq.f,a))<.85&&hyp(t.x-aq.x,t.y-aq.y)<620)d*=1.4}}
     if(aq.reformT>0)d*=.85;if(aq.morale<30)d*=.7;if(aq.flag)d*=1.35}
   if(t.isMS){if(G.t>ESC&&!t.isCol)d*=1.5;t.hp-=d;t.hit=.35;t.by=aw;t.lastHitT=G.t;return d}
-  const tr=G.worlds[t.w].race,ar=G.worlds[aw]&&G.worlds[aw].race;if(tr==='Terra')d*=.65;else if(tr==='Arida')d/=1.15;if(atype==='flak'&&t.type==='drone')d/=3;if(atype==='drone')d*=1.25;else if(atype==='flak'&&tr==='Arida'&&t.type==='fighter')d/=2;if(sh&&!sh.moving&&!sh.isMS&&G.worlds[sh.w].race==='Terra')d*=1.15;d*=resDef(t.w);if(t.frozT>0)d*=1.25;if(t.type==='bulwark')d*=.5;if(t.type==='flag'){d*=FLAG.dr;t.lhT=G.t}if(t.bwT>0)d*=.9;
+  const tr=G.worlds[t.w].race,ar=G.worlds[aw]&&G.worlds[aw].race;d*=RB[tr].def;if(homeGuard(t))d*=HG.dr;if(atype==='flak'&&t.type==='drone')d/=3;if(atype==='drone')d*=1.25;else if(atype==='flak'&&tr==='Arida'&&t.type==='fighter')d/=2;if(sh&&!sh.moving&&!sh.isMS&&G.worlds[sh.w].race==='Terra')d*=1.15;d*=resDef(t.w);if(t.frozT>0)d*=1.25;if(t.type==='bulwark')d*=.5;if(t.type==='flag'){d*=FLAG.dr;t.lhT=G.t}if(t.bwT>0)d*=.9;
   const tq=sqOf(t);if(tq.act&&ax!=null){const off=Math.abs(adiff(tq.f,Math.atan2(ay-t.y,ax-t.x)));
     if(tq.form==='line'&&off>1.05)d*=1.3;else if(tq.form==='spear'&&off<.8&&aq&&aq.form==='line'&&aq.act)d*=1.3;else if(tq.form==='pincer'&&off<.8)d*=1.12;
     if(tq.form==='square'&&atype==='fighter')d*=.5;if(tq.form==='testudo')d*=.8}
@@ -400,6 +404,10 @@ function aiTick(w){const P=PERS[w.pers],sk=G.diff.skill,foes=G.worlds.filter(o=>
   const toF=Math.atan2(fm.y-w.ms.y,fm.x-w.ms.x),A=w.sq[0],B=w.sq[1],C=w.sq[2],an=by(0).length,strength=mine.length,rich=G.mines.find(m=>m.rich>1);
   const allIn=w.attacking&&(supUsed(w)>=supCap(w)*.72||G.t>330),cStr=by(2).length;
   const tpos=tg=>tg?(tg.k==='ms'?{x:tg.o.ms.x,y:tg.o.ms.y}:{x:tg.x,y:tg.y}):null,dir=(a,r)=>({x:Math.cos(a)*r,y:Math.sin(a)*r});
+  // v1.8: an outnumbered world stops feeding ships into lost fights: it holds its home mines and rebuilds until the odds improve
+  const near=foes.reduce((a,o)=>Math.max(a,supUsed(o)),0),behind=sk>0&&G.worlds.length===2&&G.t<900&&near>8&&supUsed(w)<near*.75;
+  // but never for more than two minutes at a time, so it still comes out to fight
+  if(behind&&G.t-(w.waveT||0)<120){if(w.attacking&&supUsed(w)<near*.6){w.attacking=false;w.tgt=null;w.tac=null}if(!w.attacking)w.nextWave=Math.max(w.nextWave,G.t+8)}
   let threat=null;if(sk>0){let bn=0;for(const o of foes)o.sq.forEach((q,k)=>{const sh=G.ships.filter(s=>s.w===o.i&&s.sq===k);if(!sh.length)return;const c=centroid(sh);if(hyp(c.x-w.ms.x,c.y-w.ms.y)<1500&&sh.length<=by(1).length*1.3+2&&sh.length>bn){bn=sh.length;threat=c}})}
   let bDone=false,cDone=false;
   if(w.attacking){const tg=w.tgt,done=tgDone(w,tg),force=an+(w.tac==='flank'||w.tac==='pincer'||allIn?by(1).length:0);
@@ -418,7 +426,7 @@ function aiTick(w){const P=PERS[w.pers],sk=G.diff.skill,foes=G.worlds.filter(o=>
         case'aurum':go(A,a0,off);if(rich){setA(B,rich.x+Math.cos(a0+1.6)*220,rich.y+Math.sin(a0+1.6)*220);bDone=true}break;
         default:go(A,a0,off)}}}}
   else{setA(A,w.ms.x+Math.cos(toF)*520,w.ms.y+Math.sin(toF)*520);
-    if(G.t>=w.nextWave&&an>=3){w.attacking=true;w.attackStart=an+(by(1).length>>1);w.tgt=pickTgt(w,foes,strength);w.tac=pickTac(w,P,sk,mine,rich);w.tacT=G.t;w.tacSide=R()<.5?1:-1;w.stage=null;
+    if(G.t>=w.nextWave&&an>=3){w.attacking=true;w.attackStart=an+(by(1).length>>1);w.tgt=pickTgt(w,foes,strength);w.tac=pickTac(w,P,sk,mine,rich);w.tacT=G.t;w.waveT=G.t;w.tacSide=R()<.5?1:-1;w.stage=null;
       if(w.tac==='aurum'&&rich&&(rich.owner==null||foe(rich.owner,w.i))){w.tgt={x:rich.x,y:rich.y,k:'mine',m:rich,t0:G.t}}
       if(w.tac==='multiraid'){const fs=mine.filter(s=>s.type==='fighter'&&s.sq<3),tg=G.mines.filter(m=>m.owner!=null&&foe(m.owner,w.i)).sort(()=>R()-.5).slice(0,3);tg.forEach((m,i)=>{const grp=fs.slice(i*4,i*4+4);if(grp.length>=3){const k=detach(w,grp,m.x,m.y);if(k>=0){w.sq[k].scout=G.t+40;w.sq[k].form='spear'}}})}
       if(w.tac==='feint'){const T=tpos(w.tgt),dm=G.mines.filter(m=>m.owner!=null&&foe(m.owner,w.i)).sort((a,b)=>hyp(b.x-T.x,b.y-T.y)-hyp(a.x-T.x,a.y-T.y))[0];w.decoy=dm?{x:dm.x,y:dm.y}:null}
@@ -432,7 +440,7 @@ function aiTick(w){const P=PERS[w.pers],sk=G.diff.skill,foes=G.worlds.filter(o=>
   aiForm(w,0,by(0),sk);
   if(!bDone){if(allIn){setA(B,A.x+Math.cos(A.f+PI/2)*300,A.y+Math.sin(A.f+PI/2)*300)}else if(threat)setA(B,threat.x,threat.y);else setA(B,w.ms.x+Math.cos(toF)*300,w.ms.y+Math.sin(toF)*300)}
   aiForm(w,1,by(1),sk);
-  if(!cDone){let mines=G.mines.filter(m=>(m.owner==null||foe(m.owner,w.i))&&(!colOf(m)||cStr>=7));
+  if(!cDone){let mines=G.mines.filter(m=>(m.owner==null||foe(m.owner,w.i))&&(!colOf(m)||cStr>=7)&&(!behind||hyp(m.x-w.planet.x,m.y-w.planet.y)<1200));
     mines.sort((a,b)=>{const sa=(a.rich>1&&cStr>=5?-2500:0)+(P.raid&&a.owner!=null?-1500:0)+hyp(a.x-w.ms.x,a.y-w.ms.y),sb=(b.rich>1&&cStr>=5?-2500:0)+(P.raid&&b.owner!=null?-1500:0)+hyp(b.x-w.ms.x,b.y-w.ms.y);return sa-sb});
     if(allIn&&G.t>400)setA(C,A.x-Math.cos(A.f+PI/2)*300,A.y-Math.sin(A.f+PI/2)*300);else if(mines[0])setA(C,mines[0].x,mines[0].y);else if(rich&&rich.owner===w.i)setA(C,rich.x+Math.cos(toF)*140,rich.y+Math.sin(toF)*140);else setA(C,w.ms.x+Math.cos(toF+.9)*420,w.ms.y+Math.sin(toF+.9)*420)}
   aiForm(w,2,by(2),sk);

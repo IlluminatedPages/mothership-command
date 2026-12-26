@@ -151,7 +151,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .worlds{display:flex;flex-direction:column;gap:.25em;font-size:.85em;margin-top:.5em}
 .wrow{display:grid;grid-template-columns:.8em minmax(0,1fr) auto;gap:.5em;align-items:center}
 .wrow i{width:.8em;height:.8em;border-radius:50%;background:var(--c);box-shadow:0 0 .5em var(--c)}.wrow.dead{opacity:.4;text-decoration:line-through}.wrow small{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
-#msg{position:absolute;left:.9em;top:4.8em;max-width:48%;pointer-events:none;font-size:1em;color:#ffe3a3;text-shadow:0 1px 3px #000}
+#msg{position:absolute;left:50%;transform:translateX(-50%);top:1em;width:max-content;max-width:46%;text-align:center;pointer-events:none;font-size:1em;color:#ffe3a3;text-shadow:0 1px 3px #000}
 #callout{position:absolute;left:0;right:0;top:15%;text-align:center;pointer-events:none;font:800 3.6em/1 "Saira Condensed","Chakra Petch",sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 .35em rgba(143,211,255,.9),0 0 1.2em rgba(143,211,255,.5),0 2px 4px #000;opacity:0}
 #callout.show{animation:co 1.7s ease-out}
 @keyframes co{0%{opacity:0;transform:scale(1.3);letter-spacing:.3em}12%{opacity:1;transform:scale(1);letter-spacing:.06em}70%{opacity:1}100%{opacity:0}}
@@ -216,7 +216,7 @@ input[type=range]{width:100%;accent-color:var(--ice);height:28px}
 .compact .tl{left:max(.4em,env(safe-area-inset-left));top:.4em;gap:.8em;padding:.3em .7em}.compact .tl span{font-size:.7em}.compact .tl b{font-size:1.05em}
 .compact .tr{right:max(.4em,env(safe-area-inset-right));top:.4em;width:auto;padding:.3em}.compact .tr .btns{grid-template-columns:repeat(4,auto)}.compact .tr .btns button{min-height:2.3em;padding:0 .55em;font-size:.85em}.compact .worlds{display:none}
 .compact .log{top:3.6em;left:.4em;font-size:11px;width:min(300px,60vw)}
-.compact #msg{top:auto;bottom:calc(100% - 100dvh + 13.5em);left:.6em;max-width:70%;font-size:.9em}
+.compact #msg{transform:none;text-align:left;top:auto;bottom:calc(100% - 100dvh + 13.5em);left:.6em;max-width:70%;font-size:.9em}
 .compact .bc{left:calc(var(--mm,120px) + 1em);right:max(6.2em,calc(env(safe-area-inset-right) + 6.2em));transform:none;width:auto;bottom:.4em;padding:.35em}
 .compact .tabs{display:flex;overflow-x:auto;scrollbar-width:none}.compact .tabs::-webkit-scrollbar{display:none}.compact .tab{flex:0 0 auto;min-width:6.6em;min-height:2.6em!important}
 .compact .acts{display:flex;overflow-x:auto;scrollbar-width:none;gap:.3em}.compact .acts::-webkit-scrollbar{display:none}.compact .act{flex:0 0 auto;min-width:3.7em;min-height:2.7em!important}.compact .acts p{flex:0 0 100%;font-size:.85em!important}.compact .acts .sep{flex:0 0 .3em}
@@ -339,7 +339,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.7.1</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.8 · 3D</span>
       <h1>Mothership Command</h1>
       <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
       <p class="qsum" id="qsum"></p>
@@ -347,7 +347,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
     </div></div>
     <span class="live">Live AI battle</span>
   </div>
-  <div class="wrap"><div class="news"><b>New</b><span>Tier 4: ascend your mothership and unleash your race's superweapon</span><span>Research tree: nine upgrades, choose your path</span><span>Command your AI allies, faster battles and richer ship visuals</span><span>Stronger unique units, battle reports and a colour-blind palette</span></div></div>
+  <div class="wrap"><div class="news"><b>New</b><span>Races rebalanced with full matches</span><span>Longer 1v1s: a home mine for each world, tougher motherships and cheaper tiers</span><span>The Flagship is now your one command ship: it heals, repairs itself and fires at several targets</span><span>Battery saver and cooler phones</span></div></div>
   <div class="wrap">
     <div class="launch" id="launch">
       <div class="step"><h2 id="racesH"><i>1</i>Choose your world</h2><div class="rstrip" id="races"></div><div id="racenote" class="rbrief"></div></div>
@@ -378,12 +378,13 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <ol class="steps">
     <li><b>Win by destroying the enemy mothership</b><p>Each world has a home planet and a mothership. When a mothership falls, that world is out. After 8 minutes, sudden death begins and motherships take 50% more damage. From 15 minutes, reactor strain drains every mothership's hull faster and faster, so every war ends.</p></li>
     <li><b>Alloy and supply</b><p>Your home planet sends alloy to the mothership wherever it is, but its output falls from 10 to 7 per second over the first six minutes, so you must expand; from 8 minutes it rises to 14 per second. Supply limits fleet size (up to 500): claiming mines, building colonies and upgrading tiers raise your limit. Mines are not endless: each holds 4,500 alloy (Aurum 14,000), shown by the bar above it. A depleted mine still gives supply but no alloy.</p></li>
+    <li><b>Fight near home when you're behind</b><p>Your ships take 30% less damage within 1,100 of your home planet (the faint dashed ring). In two-world battles each world also has a mine of its own beside its planet: claim it first, then contest the centre.</p></li>
     <li><b>Your mothership</b><p>It repairs every friendly ship within 620 and fires a long-range main gun (range 950) as well as missiles, so bring it into battle. Select it and press <kbd>Q</kbd> for <b>Shield</b>: for 30 s it and every ship within 700 take half damage (recharge 90 s). Press <kbd>W</kbd> for <b>Cloak</b>: for 60 s it and ships within 700 cannot be seen or targeted, and its supply lines vanish from enemy view (recharge 150 s); a ship that fires reveals itself, and the mothership holds fire while cloaked. It self-repairs its hull (12 per second), moving or not, whenever it hasn't been hit for 4 s, until reactor strain begins at 15 minutes. Press <kbd>E</kbd> to make it <b>escort</b> a squad: it follows 300 behind that squad's line (press again to cycle squads or release it).</p></li>
     <li><b>Aurum, the rich planet</b><p>The golden planet at the centre of every map is worth four mines: 4× alloy and supply when claimed. A colony on Aurum adds 4× colony alloy and a flat +80 supply. It takes longer to claim, its ring is wider, and every AI will fight for it.</p></li>
-    <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 for Flak Frigates and Cannon Bombers, and Tier 3 (800 alloy) for the Flagship, your race's unique unit and +15% range. Each race has its own names and hulls for the same five roles.</p></li>
+    <li><b>Build and upgrade</b><p>In the Production panel (bottom right), choose which squad new ships join, then click a unit. Upgrade to Tier 2 (300 alloy) for Flak Frigates and Cannon Bombers, and Tier 3 (600 alloy) for the Flagship, your race's unique unit and +15% range. Each race has its own names and hulls for the same five roles.</p></li>
     <li><b>Ally orders</b><p>When you have AI allies (Custom battles), press <kbd>K</kbd> or open <b>Ally orders</b> in the top-right panel. Pick one ally, then <b>Defend</b> or <b>Attack</b> and click a spot on the map, <b>Follow</b> one of your squads, or <b>Release</b> it to its own plan. It sends its main fleet and keeps its home-defence squad, and it pulls back if its mothership falls below 35% hull.</p></li>
     <li><b>Research</b><p>Under the tier button in the Production panel, open <b>Research</b>. Research runs one step at a time, in order, alongside production. In rows with three options (Attack, Defense or Speed +5%) you choose one. Other steps: mothership hull +5% (twice), unit cost −10%, Tier 1 range +10%, Tier 2 range +10% and Tier 3 attack +10%. AI worlds research too.</p></li>
-    <li><b>Tier 4: the Ascended Mothership</b><p>After Tier 3, ascend the mothership (1,500 alloy, 45 s): +50% hull and your race's superweapon. Select the mothership, press <kbd>R</kbd>, then click a target within 2,600: the blast area follows your cursor and every enemy it would hit is ringed. It recharges in 90 s. Terra: Orbital Bombardment. Arida: Drone Swarm. Acidus: Corrosion Cloud. Gemma: Prism Beam. Electrum: EMP Pulse. Vulcania: Meteor Strike. Procella: Hurricane. Gelida: Freeze Field. Bombardments and meteors show a red warning circle first, so fleets can dodge.</p></li>
+    <li><b>Tier 4: the Ascended Mothership</b><p>After Tier 3, ascend the mothership (1,100 alloy, 35 s): +50% hull and your race's superweapon. Select the mothership, press <kbd>R</kbd>, then click a target within 2,600: the blast area follows your cursor and every enemy it would hit is ringed. It recharges in 90 s. Terra: Orbital Bombardment. Arida: Drone Swarm. Acidus: Corrosion Cloud. Gemma: Prism Beam. Electrum: EMP Pulse. Vulcania: Meteor Strike. Procella: Hurricane. Gelida: Freeze Field. Bombardments and meteors show a red warning circle first, so fleets can dodge.</p></li>
     <li><b>Races and unique units</b><p>Every world plays differently. Each race has a trait (for example Terra's tougher hulls or Procella's faster ships) and a unique Tier 3 unit, such as Terra's healing Bulwark, Gemma's gamma-beam Prism Lance or Arida's Drone Mother. Build as many as your supply allows; their healing, gas and lava effects don't stack on the same ship. Your race's trait and unit are shown when you choose your world; the full list is under Units &amp; worlds.</p></li>
     <li><b>Tier 3 and veterans</b><p>Reaching Tier 3 gives your ships 15% more range (not cannon bombers or unique units). Ships also earn rank from kills: points are 1 for a fighter or drone, 2 for flak, 3 for a cruiser or bomber, 5 for a unique unit and 12 for a flagship. Ranks come at 3, 8, 15, 25 and 40 points, each adding 20% damage (double at rank 5, an Ace). Ranked ships show chevrons and earn a name at rank 3. Destroying a veteran pays a bigger bounty.</p></li>
     <li><b>Cannon bombers</b><p>Like field cannon in a line battle, a Cannon Bomber aims for a moment (watch for the dashed line), then fires a long shot down its line of sight. Every enemy ship on that line is destroyed outright; motherships and colonies only take damage. It reloads for about 8.5 seconds and costs 250 alloy, so protect it with fighters. Meet it face-on with a Line: the shot crosses only one ship.</p></li>
@@ -433,8 +434,9 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
     <tr><th>Escort</th><td>Select the mothership and press E (or the Escort button) to assign it to a squad. It follows 300 behind that squad's battle line. Press again to cycle squads or release it; giving it a move order also releases it.</td></tr>
     <tr><th>Colonies</th><td>Build on a mine you own (250 alloy, 20 s): +5 alloy/s, +15 supply and an orbital defence turret (Aurum: 500 alloy, ×4 output, double hull, faster turret). A colony must be destroyed before the mine can be captured, and destroying one plunders 200 alloy (800 on Aurum).</td></tr>
     <tr><th>Missiles</th><td>Launches homing missiles at the nearest enemy within the red ring.</td></tr>
-    <tr><th>Tiers</th><td>Tier 2 (400 alloy, 20 s) unlocks Flak Frigate and Cannon Bomber. Tier 3 (800 alloy, 30 s) unlocks the Flagship (one per world, rebuilt if lost) and your race's unique unit (no limit), and gives +15% range to all ships except cannon bombers and unique units. Tier 4 (1,500 alloy, 45 s) ascends the mothership: +50% hull and a race superweapon (R, range 2,600, recharge 90 s). Each tier adds 70 supply and a shipyard bay: you build 2 ships at once at Tier 1, 3 at Tier 2 and 4 at Tier 3, plus 1 more with a colony on Aurum. The queue holds 10.</td></tr>
+    <tr><th>Tiers</th><td>Tier 2 (300 alloy, 15 s) unlocks Flak Frigate and Cannon Bomber. Tier 3 (600 alloy, 25 s) unlocks the Flagship (one per world, rebuilt if lost) and your race's unique unit (no limit), and gives +15% range to all ships except cannon bombers and unique units. Tier 4 (1,100 alloy, 35 s) ascends the mothership: +50% hull and a race superweapon (R, range 2,600, recharge 90 s). Each tier adds 70 supply and a shipyard bay: you build 2 ships at once at Tier 1, 3 at Tier 2 and 4 at Tier 3, plus 1 more with a colony on Aurum. The queue holds 10.</td></tr>
     <tr><th>Supply</th><td>80 to start, +25 per mine (+100 for Aurum), +15 per colony (+80 on Aurum), +70 per tier, up to 500. The cap is the same for every world, AI included; with more than four worlds, all worlds share a total of 2,400.</td></tr>
+    <tr><th>Home guard</th><td>Ships within 1,100 of their own home planet take 30% less damage.</td></tr>
     <tr><th>Sudden death</th><td>From 8:00, motherships take 50% more damage.</td></tr>
   </tbody></table></div>
   <h2>Morale</h2>
@@ -450,7 +452,9 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <h2 id="setT" style="margin-top:0">Settings</h2>
   <div class="srow"><label for="vm">Music volume</label><input type="range" id="vm" min="0" max="100"></div>
   <div class="srow"><label for="vs">Effects volume</label><input type="range" id="vs" min="0" max="100"></div>
+  <div class="srow"><label>View<br><small>3D, or the classic flat view for older devices</small></label><div class="seg" id="viewseg"></div></div>
   <div class="srow"><label>Graphics quality</label><div class="seg" id="qualseg"></div></div>
+  <div class="srow"><label>Battery saver<br><small>30 fps, simpler graphics, cooler phone</small></label><div class="seg" id="batseg"></div></div>
   <div class="srow"><label>Game speed</label><div class="seg" id="spdseg"></div></div>
   <div class="srow"><label>Mine claim time</label><div class="seg" id="clmseg"></div></div>
   <div class="srow"><label>Difficulty</label><div class="seg" id="diffseg2"></div></div>
@@ -459,7 +463,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="srow"><label>Galactic events</label><div class="seg" id="evseg"></div></div>
   <div class="srow"><label>Colour-blind colours</label><div class="seg" id="cbseg"></div></div>
   <div class="srow"><label>Reduce flashing</label><div class="seg" id="calmseg"></div></div>
-  <p style="color:var(--mut);font-size:14px">Difficulty, claim time and graphics quality apply from the next match.</p>
+  <p style="color:var(--mut);font-size:14px">Difficulty, claim time, view and graphics quality apply from the next match.</p>
   <div class="srow"><label>Service record</label><div><button type="button" id="resetrec">Reset rating and history</button></div></div>
   <div class="menu" style="margin-top:12px"><button class="go" type="button" id="setclose">Done</button></div>
 </div></div>

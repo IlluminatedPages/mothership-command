@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.7**
+**Version 1.8 (3D)**
 
 ## Play
 
@@ -13,6 +13,15 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.8
+
+- **3D view:** every race's motherships, ships and unique units are now lit 3D models, along with planets, moons, colonies, black holes, weapons and superweapons, seen from a tilted camera. Settings > View switches back to the classic flat view, and the game uses it automatically on devices without WebGL.
+- **Longer 1v1s:** changed tier costs, mothership strength, home defences and home mines, so matches last long enough to reach the higher tiers.
+- **Race balance:** retuned with full AI matches. More balance changes are on the way.
+- **Phones:** a frame cap, Medium quality by default and a battery saver setting.
+- **Mining moons** now have Latin names.
+- Ship pictures in the menus are still 2D, and ship skins are not shown in the 3D view yet.
 
 ## What's new in 1.7
 
@@ -218,10 +227,11 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 
 ## Development
 
-The game is plain HTML, CSS and JavaScript, with no dependencies. All art and sound are generated procedurally in code.
+The game is plain HTML, CSS and JavaScript, with one library, [three.js](https://threejs.org) (MIT License), bundled into the page for the 3D view. All art and sound are generated procedurally in code.
 
 - `src/page.html`: markup and styles
 - `src/01-data.js` to `src/06-ui.js`: data, graphics, audio, game logic, rendering and UI
+- `src3d/`: 3D models, effects and engine. After changing them, run `npm install` once and then `npm run build` in that folder to rebuild `src/00-e3d.js`
 - `build.py`: joins the sources into `index.html`
 
 ```

@@ -2,7 +2,7 @@
 const cv=$('cv'),hcv=$('hcv');
 function show(v){for(const id of['home','tutorial','about','game'])$(id).hidden=id!==v;setGameMode(v==='game');if(v!=='game')scrollTo(0,0);if(v==='about')aboutArt();if(v==='home'){hangar();renderRecord()}}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{audio();sfx('click');show(b.dataset.go)}));
-let PM='1v1';const MDESC={'1v1':'Your world against one rival. Aurum, the rich planet, sits between you with two mining planets.','ffa':'Free-for-all: every world fights for itself, and the last mothership standing wins. The map grows with the number of worlds.','custom':'Set up your own war: choose how many worlds fight, which race each one is, and who is allied with whom. Teammates start side by side.'};
+let PM='1v1';const MDESC={'1v1':'Your world against one rival. Aurum, the rich planet, sits between you with two contested mines, and each world has a mine of its own near home.','ffa':'Free-for-all: every world fights for itself, and the last mothership standing wins. The map grows with the number of worlds.','custom':'Set up your own war: choose how many worlds fight, which race each one is, and who is allied with whom. Teammates start side by side.'};
 const TEAMN=['Team A','Team B','Team C','Team D'];
 function customUI(){const me=SET.race;CUSTOM.slots[0].race=me;const used=new Set();CUSTOM.slots=CUSTOM.slots.filter((c,i)=>{if(i>0&&c.race===me)return false;if(used.has(c.race))return false;used.add(c.race);return true});if(CUSTOM.slots.length<2){const r=WP.map(p=>p.name).find(n=>!used.has(n));CUSTOM.slots.push({race:r,team:1})}
   const rows=CUSTOM.slots.map((c,i)=>{const opts=WP.map(p=>p.name).filter(n=>n===c.race||!CUSTOM.slots.some(o=>o.race===n));const col=WP.find(p=>p.name===c.race).col;
@@ -21,8 +21,8 @@ function battleSum(){const md={'1v1':'1v1','ffa':`All Worlds at War · ${ffaN} w
 $('nm').onclick=()=>{ffaN=Math.max(3,ffaN-1);$('nv').textContent=ffaN;battleSum()};$('np').onclick=()=>{ffaN=Math.min(8,ffaN+1);$('nv').textContent=ffaN;battleSum()};
 function segFill(id,opts,key,fmt){const el=$(id);el.innerHTML=opts.map(o=>`<button type="button" data-v="${o}" class="${SET[key]==o?'on':''}">${fmt?fmt(o):o}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;SET[key]=v;saveSet();sfx('click');refreshSet()}}
-function refreshSet(){setTimeout(()=>{try{battleSum()}catch(e){}},0);segFill('diffseg',Object.keys(DIFF),'diff');segFill('diffseg2',Object.keys(DIFF),'diff');segFill('spdseg',[.75,1,1.25,1.5],'speed',v=>v+'×');segFill('qualseg',Object.keys(QUAL),'qual');
-  segFill('clmseg',[15,25,40,60],'claim',v=>v+' s');segFill('edgeseg',[true,false],'edge',v=>v?'On':'Off');segFill('fogseg',[false,true],'fog',v=>v?'On':'Off');segFill('cbseg',[false,true],'cb',v=>v?'On':'Off');segFill('calmseg',[false,true],'calm',v=>v?'On':'Off');segFill('evseg',['Off','Calm','Chaos'],'events',v=>v);$('vm').value=SET.music;$('vs').value=SET.sfx}
+function refreshSet(){setTimeout(()=>{try{battleSum()}catch(e){}},0);segFill('diffseg',Object.keys(DIFF),'diff');segFill('diffseg2',Object.keys(DIFF),'diff');segFill('spdseg',[.75,1,1.25,1.5],'speed',v=>v+'×');segFill('qualseg',Object.keys(QUAL),'qual');segFill('viewseg',['3D','2D'],'view');
+  segFill('clmseg',[15,25,40,60],'claim',v=>v+' s');segFill('edgeseg',[true,false],'edge',v=>v?'On':'Off');segFill('fogseg',[false,true],'fog',v=>v?'On':'Off');segFill('cbseg',[false,true],'cb',v=>v?'On':'Off');segFill('calmseg',[false,true],'calm',v=>v?'On':'Off');segFill('batseg',[false,true],'bat',v=>v?'On':'Off');segFill('evseg',['Off','Calm','Chaos'],'events',v=>v);$('vm').value=SET.music;$('vs').value=SET.sfx}
 $('vm').oninput=e=>{SET.music=+e.target.value;applyVol();saveSet()};$('vs').oninput=e=>{SET.sfx=+e.target.value;applyVol();saveSet()};
 let wasPaused=false;
 document.querySelectorAll('.openset').forEach(b=>b.addEventListener('click',()=>{audio();refreshSet();if(G&&!G.over&&!G.demo){wasPaused=G.paused;G.paused=true}$('set').hidden=false;$('setclose').focus()}));
@@ -160,7 +160,7 @@ function renderRecord(){const r=PROF.rating,i=rankIdx(r),nx=RANKS[i+1],lo=RANKS[
     <div class="rechist"><span>Recent matches</span>${hist?`<div class="scroll"><table class="stack"><thead><tr><th>Mode</th><th>Difficulty</th><th>Result</th><th class="n">Grade</th><th class="n">CR</th><th class="n">Time</th></tr></thead><tbody>${hist}</tbody></table></div>`:'<p style="color:var(--mut)">No matches yet. Your first result will appear here.</p>'}</div></div>`}
 let resetArm=0;$('resetrec').onclick=()=>{if(time-resetArm>3){resetArm=time;$('resetrec').textContent='Click again to erase your record';return}Object.assign(PROF,{rating:1000,games:0,wins:0,losses:0,best:{},hist:[]});saveProf();renderRecord();$('resetrec').textContent='Record reset'};
 /* ================= INPUT ================= */
-const toW=(sx,sy)=>({x:(sx-VW/2)/G.cam.z+G.cam.x,y:(sy-VH/2)/G.cam.z+G.cam.y});
+const toW=(sx,sy)=>({x:(sx-VW/2)/G.cam.z+G.cam.x,y:(sy-VH/2)/G.cam.z/YK()+G.cam.y});
 const ptrs=new Map();let pinch=null;
 function inMini(sx,sy){const{m,x0,y0}=mini();return sx>=x0&&sx<=x0+m&&sy>=y0&&sy<=y0+m}
 function miniJump(sx,sy){const{m,x0,y0,S}=mini();G.cam.x=(sx-x0-m/2)/S;G.cam.y=(sy-y0-m/2)/S}
@@ -205,9 +205,9 @@ cv.addEventListener('pointerdown',e=>{if(!G||G.demo)return;cv.setPointerCapture(
   else{const hit=hitOwn(w);if(hit!=null)gest={type:'sel',hit,sx,sy};else if(hasSel)gest={type:'order',wx:w.x,wy:w.y,sx,sy};else gest={type:'pan'}}
   gest.lx=sx;gest.ly=sy});
 cv.addEventListener('pointermove',e=>{mouse={x:e.offsetX,y:e.offsetY};const p=ptrs.get(e.pointerId);if(!p||!G)return;const nx=e.offsetX,ny=e.offsetY;
-  if(pinch&&ptrs.size===2){p.x=nx;p.y=ny;const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;G.cam.z=cl(pinch.z*hyp(a.x-b.x,a.y-b.y)/pinch.d,.1,2.5);G.cam.x-=(mx-pinch.mx)/G.cam.z;G.cam.y-=(my-pinch.my)/G.cam.z;pinch.mx=mx;pinch.my=my;return}
+  if(pinch&&ptrs.size===2){p.x=nx;p.y=ny;const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;G.cam.z=cl(pinch.z*hyp(a.x-b.x,a.y-b.y)/pinch.d,.1,2.5);G.cam.x-=(mx-pinch.mx)/G.cam.z;G.cam.y-=(my-pinch.my)/G.cam.z/YK();pinch.mx=mx;pinch.my=my;return}
   if(gest&&gest.type==='box'){gest.ex=nx;gest.ey=ny;return}
-  if(gest){if(gest.type==='mini')miniJump(nx,ny);else if(gest.type==='pan'){G.cam.x-=(nx-gest.lx)/G.cam.z;G.cam.y-=(ny-gest.ly)/G.cam.z}
+  if(gest){if(gest.type==='mini')miniJump(nx,ny);else if(gest.type==='pan'){G.cam.x-=(nx-gest.lx)/G.cam.z;G.cam.y-=(ny-gest.ly)/G.cam.z/YK()}
     else if(gest.type==='order'){if(hyp(nx-gest.sx,ny-gest.sy)>14){const w=toW(nx,ny);gest.drag=true;gest.f=Math.atan2(w.y-gest.wy,w.x-gest.wx)}}
     else if(gest.type==='sel'&&hyp(nx-gest.sx,ny-gest.sy)>10){if(G.sel!=null){const w=toW(gest.sx,gest.sy);gest={type:'order',wx:w.x,wy:w.y,sx:gest.sx,sy:gest.sy}}else gest={type:'pan'}}
     gest.lx=nx;gest.ly=ny}});
@@ -243,11 +243,14 @@ let demoPending=false;
 let errN=0,errLast='',slowT=0,perfK=1;
 function reportErr(e){errN++;const m=(e&&e.message)||String(e);console.error(e);if(m!==errLast&&G&&!G.demo){errLast=m;try{note('Recovered from an error: '+m)}catch(_){}}}
 let pfA=10,pfT=0;
-function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)/1000);last=now;const t0=performance.now();try{frame(rdt)}catch(e){reportErr(e)}
+// v1.8: frame cap so phones run cooler: 60 fps on touch devices, 30 with Battery saver (average rate is exact on 90/120 Hz screens)
+let nextF=0;
+function loop(now){requestAnimationFrame(loop);const cap=SET.bat?30:TDEV?60:0;if(cap){const iv=1000/cap;if(now<nextF-1.5)return;nextF=Math.max(nextF+iv,now-iv)}
+  const rdt=Math.min(.05,(now-last)/1000);last=now;const t0=performance.now();try{frame(rdt)}catch(e){reportErr(e)}
   // v1.5: adaptive quality: drop one quality step during very heavy battles, restore when it eases (never saved)
   if(G&&!G.demo){pfA=pfA*.95+(performance.now()-t0)*.05;if(!G.perfLow&&pfA>22&&G.ships.length>250){pfT+=rdt;if(pfT>3){G.perfLow=true;pfT=0}}else if(G.perfLow&&pfA<12){pfT+=rdt;if(pfT>8){G.perfLow=false;pfT=0}}else pfT=0}}
 let skipF=false;
-function frame(rdt){if(G&&G.demo&&TOUCHDEV()){skipF=!skipF;if(skipF)return;rdt=Math.min(.1,rdt*2)}time+=rdt;try{music()}catch(e){}
+function frame(rdt){if(D3wait)return;if(G&&G.demo&&TDEV&&!SET.bat){skipF=!skipF;if(skipF)return;rdt=Math.min(.1,rdt*2)}time+=rdt;try{music()}catch(e){}
   if(rdt>=.045&&G&&!G.demo&&!G.paused){slowT+=rdt;if(slowT>3&&perfK>.35){perfK*=.6;slowT=0;note('Heavy battle: effects reduced to keep the game smooth.')}}else slowT=Math.max(0,slowT-rdt*.5);
   const gv=!$('game').hidden,hv=!$('home').hidden;
   if(gv&&G&&!G.demo){target(cv);const ps=700/G.cam.z*rdt;if(keys.ArrowLeft)G.cam.x-=ps;if(keys.ArrowRight)G.cam.x+=ps;if(keys.ArrowUp)G.cam.y-=ps;if(keys.ArrowDown)G.cam.y+=ps;
