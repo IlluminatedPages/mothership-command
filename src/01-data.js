@@ -22,7 +22,7 @@ const FORMS={line:{n:'Line',k:'Z',spd:1,min:1,d:'Full broadside forward and the 
   square:{n:'Square',k:'V',spd:.7,min:4,d:'Halves damage from fighters, no weak side. 30% slower, volley capped at 50%. Needs 4 line ships.'},
   testudo:{n:'Testudo',k:'T',spd:.55,min:6,d:'A solid block of full rows and columns. Takes 20% less damage; only the outer ranks fire, so it deals 40% less. 45% slower, volley capped at 50%. Strong against a Spearhead charge; a cannon bomber\'s shot cuts through it. Needs 6 ships.'}};
 /* v1.8 race balance, tuned with full AI-vs-AI matches (motherships and economy included): def = share of damage its ships take, atk = damage it deals */
-const RB={Terra:{def:.8,atk:.88},Arida:{def:.92,atk:1},Acidus:{def:1,atk:.98},Gemma:{def:1,atk:1.1},Electrum:{def:1,atk:1.11},Vulcania:{def:1,atk:1.02},Procella:{def:1,atk:1.21},Gelida:{def:1,atk:1.1}};
+const RB={Terra:{def:.8,atk:.88},Arida:{def:.93,atk:1},Acidus:{def:1,atk:1.11},Gemma:{def:1,atk:1.17},Electrum:{def:1,atk:1.15},Vulcania:{def:1,atk:.97},Procella:{def:1,atk:1.21},Gelida:{def:1,atk:1.05}};
 const COUNTER={line:'pincer',pincer:'spear',spear:'line',square:'line',testudo:'pincer'},REFORM=3,COH=.7;
 const FK=['line','spear','pincer','square','testudo'],SQN=['Alpha','Bravo','Charlie'];
 const AB={volley:{n:'Volley',k:'Q',cd:0,d:'Hold fire to charge broadsides, then fire one volley.'},rally:{n:'Rally',k:'W',cd:45,d:'Morale to 100 and repair 25% hull over 3 s.'},

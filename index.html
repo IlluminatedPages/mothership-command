@@ -21,7 +21,7 @@
 <meta name="twitter:title" content="Mothership Command: Orbital Line-of-Battle Strategy">
 <meta name="twitter:description" content="Build a fleet, form your battle lines and destroy the enemy mothership. A free browser space strategy game with eight races, superweapons and line-of-battle tactics.">
 <meta name="twitter:image" content="https://mothership-command.vercel.app/og-image.jpg">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wjYqgcBBc/2/eX+D0ScVMZppqCWcwhHinV++srkw3fc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-KcHg546kPDWS1zF/WTAH1QZQ7oDcsR7/NA/8xv97lRs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#05080e">
 <title>Mothership Command</title>
@@ -339,7 +339,7 @@ button:hover{border-color:rgba(240,206,140,.6);box-shadow:inset 0 1px 0 rgba(255
   <div class="hero">
     <canvas id="hcv" aria-hidden="true"></canvas><div class="shade"></div>
     <div class="htxt"><div class="wrap">
-      <span class="tag">Orbital line-of-battle strategy · v1.8 · 3D</span>
+      <span class="tag">Orbital line-of-battle strategy · v1.8.1 · 3D</span>
       <h1>Mothership Command</h1>
       <p class="lead">Build a fleet, form your battle lines, and destroy the enemy mothership before it destroys yours.</p>
       <p class="qsum" id="qsum"></p>
@@ -4667,7 +4667,7 @@ const FORMS={line:{n:'Line',k:'Z',spd:1,min:1,d:'Full broadside forward and the 
   square:{n:'Square',k:'V',spd:.7,min:4,d:'Halves damage from fighters, no weak side. 30% slower, volley capped at 50%. Needs 4 line ships.'},
   testudo:{n:'Testudo',k:'T',spd:.55,min:6,d:'A solid block of full rows and columns. Takes 20% less damage; only the outer ranks fire, so it deals 40% less. 45% slower, volley capped at 50%. Strong against a Spearhead charge; a cannon bomber\'s shot cuts through it. Needs 6 ships.'}};
 /* v1.8 race balance, tuned with full AI-vs-AI matches (motherships and economy included): def = share of damage its ships take, atk = damage it deals */
-const RB={Terra:{def:.8,atk:.88},Arida:{def:.92,atk:1},Acidus:{def:1,atk:.98},Gemma:{def:1,atk:1.1},Electrum:{def:1,atk:1.11},Vulcania:{def:1,atk:1.02},Procella:{def:1,atk:1.21},Gelida:{def:1,atk:1.1}};
+const RB={Terra:{def:.8,atk:.88},Arida:{def:.93,atk:1},Acidus:{def:1,atk:1.11},Gemma:{def:1,atk:1.17},Electrum:{def:1,atk:1.15},Vulcania:{def:1,atk:.97},Procella:{def:1,atk:1.21},Gelida:{def:1,atk:1.05}};
 const COUNTER={line:'pincer',pincer:'spear',spear:'line',square:'line',testudo:'pincer'},REFORM=3,COH=.7;
 const FK=['line','spear','pincer','square','testudo'],SQN=['Alpha','Bravo','Charlie'];
 const AB={volley:{n:'Volley',k:'Q',cd:0,d:'Hold fire to charge broadsides, then fire one volley.'},rally:{n:'Rally',k:'W',cd:45,d:'Morale to 100 and repair 25% hull over 3 s.'},
@@ -5528,7 +5528,7 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;buildGrid();G.combat=
       if(e){m.ccd=MS.crel*(.9+R()*.2);const a=Math.atan2(e.y-m.y,e.x-m.x),bx=m.x+Math.cos(a)*80,by=m.y+Math.sin(a)*80;hurt(e,MS.cdmg,w.i,'cruiser',null,false,m.x,m.y);m.recoil=.3;
         if(inView(bx,by,MS.cr)||inView(e.x,e.y,60)){tracer(bx,by,e.x,e.y,rgb(w.col),4.5,.3,4);tracer(bx,by,e.x,e.y,'255,244,220',1.6,.22,4);fxFlash(bx,by,30,rgb(w.col),.16);explosion(e.x,e.y,14,'255,210,150')}sfx('broad',m.x,m.y)}}}
     if(m.hp<m.max*.5&&R()<dt*3*(1-m.hp/m.max)*2&&inView(m.x,m.y,120)){const a=R()*TAU,r=R()*60;smoke(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r,14,2.5,0,0,.6);if(R()<.4)P({k:'f',x:m.x+Math.cos(a)*r,y:m.y+Math.sin(a)*r,vx:0,vy:0,r:8,gr:14,life:.6,t:0,col:'255,150,60'})}
-    if(G.t>900&&m.hp>0){m.hp-=(2.5+(G.t-900)/40)*dt;if(!G.decayLog){G.decayLog=1;logE('Reactor strain: from 15 minutes every mothership loses hull, faster and faster, until the war is decided.','#ff9a52',true)}}
+    if(G.t>900&&m.hp>0&&!G.ending){m.hp-=(6+(G.t-900)/12)*dt;if(!G.decayLog){G.decayLog=1;logE('Reactor strain: from 15 minutes every mothership loses hull, faster and faster, until the war is decided.','#ff9a52',true)}}
     m.calmT=(m.calmT||0)-dt;if(m.calmT<=0){m.calmT=.5;m.calm=calm(m.x,m.y,w.i)}
     m.repairing=m.hp<m.max&&m.hp>0&&G.t<=900&&G.t-(m.lastHitT||-99)>MSREGENDELAY;if(m.repairing){m.hp=Math.min(m.max,m.hp+MSREGEN*dt);if(R()<dt*14&&inView(m.x,m.y,140)){const a=R()*TAU,r=40+R()*60;P({k:'s',x:m.x+Math.cos(a)*r,y:m.y+Math.sin(a)*r,vx:Math.cos(a)*-30,vy:Math.sin(a)*-30,r:1.6,life:.6,t:0,col:'120,255,170'})}}
     m.cd-=dt;if(m.cd<=0&&!(m.cloakT>0)){let e=null,bd=MS.mr;query(m.x,m.y,MS.mr,s=>{if(foe(s.w,w.i)&&!cloaked(s)){const d=hyp(s.x-m.x,s.y-m.y);if(d<bd){bd=d;e=s}}});
@@ -5557,6 +5557,8 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;buildGrid();G.combat=
     {const k=s.byS;if(k&&k.hp>0&&k.w===s.by){k.kp=(k.kp||0)+kpOf(s.type);while((k.rank||0)<5&&k.kp>=RANKS_V[(k.rank||0)+1]){k.rank=(k.rank||0)+1;rankUp(k)}}}
     if(s.type==='flag'&&w.alive){if(s.w===0){callout('FLAGSHIP DOWN');}else if(s.by===0)callout('ENEMY FLAGSHIP DOWN')}
     if(s.w===0)note(`${sqName(w,s.sq)}: ${uName(w,s.type)} lost.`);return false});
+  // v1.8: if the last motherships would all fall in the same instant (reactor strain on equal hulls), the larger fleet holds on and wins
+  {const lv=G.worlds.filter(w=>w.alive);if(lv.length>1&&lv.every(w=>w.ms.hp<=0)&&lv.some(w=>w.team!==lv[0].team)){const b=lv.reduce((a,w)=>supUsed(w)>supUsed(a)?w:a);b.ms.hp=1}}
   for(const w of G.worlds)if(w.alive&&w.ms.hp<=0){w.alive=false;G.lastDeath={x:w.ms.x,y:w.ms.y};logE(`${w.name} mothership destroyed!${w.ms.by!=null&&G.worlds[w.ms.by]?' ('+G.worlds[w.ms.by].name+')':''}`,w.col,!foe(w.i,0));w.queue=[];w.res=null;const m=w.ms;explosion(m.x,m.y,170,rgb(w.col),true);if(w.race==='Vulcania')query(m.x,m.y,250,e=>{if(e.hp>0&&foe(e.w,w.i)&&hyp(e.x-m.x,e.y-m.y)<250){e.hp-=300;e.by=w.i}});for(let i=0;i<6;i++){const a=R()*TAU,r=R()*80;explosion(m.x+Math.cos(a)*r,m.y+Math.sin(a)*r,60,'255,200,140')}sfx('bigboom',m.x,m.y);G.fxq=(G.fxq||[]);for(let i=1;i<=9;i++){const a=R()*TAU,r=30+R()*110;G.fxq.push({t:G.t+i*.22,x:m.x+Math.cos(a)*r,y:m.y+Math.sin(a)*r,L:40+R()*50,col:rgb(w.col)})}G.fxq.push({t:G.t+2.2,x:m.x,y:m.y,L:200,col:rgb(w.col)});
     for(const s of G.ships)if(s.w===w.i)s.hp=0;for(const mn of G.mines){if(mn.colony&&mn.colony.w===w.i){explosion(mn.x,mn.y,90,rgb(w.col),true);mn.colony=null;mn.blocked=false}if(mn.owner===w.i)mn.owner=null}
     if(w.i!==0){callout(`${w.name.toUpperCase()} ELIMINATED`);note(`${w.name} has been eliminated.`)}}

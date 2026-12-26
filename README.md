@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.8 (3D)**
+**Version 1.8.1 (3D)**
 
 ## Play
 
@@ -14,14 +14,34 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
 
+## What's new in 1.8.1
+
+- **Final race balance:** every race now wins 43–57% of its full AI-vs-AI matches (figures below).
+- **Long battles always end with a winner:** reactor strain (from 15 minutes) is stronger, to match the tougher motherships, and if the last motherships would fall at the same instant the larger fleet wins.
+
 ## What's new in 1.8
 
 - **3D view:** every race's motherships, ships and unique units are now lit 3D models, along with planets, moons, colonies, black holes, weapons and superweapons, seen from a tilted camera. Settings > View switches back to the classic flat view, and the game uses it automatically on devices without WebGL.
-- **Longer 1v1s:** changed tier costs, mothership strength, home defences and home mines, so matches last long enough to reach the higher tiers.
-- **Race balance:** retuned with full AI matches. More balance changes are on the way.
-- **Phones:** a frame cap, Medium quality by default and a battery saver setting.
-- **Mining moons** now have Latin names.
 - Ship pictures in the menus are still 2D, and ship skins are not shown in the 3D view yet.
+- **Races rebalanced with full matches.** Earlier tuning used fleet battles only; full matches with motherships and an economy showed Terra winning 90%. Each race now has its own damage-taken and damage-dealt values (`RB` in `src/01-data.js`), shown in its trait text.
+  - Tournament (336 full AI-vs-AI 1v1 matches): Electrum 57%, Gelida 54%, Arida 52%, Acidus 50%, Gemma 50%, Terra 48%, Procella 46%, Vulcania 43% (each ±5 points).
+- **Longer 1v1s that reach the higher tiers:**
+  - In two-world battles each world has a mine of its own beside its home planet.
+  - **Home guard:** ships within 1,100 of their own home planet take 30% less damage.
+  - Motherships: 5,400 hull (was 3,600), stronger guns and missiles, and faster fleet repair.
+  - Cheaper, faster tiers: Tier 2 300 alloy / 15 s, Tier 3 600 / 25 s, Tier 4 1,100 / 35 s.
+  - In two-world battles, an outnumbered AI (Normal and Hard) holds its home mine and rebuilds, for up to two minutes at a time.
+  - Median AI-vs-AI 1v1: 8.7 minutes (was 5.8); Tier 4 is reached in 65% of matches (was 0%).
+- **Cooler phones:** 60 fps cap on phones and tablets, Medium quality by default there, and a **Battery saver** setting (30 fps, simpler graphics) on every device.
+- **Mining moons have Latin names:** Fortuna, Victoria, Concordia, Constantia, Prudentia, Fides, Spes, Pax and Gloria.
+- On desktop, battle messages moved to the top centre, so the Event log button no longer covers them.
+
+## What's new in 1.7.1
+
+- **Flagship:** one per world, now a command carrier: 2,600 hull, 40% less damage taken, repairs nearby ships and itself, fires at up to 4 targets, +35% squad damage. 700 alloy, 10 supply.
+- **Magma Crawler:** range 600 (was 1,050); its bursts now damage motherships and colonies.
+- **Cloak** also hides the mothership's supply lines.
+- The production queue shows progress on every busy bay.
 
 ## What's new in 1.7
 
