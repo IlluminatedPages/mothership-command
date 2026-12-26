@@ -157,15 +157,15 @@ function flagUpd(s,w,dt){s.ftk=(s.ftk||0)-dt;if(s.ftk>0)return;s.ftk=.25;const m
   if(s.hp<mx)s.hp=Math.min(mx,s.hp+(G.t-(s.lhT||-99)>4?FLAG.self:FLAG.selfC)*.25);let n=0;
   query(s.x,s.y,FLAG.r,e=>{if(e!==s&&e.w===s.w&&e.hp>0&&e.hp<U[e.type].hp&&hyp(e.x-s.x,e.y-s.y)<FLAG.r){e.hp=Math.min(U[e.type].hp,e.hp+FLAG.heal*.25);n++;if(R()<.25&&inView(e.x,e.y,40))P({k:'s',x:e.x+(R()-.5)*14,y:e.y+(R()-.5)*14,vx:0,vy:-30,r:1.4,life:.5,t:0,col:'79,209,139'})}});s.healing=n>0}
 function uniqUpd(s,u,w,q,t,dt){s.abCd=(s.abCd==null?3+R()*4:s.abCd)-dt;const k=s.type;
-  if(k==='bulwark'){s.tk=(s.tk||0)-dt;if(s.tk<=0){s.tk=.25;query(s.x,s.y,360,e=>{if(e.w===s.w&&hyp(e.x-s.x,e.y-s.y)<360){e.bwT=.4;if(e!==s&&e.hp<U[e.type].hp&&G.t-(e.bwH||-9)>=.24){e.bwH=G.t;e.hp=Math.min(U[e.type].hp,e.hp+32*.25)}}})}return}
+  if(k==='bulwark'){s.tk=(s.tk||0)-dt;if(s.tk<=0){s.tk=.25;query(s.x,s.y,360,e=>{if(e.w===s.w&&hyp(e.x-s.x,e.y-s.y)<360){e.bwT=.4;if(e!==s&&e.hp<U[e.type].hp&&G.t-(e.bwH||-9)>=.24){e.bwH=G.t;e.hp=Math.min(U[e.type].hp,e.hp+UT.bulHeal*.25)}}})}return}
   if(k==='magma'){if(s.moving){s.lavaD=(s.lavaD||0)+u.spd*dt;if(s.lavaD>34){s.lavaD=0;zone('lava',s.x-Math.cos(s.h)*u.len*.45,s.y-Math.sin(s.h)*u.len*.45,30,20,s.w)}}return}
   if(s.abCd>0)return;
-  if(k==='spore'){const e=nearFoe(s,900);if(e){const a=Math.atan2(e.y-s.y,e.x-s.x),x0=s.x+Math.cos(a)*u.len*.6,y0=s.y+Math.sin(a)*u.len*.6,x1=x0+Math.cos(a)*1600,y1=y0+Math.sin(a)*1600;(G.zones=G.zones||[]).push({k:'gasl',x0,y0,x1,y1,wd:80,x:(x0+x1)/2,y:(y0+y1)/2,r:880,life:10,t:0,w:s.w,a});s.abCd=50;if(inView(x0,y0,400))sfx('missile',x0,y0)}}
-  else if(k==='tempest'){const e=nearFoe(s,700);if(e){zone('storm',e.x,e.y,550,8,s.w);s.abCd=36;if(inView(e.x,e.y,300))sfx('wave',e.x,e.y)}}
-  else if(k==='dynamo'){const e=nearFoe(s,1000);if(e){let n=0;query(s.x,s.y,600,a=>{if(a.w===s.w&&hyp(a.x-s.x,a.y-s.y)<600){a.boostT=10;n++}});s.abCd=30;if(inView(s.x,s.y,600)){P({k:'rg',x:s.x,y:s.y,vx:0,vy:0,r:20,gr:600,life:.6,t:0,col:'255,214,140'});sfx('ability',s.x,s.y)}}}
+  if(k==='spore'){const e=nearFoe(s,900);if(e){const a=Math.atan2(e.y-s.y,e.x-s.x),x0=s.x+Math.cos(a)*u.len*.6,y0=s.y+Math.sin(a)*u.len*.6,x1=x0+Math.cos(a)*1600,y1=y0+Math.sin(a)*1600;(G.zones=G.zones||[]).push({k:'gasl',x0,y0,x1,y1,wd:80,x:(x0+x1)/2,y:(y0+y1)/2,r:880,life:10,t:0,w:s.w,a});s.abCd=UT.sporeCd;if(inView(x0,y0,400))sfx('missile',x0,y0)}}
+  else if(k==='tempest'){const e=nearFoe(s,700);if(e){zone('storm',e.x,e.y,550,8,s.w);s.abCd=UT.stormCd;if(inView(e.x,e.y,300))sfx('wave',e.x,e.y)}}
+  else if(k==='dynamo'){const e=nearFoe(s,1000);if(e){let n=0;query(s.x,s.y,600,a=>{if(a.w===s.w&&hyp(a.x-s.x,a.y-s.y)<600){a.boostT=10;n++}});s.abCd=UT.surgeCd;if(inView(s.x,s.y,600)){P({k:'rg',x:s.x,y:s.y,vx:0,vy:0,r:20,gr:600,life:.6,t:0,col:'255,214,140'});sfx('ability',s.x,s.y)}}}
   else if(k==='glacier'){const e=nearFoe(s,700);if(e){const a=Math.atan2(e.y-s.y,e.x-s.x),cx=s.x+Math.cos(a)*260,cy=s.y+Math.sin(a)*260,px=-Math.sin(a),py=Math.cos(a);G.walls=G.walls||[];
-      G.walls.push({by:s.id,w:s.w,t:0,life:45,hp:900,cd:1,a,c:[-1,0,1].map(i=>({x:cx+px*i*80,y:cy+py*i*80,r:44}))});s.abCd=36;if(inView(cx,cy,200))sfx('shield',cx,cy)}}
-  else if(k==='dronem'){const e=nearFoe(s,700);if(e){for(let i=0;i<16;i++){const d=spawn(w,'drone',s.sq);const a=R()*TAU;d.x=s.x+Math.cos(a)*30;d.y=s.y+Math.sin(a)*30;d.life=30;d.h=a}s.abCd=20;if(inView(s.x,s.y,200))sfx('missile',s.x,s.y)}}}
+      G.walls.push({by:s.id,w:s.w,t:0,life:UT.wallLife,hp:900,cd:1,a,c:[-1,0,1].map(i=>({x:cx+px*i*80,y:cy+py*i*80,r:44}))});s.abCd=UT.wallCd;if(inView(cx,cy,200))sfx('shield',cx,cy)}}
+  else if(k==='dronem'){const e=nearFoe(s,700);if(e){for(let i=0;i<UT.drones;i++){const d=spawn(w,'drone',s.sq);const a=R()*TAU;d.x=s.x+Math.cos(a)*30;d.y=s.y+Math.sin(a)*30;d.life=30;d.h=a}s.abCd=UT.droneCd;if(inView(s.x,s.y,200))sfx('missile',s.x,s.y)}}}
 function hurt(t,base,aw,atype,aq,volley,ax,ay){const sh=SHOOTER;let d=base*MULT[atype][t.isMS?'ms':t.type]*resAtk(aw,atype)*(G.worlds[aw]?RB[G.worlds[aw].race].atk:1);if(sh){d*=1+.2*(sh.rank||0);if(sh.stormT>0)d*=.55;if(sh.bwT>0)d*=1.12}if(aq&&aq.form==='testudo'&&aq.act)d*=.6;if(shielded(t)){d*=.5;t.shHit=.25}
   if(aq){if(aq.act){if(aq.form==='spear'&&aq.fightT<5)d*=1.3;if(aq.form==='pincer'){const a=Math.atan2(t.y-aq.y,t.x-aq.x);if(Math.abs(adiff(aq.f,a))<.85&&hyp(t.x-aq.x,t.y-aq.y)<620)d*=1.4}}
     if(aq.reformT>0)d*=.85;if(aq.morale<30)d*=.7;if(aq.flag)d*=1.35}
@@ -231,8 +231,8 @@ function update(dt){if(!G||G.paused||G.over)return;G.t+=dt;buildGrid();G.combat=
   if(!G.demo&&!G.over){G.histT=(G.histT||0)-dt;if(G.histT<=0){G.histT=10;(G.hist=G.hist||[]).push(G.worlds.map(w=>w.alive?supUsed(w):0))}}
   if(G.zones&&G.zones.length){G.zones=G.zones.filter(z=>{z.t+=dt;if(z.t>=z.life)return false;query(z.x,z.y,z.r,e=>{if(e.hp<=0)return;if(z.k==='gasl'){if(segDist(e.x,e.y,z.x0,z.y0,z.x1,z.y1)>z.wd)return}else if(hyp(e.x-z.x,e.y-z.y)>z.r)return;
       if(!foe(e.w,z.w)){if((z.k==='gas'||z.k==='gasl'||z.k==='lava')&&e.hz!==G.t){e.hz=G.t;e.hp=Math.min(U[e.type].hp,e.hp+U[e.type].hp*.02*dt);e.zdefT=.3;e.zdefV=z.k==='lava'?.85:.9}return}
-      if(z.k==='gas'||z.k==='gasl'){e.gasT=.3;if(e.gz!==G.t){e.gz=G.t;e.hp-=14*dt;e.by=z.w}}else if(z.k==='storm'){e.stormT=.3;e.slowT=Math.max(e.slowT||0,.3);if(e.sz!==G.t){e.sz=G.t;e.hp-=U[e.type].hp*.03*dt;e.by=z.w}}else if(z.k==='lava'){if(e.lz!==G.t){e.lz=G.t;if(G.t-(e.lavaL||-9)>.6)e.lavaT=0;e.lavaL=G.t;e.lavaT=(e.lavaT||0)+dt;e.hp-=Math.min(LAVAMAX,40*Math.pow(1.6,e.lavaT))*dt;e.by=z.w;e.burn=6;e.burnBy=z.w}}});return true})}
-  if(G.walls&&G.walls.length)G.walls=G.walls.filter(W=>{W.t+=dt;W.cd-=dt;meltWall(W,dt);if(W.cd<=0){const p=W.c[1];let e=null,bd=WSR;query(p.x,p.y,WSR,o=>{if(o.hp>0&&foe(o.w,W.w)&&!cloaked(o)){const d=hyp(o.x-p.x,o.y-p.y);if(d<bd){bd=d;e=o}}});W.cd=e?.35:.5;if(e){hurt(e,11,W.w,'cruiser',null,false,p.x,p.y);e.slowT=Math.max(e.slowT||0,1.2);if(inView(p.x,p.y,WSR+40)||inView(e.x,e.y,60))icyShot(p.x,p.y,e.x,e.y)}}
+      if(z.k==='gas'||z.k==='gasl'){e.gasT=.3;if(e.gz!==G.t){e.gz=G.t;e.hp-=UT.sporeDmg*dt;e.by=z.w}}else if(z.k==='storm'){e.stormT=.3;e.slowT=Math.max(e.slowT||0,.3);if(e.sz!==G.t){e.sz=G.t;e.hp-=U[e.type].hp*.03*dt;e.by=z.w}}else if(z.k==='lava'){if(e.lz!==G.t){e.lz=G.t;if(G.t-(e.lavaL||-9)>.6)e.lavaT=0;e.lavaL=G.t;e.lavaT=(e.lavaT||0)+dt;e.hp-=Math.min(UT.lavaMax,UT.lava0*Math.pow(1.6,e.lavaT))*dt;e.by=z.w;e.burn=UT.burn;e.burnBy=z.w}}});return true})}
+  if(G.walls&&G.walls.length)G.walls=G.walls.filter(W=>{W.t+=dt;W.cd-=dt;meltWall(W,dt);if(W.cd<=0){const p=W.c[1];let e=null,bd=WSR;query(p.x,p.y,WSR,o=>{if(o.hp>0&&foe(o.w,W.w)&&!cloaked(o)){const d=hyp(o.x-p.x,o.y-p.y);if(d<bd){bd=d;e=o}}});W.cd=e?.35:.5;if(e){hurt(e,UT.sentry,W.w,'cruiser',null,false,p.x,p.y);e.slowT=Math.max(e.slowT||0,1.2);if(inView(p.x,p.y,WSR+40)||inView(e.x,e.y,60))icyShot(p.x,p.y,e.x,e.y)}}
     if(W.t<W.life&&W.hp>0)return true;if(inView(W.c[1].x,W.c[1].y,200))for(const p of W.c)explosion(p.x,p.y,26,'200,230,255');return false});
   evUpd(dt);
   for(const s of G.ships)shipUpd(s,dt,msList);prismReveal(msList);
@@ -314,7 +314,8 @@ function fireCannon(s,u,w,q,msList){if(s.cloakT>0)s.cloakT=0;const a=s.aimA,c=Ma
   if(s.w===0&&r.hits.length>=4&&!G.demo)callout(`${u.beam?'GAMMA BEAM':'CANNON'}: ${r.hits.length} SHIPS`);
   const x1=x0+c*r.end,y1=y0+sn*r.end,col=rgb(w.col);if(inView(x0,y0,u.range+80)||inView(x1,y1,80)){if(u.beam){tracer(x0,y0,x1,y1,'170,70,255',20,.75,4);tracer(x0,y0,x1,y1,'215,160,255',8,.6,4);tracer(x0,y0,x1,y1,'255,255,255',2.5,.45,4)}else{tracer(x0,y0,x1,y1,col,9,.55,4);tracer(x0,y0,x1,y1,'255,244,220',3,.4,4)}fxFlash(x0,y0,26,'255,236,200',.18);if(r.ms)fxFlash(x1,y1,30,col,.22);smoke(x0,y0,14,1.4,c*40,sn*40,.5);G.shake=Math.max(G.shake,6)}
   sfx('cannon',s.x,s.y)}
-function fire(s,u,w,q,t,mul,volley,bow){if(s.type==='magma'){flameShot(s,u,w,t,mul);return}S.race=w.race;if(s.cloakT>0)s.cloakT=0;SHOOTER=s;hurt(t,u.dmg*mul,s.w,s.type,q,volley,s.x,s.y);
+function fire(s,u,w,q,t,mul,volley,bow){if(s.type==='magma'){flameShot(s,u,w,t,mul);s.cd=Math.max(s.cd,-u.rel)+u.rel;q.lastFire=G.t;return}   // v1.8.2: a fixed 5 bursts/s; it used to fire once per frame, so its damage doubled on faster screens
+  S.race=w.race;if(s.cloakT>0)s.cloakT=0;SHOOTER=s;hurt(t,u.dmg*mul,s.w,s.type,q,volley,s.x,s.y);
   if(s.type==='flag'){const ex=[];query(s.x,s.y,u.range,e=>{if(e!==t&&e.hp>0&&foe(e.w,s.w)&&!cloaked(e)){const d=hyp(e.x-s.x,e.y-s.y);if(d<u.range)ex.push([d,e])}});ex.sort((a,b)=>a[0]-b[0]);
     for(const[,e]of ex.slice(0,FLAG.extra)){hurt(e,u.dmg*mul*FLAG.xr,s.w,s.type,q,false,s.x,s.y);if(inView(s.x,s.y,u.range)||inView(e.x,e.y,40)){tracer(s.x,s.y,e.x+(R()-.5)*10,e.y+(R()-.5)*10,rgb(w.col),2,.16,1);spark(e.x,e.y,'255,226,190',2)}}}
   if(w.race==='Electrum'&&!t.isMS&&R()<.2){let e2=null,bd=120;query(t.x,t.y,120,e=>{if(e!==t&&e.hp>0&&foe(e.w,s.w)){const d=hyp(e.x-t.x,e.y-t.y);if(d<bd){bd=d;e2=e}}});if(e2){hurt(e2,u.dmg*mul*.5,s.w,s.type,q,false,t.x,t.y);if(inView(t.x,t.y,140))tracer(t.x,t.y,e2.x,e2.y,'255,226,150',1.2,.15,0)}}
@@ -477,7 +478,7 @@ function icyShot(x0,y0,x1,y1){tracer(x0,y0,x1,y1,'200,240,255',2.2,.18,1);tracer
   P({k:'fl',x:x0,y:y0,vx:0,vy:0,r:18,life:.15,t:0,col:'220,245,255'})}
 
 /* v1.6 race reworks */
-const CAPF=.10,LAVAMAX=420;
+const CAPF=.10;
 function meltWall(W,dt){let m=0;if(G.zones)for(const z of G.zones)if(z.k==='lava'&&foe(z.w,W.w))for(const c2 of W.c)if(hyp(c2.x-z.x,c2.y-z.y)<z.r+c2.r){m+=160;break}
   query(W.c[1].x,W.c[1].y,200,e=>{if(e.type==='magma'&&e.hp>0&&foe(e.w,W.w))for(const c2 of W.c)if(hyp(c2.x-e.x,c2.y-e.y)<c2.r+60){m+=450;break}});
   if(m){W.hp-=m*dt;if(inView(W.c[1].x,W.c[1].y,200)&&R()<dt*14){const c2=W.c[R()*3|0];smoke(c2.x+(R()-.5)*50,c2.y+(R()-.5)*50,10,1.4,0,-20,.6);P({k:'f',x:c2.x+(R()-.5)*40,y:c2.y+(R()-.5)*40,vx:0,vy:-30,r:8,gr:10,life:.6,t:0,col:'255,150,70'})}}}
@@ -495,7 +496,7 @@ function dynChain(t,sh,d){SPL=true;const set=[t],seen=new Set([t]);query(t.x,t.y
     if(near.has(cur)&&!(cur.shockU>G.t)){cur.shockT=.6;cur.shockU=G.t+4}if(cur!==t)hurt(cur,d*.15,sh.w,'cruiser',null,false,sh.x,sh.y)}SPL=false;
   if(pts.some(p=>inView(p.x,p.y,80))){(G.zaps=G.zaps||[]).push({pts,t:0,life:.4});if(inView(t.x,t.y,200))sfx('zap',t.x,t.y)}}
 /* Prism Lance: the impact throws every nearby enemy 1,000 along the shot */
-function prismBlast(t,sh,c,sn,dmg,hits){SPL=true;query(t.x,t.y,220,e=>{if(e.hp>0&&foe(e.w,sh.w)&&!hits.includes(e)&&hyp(e.x-t.x,e.y-t.y)<220){hurt(e,dmg*.3,sh.w,'bomber',null,false,t.x,t.y);e.kb={vx:c*2000,vy:sn*2000,t:.5};const q2=sqOf(e);q2.reformT=Math.max(q2.reformT,2.5)}});SPL=false;
+function prismBlast(t,sh,c,sn,dmg,hits){SPL=true;query(t.x,t.y,220,e=>{if(e.hp>0&&foe(e.w,sh.w)&&!hits.includes(e)&&hyp(e.x-t.x,e.y-t.y)<220){hurt(e,dmg*UT.prismBlast,sh.w,'bomber',null,false,t.x,t.y);e.kb={vx:c*2000,vy:sn*2000,t:.5};const q2=sqOf(e);q2.reformT=Math.max(q2.reformT,2.5)}});SPL=false;
   if(inView(t.x,t.y,240)){P({k:'rg',x:t.x,y:t.y,vx:0,vy:0,r:220,life:.4,t:0,col:'230,170,255'});fxFlash(t.x,t.y,240,'235,190,255',.4)}}
 /* Prism Lances see through cloaks within 900: revealed units show an eye above them */
 function prismReveal(msList){const now=G.t+.4;for(const s of G.ships){if(s.type!=='prism'||s.hp<=0)continue;
@@ -517,8 +518,8 @@ function flameUpd(dt){if(!G.flames||!G.flames.length)return;G.flames=G.flames.fi
   f.hit=f.t;
   // impact: fire burst (area damage)
   SHOOTER=f.sh&&f.sh.hp>0?f.sh:null;SPL=true;query(f.tx,f.ty,80,e=>{if(e.hp>0&&foe(e.w,f.w)&&hyp(e.x-f.tx,e.y-f.ty)<80){hurt(e,f.dmg*(1-.4*hyp(e.x-f.tx,e.y-f.ty)/80),f.w,'cruiser',null,false,f.x,f.y)}});
-  // v1.7.1: the burst also scorches enemy motherships and moon colonies it reaches (x3: they are single big targets)
-  for(const o of foeMS(f.w))if(o.hp>0&&hyp(o.x-f.tx,o.y-f.ty)<80+o.r)hurt(o,f.dmg*3,f.w,'cruiser',null,false,f.x,f.y);SPL=false;SHOOTER=null;
+  // v1.7.1: the burst also scorches enemy motherships and moon colonies it reaches
+  for(const o of foeMS(f.w))if(o.hp>0&&hyp(o.x-f.tx,o.y-f.ty)<80+o.r)hurt(o,f.dmg*UT.flameMS,f.w,'cruiser',null,false,f.x,f.y);SPL=false;SHOOTER=null;
   if(inView(f.tx,f.ty,160)&&(!f.sh||!(f.sh.flT>G.t))){if(f.sh)f.sh.flT=G.t+.3;   // a steady stream needs only a few bursts a second
     if(!D3)fxFlash(f.tx,f.ty,90,'255,150,60',.2);for(let i=0;i<(D3?4:10);i++){const b=R()*TAU,v=40+R()*110;P({k:'f',x:f.tx+(R()-.5)*20,y:f.ty+(R()-.5)*20,vx:Math.cos(b)*v,vy:Math.sin(b)*v,r:10+R()*8,gr:30,life:.45+R()*.35,t:0,col:i%3?'255,130,40':'255,200,90'})}
     for(let i=0;i<(D3?1:3);i++)smoke(f.tx+(R()-.5)*40,f.ty+(R()-.5)*40,18,2.2,0,-15,.8)}

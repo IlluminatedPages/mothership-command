@@ -2,7 +2,7 @@
 
 A real-time space strategy game played in the browser. Command a mothership, build a fleet, form your squads into battle lines, and fight AI worlds for the mining planets and for **Aurum**, the rich planet at the centre of every map.
 
-**Version 1.8.1 (3D)**
+**Version 1.8.2 (3D)**
 
 ## Play
 
@@ -13,6 +13,23 @@ Open the live site, or download `index.html` and open it in any modern browser. 
 - **1v1**: you against one AI world.
 - **All Worlds at War**: free-for-all with up to 8 worlds.
 - **Custom**: choose every world's race and team, and who your allies are.
+
+## What's new in 1.8.2
+
+Balance pass on individual ships, measured with equal-supply test battles, then on the races with full matches.
+
+- **Magma Crawler fix:** its flamethrower fired once per frame instead of at a set rate, so it did about 150 damage/s in tests at 30 fps and twice that at 60 fps. It now fires 5 bursts a second (25 damage/s to everything in the burst) at any frame rate, and does normal rather than triple damage to motherships and colonies. Lava starts at 25 damage/s (40) and grows to at most 200 (420), burns for 3 s after leaving it (6), and the Crawler has 800 hull (875).
+- **Nerfs:**
+  - Cannon Bomber: 280 alloy (was 250), 5 supply (4), 140 hull (170), 10 s reload (8.5).
+  - Glacier Wright: sentries 5 damage (11), walls last 35 s (45).
+  - Prism Lance: 145 damage (220). Dynamo: 32 damage (36).
+  - Superweapons: EMP Pulse 5 s (8); Corrosion Cloud blast 40 (50); Meteor Strike 330 (420); Freeze Field blast 100 (120).
+- **Buffs:**
+  - Fighter: 58 hull (45), 5 damage (4). Cruiser: 170 hull (160). Flak: 150 hull (130).
+  - Flagship: 600 alloy (700), 60 damage (40).
+  - Bulwark: 26 damage (20). Spore Carrier: 900 hull (800), 25 damage (18), gas every 36 s (50) for 17/s (14). Tempest: 900 hull (800), 21 damage (18), storm every 30 s (36). Drone Mother: 900 hull (800), 19 damage (17), 23 drones (16).
+  - Superweapons: Orbital Bombardment 220 per shell (170); Drone Swarm blast 110 (80); Prism Beam 200 (150).
+- **Races:** damage values retuned around the new ships. In 448 full AI-vs-AI 1v1 matches: Gelida 56%, Procella 55%, Vulcania 54%, Terra 50%, Arida 50%, Acidus 48%, Gemma 43%, Electrum 43% (each ±5 points).
 
 ## What's new in 1.8.1
 

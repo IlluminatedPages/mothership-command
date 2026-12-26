@@ -22,10 +22,10 @@ function aiResearch(w,P,saving){if(w.lab||saving||G.t<60)return;const row=resRow
 /* Tier 4: the mothership ascends: +50% hull and a race superweapon */
 const SWR=2600,SWCD=90;
 const SW={Terra:{n:'Orbital Bombardment',d:'Seven heavy shells rain on the target area after a short warning.',r:340},
-  Arida:{n:'Drone Swarm',d:'A warp blast at the target, then 24 attack drones that fight for 30 s.',r:260},
+  Arida:{n:'Drone Swarm',d:`A warp blast at the target, then ${UT.swDrones} attack drones that fight for 30 s.`,r:260},
   Acidus:{n:'Corrosion Cloud',d:'A huge acid cloud (radius 500) eats hulls for 18 s and slows enemies.',r:500},
   Gemma:{n:'Prism Beam',d:'A cross-map beam from the mothership hits everything in its path and hurls ships aside.',r:70},
-  Electrum:{n:'EMP Pulse',d:'Enemy ships within 520 of the target cannot fire for 8 s; motherships lose their main gun.',r:520},
+  Electrum:{n:'EMP Pulse',d:`Enemy ships within 520 of the target cannot fire for ${UT.swEmp} s; motherships lose their main gun.`,r:520},
   Vulcania:{n:'Meteor Strike',d:'After a warning, a meteor devastates the target area and leaves a lava field.',r:300},
   Procella:{n:'Hurricane',d:'A storm of radius 600 shreds hulls (3% per second) for 14 s and weakens enemy fire.',r:600},
   Gelida:{n:'Freeze Field',d:'Enemy ships within 480 freeze for 6 s: no moving, no firing, and +25% damage taken.',r:480}};
@@ -36,20 +36,20 @@ function blast(wi,x,y,r,dmg,msd,fx){SHOOTER=null;query(x,y,r,e=>{if(e.hp<=0||!fo
 function fireSW(w,x,y){const m=w.ms;if(!w.alive||w.tier<4||m.swCd>0)return false;let dx=x-m.x,dy=y-m.y,d=hyp(dx,dy);if(d>SWR){x=m.x+dx/d*SWR;y=m.y+dy/d*SWR;d=SWR}
   if(m.cloakT>0){m.cloakT=0;uncloakAll(w)}m.swCd=SWCD;w.swN=(w.swN||0)+1;const race=w.race,wi=w.i,col=rgb(w.col);G.swq=G.swq||[];
   if(race==='Terra'){G.swq.push({k:'warn',x,y,r:SW.Terra.r,t:0,life:.9,w:wi,col});for(let i=0;i<7;i++){const a=R()*TAU,rr=Math.sqrt(R())*SW.Terra.r;G.swq.push({k:'shell',x:x+Math.cos(a)*rr,y:y+Math.sin(a)*rr,t:-.8-i*.15,life:0,w:wi,col})}}
-  else if(race==='Arida'){blast(wi,x,y,SW.Arida.r,80,120);for(let i=0;i<24;i++){const s=spawn(w,'drone',m.esc>=0?m.esc:0),a=R()*TAU,rr=R()*SW.Arida.r;s.x=x+Math.cos(a)*rr;s.y=y+Math.sin(a)*rr;s.h=a;s.life=30}fxFlash(x,y,320,col,.5);explosion(x,y,40,'255,230,170')}
-  else if(race==='Acidus'){zone('gas',x,y,SW.Acidus.r,18,wi);blast(wi,x,y,SW.Acidus.r,50,80,e=>{e.acid=12;e.acidBy=wi});fxFlash(x,y,520,'150,255,90',.5)}
+  else if(race==='Arida'){blast(wi,x,y,SW.Arida.r,UT.swWarp,120);for(let i=0;i<UT.swDrones;i++){const s=spawn(w,'drone',m.esc>=0?m.esc:0),a=R()*TAU,rr=R()*SW.Arida.r;s.x=x+Math.cos(a)*rr;s.y=y+Math.sin(a)*rr;s.h=a;s.life=30}fxFlash(x,y,320,col,.5);explosion(x,y,40,'255,230,170')}
+  else if(race==='Acidus'){zone('gas',x,y,SW.Acidus.r,18,wi);blast(wi,x,y,SW.Acidus.r,UT.swAcid,80,e=>{e.acid=12;e.acidBy=wi});fxFlash(x,y,520,'150,255,90',.5)}
   else if(race==='Gemma'){const a=Math.atan2(dy,dx),c=Math.cos(a),sn=Math.sin(a),x0=m.x+c*(MS.r+10),y0=m.y+sn*(MS.r+10),x1=m.x+c*SWR,y1=m.y+sn*SWR;SHOOTER=null;
-    query((x0+x1)/2,(y0+y1)/2,SWR/2+80,e=>{if(e.hp<=0||!foe(e.w,wi))return;if(segDist(e.x,e.y,x0,y0,x1,y1)>SW.Gemma.r+U[e.type].len*.4)return;hurt(e,150,wi,'bomber',null,false,m.x,m.y);e.by=wi;const side=Math.sign(-(e.x-x0)*sn+(e.y-y0)*c)||1;e.kb={vx:(c*.4-sn*side)*650,vy:(sn*.4+c*side)*650,t:.4}});
+    query((x0+x1)/2,(y0+y1)/2,SWR/2+80,e=>{if(e.hp<=0||!foe(e.w,wi))return;if(segDist(e.x,e.y,x0,y0,x1,y1)>SW.Gemma.r+U[e.type].len*.4)return;hurt(e,UT.swBeam,wi,'bomber',null,false,m.x,m.y);e.by=wi;const side=Math.sign(-(e.x-x0)*sn+(e.y-y0)*c)||1;e.kb={vx:(c*.4-sn*side)*650,vy:(sn*.4+c*side)*650,t:.4}});
     for(const o of foeMS(wi))if(segDist(o.x,o.y,x0,y0,x1,y1)<SW.Gemma.r+o.r)hurt(o,400,wi,'bomber',null,false,m.x,m.y);G.swq.push({k:'beam',x0,y0,x1,y1,x:(x0+x1)/2,y:(y0+y1)/2,t:0,life:1.1,w:wi,col})}
-  else if(race==='Electrum'){blast(wi,x,y,SW.Electrum.r,90,150,e=>{e.empT=8});for(const o of foeMS(wi))if(!o.isCol&&hyp(o.x-x,o.y-y)<SW.Electrum.r+o.r)o.empT=8;G.swq.push({k:'ring',x,y,r:SW.Electrum.r,t:0,life:.9,w:wi,col:'140,220,255'})}
+  else if(race==='Electrum'){blast(wi,x,y,SW.Electrum.r,90,150,e=>{e.empT=UT.swEmp});for(const o of foeMS(wi))if(!o.isCol&&hyp(o.x-x,o.y-y)<SW.Electrum.r+o.r)o.empT=UT.swEmp;G.swq.push({k:'ring',x,y,r:SW.Electrum.r,t:0,life:.9,w:wi,col:'140,220,255'})}
   else if(race==='Vulcania'){G.swq.push({k:'warn',x,y,r:SW.Vulcania.r,t:0,life:1.2,w:wi,col});G.swq.push({k:'meteor',x,y,t:-1.2,life:0,w:wi,col})}
-  else if(race==='Procella'){zone('storm',x,y,SW.Procella.r,14,wi);blast(wi,x,y,SW.Procella.r,40,80,e=>{e.slowT=8});G.swq.push({k:'ring',x,y,r:SW.Procella.r,t:0,life:.9,w:wi,col:'220,230,255'})}
-  else if(race==='Gelida'){blast(wi,x,y,SW.Gelida.r,120,150,e=>{e.frozT=6});G.swq.push({k:'ring',x,y,r:SW.Gelida.r,t:0,life:1.2,w:wi,col:'200,240,255'})}
+  else if(race==='Procella'){zone('storm',x,y,SW.Procella.r,14,wi);blast(wi,x,y,SW.Procella.r,UT.swStorm,80,e=>{e.slowT=8});G.swq.push({k:'ring',x,y,r:SW.Procella.r,t:0,life:.9,w:wi,col:'220,230,255'})}
+  else if(race==='Gelida'){blast(wi,x,y,SW.Gelida.r,UT.swFreeze,150,e=>{e.frozT=6});G.swq.push({k:'ring',x,y,r:SW.Gelida.r,t:0,life:1.2,w:wi,col:'200,240,255'})}
   logE(`${w.name} fired ${SW[race].n}.`,w.col,!foe(wi,0));if(wi===0)callout(SW[race].n.toUpperCase());else if(inView(x,y,400)||hyp(x-G.worlds[0].ms.x,y-G.worlds[0].ms.y)<900)callout(`ENEMY ${SW[race].n.toUpperCase()}`);
   sfx('broad',m.x,m.y);S.swr=race;sfx('sw',x,y);if(inView(x,y,500))G.shake=Math.max(G.shake||0,14);return true}
 function swUpd(dt){G.swq=G.swq.filter(e=>{e.t+=dt;if(e.t<0)return true;
-  if(e.k==='shell'&&!e.done){e.done=1;blast(e.w,e.x,e.y,130,170,140);if(inView(e.x,e.y,160)){explosion(e.x,e.y,60,'255,220,150');fxFlash(e.x,e.y,180,'255,230,180',.35);G.shake=Math.max(G.shake||0,8)}sfx('boom',e.x,e.y);return false}
-  if(e.k==='meteor'&&!e.done){e.done=1;blast(e.w,e.x,e.y,SW.Vulcania.r,420,500);zone('lava',e.x,e.y,260,15,e.w);if(inView(e.x,e.y,400)){explosion(e.x,e.y,120,'255,170,80');fxFlash(e.x,e.y,520,'255,190,110',.6);G.shake=Math.max(G.shake||0,22)}sfx('boom',e.x,e.y);return false}
+  if(e.k==='shell'&&!e.done){e.done=1;blast(e.w,e.x,e.y,130,UT.swShell,140);if(inView(e.x,e.y,160)){explosion(e.x,e.y,60,'255,220,150');fxFlash(e.x,e.y,180,'255,230,180',.35);G.shake=Math.max(G.shake||0,8)}sfx('boom',e.x,e.y);return false}
+  if(e.k==='meteor'&&!e.done){e.done=1;blast(e.w,e.x,e.y,SW.Vulcania.r,UT.swMeteor,500);zone('lava',e.x,e.y,260,15,e.w);if(inView(e.x,e.y,400)){explosion(e.x,e.y,120,'255,170,80');fxFlash(e.x,e.y,520,'255,190,110',.6);G.shake=Math.max(G.shake||0,22)}sfx('boom',e.x,e.y);return false}
   return e.t<e.life})}
 function aiSuperweapon(w){const m=w.ms;if(w.tier<4||m.swCd>0||!w.alive)return;let best=null,bs=0;const cand=[];
   query(m.x,m.y,SWR,e=>{if(foe(e.w,w.i)&&e.hp>0&&!cloaked(e)&&cand.length<60)cand.push(e)});
