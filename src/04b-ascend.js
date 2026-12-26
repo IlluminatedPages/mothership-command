@@ -1,6 +1,6 @@
 /* ===== v1.5: research tree and Tier 4 (Ascended Mothership with race superweapons) ===== */
-TIERS[4]={cost:1500,time:45};
-for(const k in PERS){const T=PERS[k].tierAt;if(T[3]>1e8)T[3]=360;T[4]={Rusher:520,Raider:500,Turtle:420,Expander:380}[k]||450}
+TIERS[4]={cost:1100,time:35};
+for(const k in PERS){const T=PERS[k].tierAt;T[4]={Rusher:390,Raider:375,Turtle:315,Expander:285}[k]||340}
 
 /* Research: one row at a time, in order. Rows with three options: pick one. */
 const RESR=[{o:['atk','def','spd'],c:150,t:15},{o:['mshp'],c:200,t:20},{o:['cost'],c:250,t:20},{o:['atk','def','spd'],c:300,t:25},
