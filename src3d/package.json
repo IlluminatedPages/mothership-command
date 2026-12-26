@@ -1,0 +1,8 @@
+{
+  "name": "mothership-command-3d",
+  "private": true,
+  "description": "Bundles the 3D view into src/00-e3d.js",
+  "scripts": { "build": "bash build3d.sh" },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
