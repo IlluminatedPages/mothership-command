@@ -269,10 +269,10 @@ The game is plain HTML, CSS and JavaScript, with one library, [three.js](https:/
 - `src/page.html`: markup and styles
 - `src/01-data.js` to `src/06-ui.js`: data, graphics, audio, game logic, rendering and UI
 - `src3d/`: 3D models, effects and engine. After changing them, run `npm install` once and then `npm run build` in that folder to rebuild `src/00-e3d.js`
-- `build.py`: joins the sources into `index.html`
+- `build.py`: joins the sources into `index.html`, and writes the matching security policy (with the script's hash) into `vercel.json`
 
 ```
 python3 build.py
 ```
 
-Commit the rebuilt `index.html`. Vercel serves it as a static site.
+Commit the rebuilt `index.html` and `vercel.json` together: if the hash in `vercel.json` is out of date, browsers refuse to run the game. Vercel serves it as a static site.
