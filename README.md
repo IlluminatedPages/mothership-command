@@ -276,3 +276,15 @@ python3 build.py
 ```
 
 Commit the rebuilt `index.html` and `vercel.json` together: if the hash in `vercel.json` is out of date, browsers refuse to run the game. Vercel serves it as a static site.
+
+## Licence
+
+Copyright 2026-2027 IlluminatedPages. Mothership Command is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). In short (the licence text is what counts):
+
+- **You may** play, study, change and share the game, and your own versions of it, for any noncommercial purpose.
+- **When you share it**, include the licence (or its link) and the `Required Notice` line at the top of `LICENSE.md`.
+- **Commercial use**, such as selling the game or a version of it, needs separate permission from the copyright holder.
+
+This covers the code and the art, sound and story text in this repository. It gives no trademark rights in the name "Mothership Command".
+
+The bundled [three.js](https://threejs.org) library is not covered by it and stays under its own [MIT License](src3d/THREE-LICENSE.txt).
